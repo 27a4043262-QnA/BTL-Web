@@ -27,6 +27,13 @@
         progress: { href: "progress.html", label: "Xem trang Tiến độ →" }
     };
 
+    // Các thẻ chủ đề gắn liên kết phù hợp vào câu trả lời của trợ lý.
+    const TOPIC_LINKS = {
+        subject: "courses",
+        plan: "progress",
+        gpa: "gpa"
+    };
+
     function normalize(text) {
         return text.toLowerCase()
             .normalize("NFD")
@@ -183,7 +190,11 @@
                 if (typeof payload.reply !== "string" || !payload.reply.trim()) {
                     throw new Error("Trợ lý chưa trả lời được. Vui lòng thử lại.");
                 }
-                appendMessage("assistant", payload.reply.trim());
+                appendMessage(
+                    "assistant",
+                    payload.reply.trim(),
+                    TOPIC_LINKS[topic] || null
+                );
             } catch (error) {
                 displayError(error.message || "Không kết nối được trợ lý. Vui lòng thử lại.");
             } finally {
@@ -250,6 +261,19 @@
             const payload = await response.json().catch(() => ({}));
             if (!response.ok) throw new Error(payload.message || "Vui lòng đăng nhập để mở lịch sử tư vấn.");
             history = Array.isArray(payload.messages) ? payload.messages.slice(-MAX_HISTORY) : [];
+
+            // Backend lưu nội dung hội thoại; khôi phục link theo câu hỏi của các thẻ chủ đề.
+            for (let index = 0; index < history.length - 1; index += 1) {
+                const userMessage = history[index];
+                const assistantMessage = history[index + 1];
+                if (userMessage.role !== "user" || assistantMessage.role !== "assistant") continue;
+
+                const topic = Object.keys(TOPICS).find(key =>
+                    normalize(userMessage.text || "") === normalize(TOPICS[key])
+                );
+                const link = TOPIC_LINKS[topic];
+                if (link) assistantMessage.link = link;
+            }
         } catch (error) {
             displayError(error.message);
         }
