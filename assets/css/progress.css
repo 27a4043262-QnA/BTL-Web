@@ -1,4 +1,5 @@
 
+
 /* =====================================================
    EDUTRACK - PROGRESS DASHBOARD
    Dùng chung cho:
@@ -7,20 +8,26 @@
    ===================================================== */
 
 
+
+
 /* =====================================================
    1. THIẾT LẬP CHUNG
    ===================================================== */
+
 
 .ep-main {
     min-height: 75vh;
     padding: 40px 24px 80px;
 
+
     color: var(--text-color);
     background: var(--background-color);
+
 
     font-family: var(--font-family);
     line-height: 1.6;
 }
+
 
 .ep-main *,
 .ep-main *::before,
@@ -28,9 +35,11 @@
     box-sizing: border-box;
 }
 
+
 .ep-main [hidden] {
     display: none;
 }
+
 
 .ep-main .ep-container {
     width: 100%;
@@ -38,14 +47,17 @@
     margin: 0 auto;
 }
 
+
 .ep-main a {
     text-decoration: none;
 }
+
 
 .ep-main button,
 .ep-main input {
     font-family: inherit;
 }
+
 
 .ep-main button:focus-visible,
 .ep-main a:focus-visible,
@@ -56,9 +68,12 @@
 }
 
 
+
+
 /* =====================================================
    2. TIÊU ĐỀ TRANG
    ===================================================== */
+
 
 .ep-page-heading {
     display: flex;
@@ -66,26 +81,33 @@
     justify-content: space-between;
     gap: 24px;
 
+
     margin-bottom: 30px;
 }
+
 
 .ep-eyebrow {
     display: inline-block;
 
+
     margin: 0 0 15px;
     padding: 7px 14px;
+
 
     color: var(--success-color);
     background: var(--success-bg);
     border-radius: 50px;
+
 
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.035em;
 }
 
+
 .ep-page-heading h1 {
     margin: 0 0 10px;
+
 
     color: var(--primary-color);
     font-size: 34px;
@@ -93,66 +115,85 @@
     line-height: 1.3;
 }
 
+
 .ep-page-description {
     margin: 0;
+
 
     color: var(--text-light);
     font-size: 15px;
 }
+
 
 .ep-source-badge,
 .ep-section-count {
     display: inline-block;
     flex-shrink: 0;
 
+
     padding: 7px 12px;
+
 
     color: var(--primary-color);
     background: var(--background-alt);
 
+
     border: 1px solid var(--border-color);
     border-radius: 30px;
+
 
     font-size: 12px;
     font-weight: 700;
 }
 
 
+
+
 /* =====================================================
    3. CARD CƠ BẢN
    ===================================================== */
+
 
 .ep-main .ep-panel {
     min-width: 0;
     padding: 22px;
 
+
     background: var(--white-color);
     border: 1px solid var(--border-color);
     border-radius: 17px;
 
+
     box-shadow: 0 3px 14px rgba(0, 0, 0, 0.045);
 }
+
+
 
 
 /* =====================================================
    4. THỐNG KÊ NHANH
    ===================================================== */
 
+
 .ep-stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+
 
     gap: 18px;
     margin-bottom: 32px;
 }
 
+
 .ep-main .ep-stat-card {
     display: flex;
     flex-direction: column;
 
+
     min-height: 175px;
     padding: 22px 24px;
 }
+
 
 .ep-stat-top {
     display: flex;
@@ -160,34 +201,43 @@
     justify-content: space-between;
     gap: 10px;
 
+
     margin-bottom: 12px;
+
 
     color: var(--text-light);
     font-size: 13px;
     font-weight: 600;
 }
 
+
 .ep-stat-icon {
     display: flex;
     align-items: center;
     justify-content: center;
 
+
     width: 36px;
     height: 36px;
     flex-shrink: 0;
+
 
     color: var(--primary-color);
     background: var(--background-alt);
     border-radius: 10px;
 
+
     font-size: 20px;
     font-weight: 700;
 }
 
+
 .ep-stat-number {
     display: block;
 
+
     color: var(--primary-color);
+
 
     font-size: 35px;
     font-weight: 800;
@@ -195,52 +245,68 @@
     font-variant-numeric: tabular-nums;
 }
 
+
 .ep-stat-note {
     margin: 7px 0 0;
+
 
     color: var(--text-light);
     font-size: 13px;
 }
 
+
 .ep-stat-footer {
     margin-top: auto;
     padding-top: 12px;
+
 
     color: var(--text-light);
     font-size: 12px;
 }
 
 
+
+
 /* =====================================================
    5. THANH TIẾN ĐỘ
    ===================================================== */
+
 
 .ep-progress-track {
     height: 8px;
     margin-top: 17px;
 
+
     overflow: hidden;
+
 
     background: var(--border-color);
     border-radius: 20px;
 }
 
+
 .ep-progress-track > span {
     display: block;
+
 
     width: 0;
     height: 100%;
 
+
     background: var(--success-color);
     border-radius: inherit;
+
 
     transition: width 0.25s ease;
 }
 
 
+
+
 /* =====================================================
    6. BỐ CỤC HAI CỘT
    ===================================================== */
+
 
 .ep-workspace {
     display: grid;
@@ -248,14 +314,17 @@
         minmax(0, 1.85fr)
         minmax(270px, 0.9fr);
 
+
     align-items: start;
     gap: 24px;
 }
+
 
 .ep-roadmap-column,
 .ep-sidebar {
     min-width: 0;
 }
+
 
 .ep-section-heading {
     display: flex;
@@ -263,28 +332,36 @@
     justify-content: space-between;
     gap: 14px;
 
+
     margin-bottom: 18px;
 }
 
+
 .ep-section-heading h2 {
     margin: 0 0 5px;
+
 
     color: var(--primary-color);
     font-size: 23px;
     font-weight: 750;
 }
 
+
 .ep-section-heading p {
     margin: 0;
+
 
     color: var(--text-light);
     font-size: 13px;
 }
 
 
+
+
 /* =====================================================
    7. DANH SÁCH GIAI ĐOẠN
    ===================================================== */
+
 
 .ep-stage-list {
     display: flex;
@@ -292,75 +369,95 @@
     gap: 13px;
 }
 
+
 .ep-stage {
     min-width: 0;
     overflow: hidden;
+
 
     background: var(--white-color);
     border: 1px solid var(--border-color);
     border-radius: 15px;
 
+
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.035);
 }
+
 
 .ep-stage[open] {
     border-color: var(--primary-color);
 
+
     box-shadow: 0 5px 18px rgba(0, 0, 0, 0.07);
 }
+
+
 
 
 /* =====================================================
    8. HEADER GIAI ĐOẠN
    ===================================================== */
 
+
 .ep-stage-summary {
     display: flex;
     align-items: center;
     gap: 14px;
 
+
     min-height: 105px;
     padding: 19px 20px;
+
 
     list-style: none;
     cursor: pointer;
 }
 
+
 .ep-stage-summary::-webkit-details-marker {
     display: none;
 }
 
+
 .ep-stage-summary::marker {
     content: "";
 }
+
 
 .ep-stage-number {
     display: flex;
     align-items: center;
     justify-content: center;
 
+
     width: 42px;
     height: 42px;
     flex: 0 0 42px;
 
+
     color: var(--primary-color);
     background: var(--background-alt);
 
+
     border-radius: 13px;
+
 
     font-size: 16px;
     font-weight: 800;
 }
+
 
 .ep-stage.is-complete .ep-stage-number {
     color: var(--success-color);
     background: var(--success-bg);
 }
 
+
 .ep-stage-info {
     flex: 1;
     min-width: 0;
 }
+
 
 .ep-stage-title-row {
     display: flex;
@@ -368,11 +465,14 @@
     align-items: center;
     gap: 8px;
 
+
     margin-bottom: 5px;
 }
 
+
 .ep-stage-title {
     margin: 0;
+
 
     color: var(--text-dark);
     font-size: 16px;
@@ -380,20 +480,25 @@
     line-height: 1.45;
 }
 
+
 .ep-stage-subtitle {
     margin: 0;
+
 
     color: var(--text-light);
     font-size: 12px;
 }
 
+
 .ep-stage-counter {
     margin: 5px 0 0;
+
 
     color: var(--primary-color);
     font-size: 12px;
     font-weight: 600;
 }
+
 
 .ep-stage-right {
     display: flex;
@@ -401,52 +506,66 @@
     align-items: flex-end;
     gap: 9px;
 
+
     flex-shrink: 0;
 }
+
 
 .ep-stage-chevron {
     display: flex;
     align-items: center;
     justify-content: center;
 
+
     width: 26px;
     height: 26px;
+
 
     color: var(--text-light);
     font-size: 23px;
     line-height: 1;
 
+
     transition: transform 0.2s ease;
 }
+
 
 .ep-stage[open] .ep-stage-chevron {
     transform: rotate(180deg);
 }
 
 
+
+
 /* =====================================================
    9. TRẠNG THÁI GIAI ĐOẠN
    ===================================================== */
+
 
 .ep-status-badge {
     display: inline-block;
     padding: 5px 10px;
 
+
     color: var(--text-light);
     background: var(--background-alt);
 
+
     border-radius: 20px;
+
 
     font-size: 11px;
     font-weight: 700;
     white-space: nowrap;
 }
 
+
 /* Đã hoàn thành */
 .ep-status-badge.is-complete {
     color: var(--success-color);
     background: var(--success-bg);
 }
+
 
 /* Đang thực hiện */
 .ep-status-badge.is-active {
@@ -455,36 +574,48 @@
 }
 
 
+
+
 /* =====================================================
    10. NỘI DUNG GIAI ĐOẠN KHI MỞ
    ===================================================== */
+
 
 .ep-stage-bottom {
     padding: 0 20px 20px;
 }
 
+
 .ep-stage-bottom .ep-progress-track {
     margin: 0 0 17px;
 }
+
 
 .ep-stage-body {
     padding: 15px 0 0;
     border-top: 1px solid var(--border-color);
 }
 
+
 .ep-stage-description {
     margin: 0 0 14px;
+
 
     color: var(--text-light);
     font-size: 13px;
 }
 
+
 .ep-stage-actions {
     display: flex;
     justify-content: flex-end;
 
+
     margin-top: 17px;
 }
+
+
+
 
 
 
@@ -493,51 +624,64 @@
    Chỉ checkbox có quyền thay đổi trạng thái.
    ===================================================== */
 
+
 .ep-main .ep-task-list {
     display: flex;
     flex-direction: column;
     gap: 11px;
 
+
     margin: 0;
     padding: 0;
 
+
     list-style: none;
 }
+
 
 .ep-main .ep-task-item {
     min-width: 0;
     margin: 0;
     padding: 0;
 
+
     overflow: hidden;
+
 
     background: var(--white-color);
     border: 1px solid var(--border-color);
     border-radius: 12px;
 }
 
+
 .ep-main .ep-task-row {
     display: flex;
     align-items: center;
     gap: 12px;
 
+
     min-height: 57px;
     padding: 10px 13px;
 
+
     background: var(--background-color);
 }
+
 
 .ep-main .ep-task-check {
     display: block;
     flex: 0 0 19px;
 
+
     width: 19px;
     height: 19px;
     margin: 0;
 
+
     accent-color: var(--success-color);
     cursor: pointer;
 }
+
 
 .ep-main .ep-task-open,
 .ep-main .ep-task-link {
@@ -547,14 +691,17 @@
     justify-content: space-between;
     gap: 12px;
 
+
     min-width: 0;
     padding: 3px 0;
     margin: 0;
+
 
     color: var(--text-color);
     background: transparent;
     border: 0;
     border-radius: 5px;
+
 
     font-family: inherit;
     font-size: 13px;
@@ -563,8 +710,10 @@
     text-align: left;
     text-decoration: none;
 
+
     cursor: pointer;
 }
+
 
 .ep-main .ep-task-open:hover,
 .ep-main .ep-task-link:hover {
@@ -572,14 +721,17 @@
     text-decoration: none;
 }
 
+
 .ep-main .ep-task-name {
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
 }
 
+
 .ep-main .ep-task-action {
     flex-shrink: 0;
+
 
     color: var(--primary-color);
     font-size: 11px;
@@ -587,27 +739,34 @@
     white-space: nowrap;
 }
 
+
 .ep-main .ep-task-item.is-done .ep-task-name {
     color: var(--text-light);
     text-decoration: line-through;
 }
 
+
 .ep-main .ep-task-item.is-open {
     border-color: var(--primary-color);
 }
+
 
 .ep-main .ep-task-open[aria-expanded="true"] {
     color: var(--primary-color);
 }
 
+
 /* KHU VỰC TÀI LIỆU MỞ DƯỚI NHIỆM VỤ */
+
 
 .ep-main .ep-learning-panel {
     padding: 20px;
 
+
     background: var(--white-color);
     border-top: 1px solid var(--border-color);
 }
+
 
 .ep-main .ep-learning-heading {
     display: flex;
@@ -615,74 +774,92 @@
     flex-wrap: wrap;
     gap: 9px;
 
+
     margin-bottom: 13px;
 }
+
 
 .ep-main .ep-learning-icon {
     display: flex;
     align-items: center;
     justify-content: center;
 
+
     width: 34px;
     height: 34px;
     flex: 0 0 34px;
+
 
     color: var(--primary-color);
     background: var(--background-alt);
     border-radius: 9px;
 
+
     font-size: 18px;
 }
 
+
 .ep-main .ep-learning-heading h3 {
     margin: 0;
+
 
     color: var(--primary-color);
     font-size: 16px;
     font-weight: 700;
 }
 
+
 .ep-main .ep-learning-intro,
 .ep-main .ep-learning-practice {
     margin: 0 0 15px;
+
 
     color: var(--text-color);
     font-size: 13px;
     line-height: 1.75;
 }
 
+
 .ep-main .ep-learning-section-title {
     margin: 18px 0 9px;
+
 
     color: var(--text-dark);
     font-size: 14px;
     font-weight: 700;
 }
 
+
 .ep-main .ep-learning-points {
     margin: 0 0 15px;
     padding-left: 20px;
+
 
     color: var(--text-color);
     font-size: 13px;
     line-height: 1.8;
 }
 
+
 .ep-main .ep-learning-points li {
     margin-bottom: 6px;
 }
+
 
 .ep-main .ep-learning-example {
     max-width: 100%;
     margin: 0 0 16px;
     padding: 15px;
 
+
     overflow-x: auto;
+
 
     color: var(--text-dark);
     background: var(--background-alt);
     border: 1px solid var(--border-color);
     border-radius: 9px;
+
 
     font-family: Consolas, "Courier New", monospace;
     font-size: 12px;
@@ -690,64 +867,79 @@
     white-space: pre;
 }
 
+
 .ep-main .ep-learning-practice-box {
     padding: 16px;
+
 
     background: var(--background-color);
     border: 1px solid var(--border-color);
     border-radius: 10px;
 }
 
+
 .ep-main .ep-learning-practice-box
 .ep-learning-section-title {
     margin-top: 0;
 }
+
 
 .ep-main .ep-answer-toggle {
     display: inline-flex;
     align-items: center;
     gap: 7px;
 
+
     min-height: 35px;
     padding: 7px 11px;
+
 
     color: var(--primary-color);
     background: var(--white-color);
     border: 1px solid var(--border-color);
     border-radius: 8px;
 
+
     font-family: inherit;
     font-size: 12px;
     font-weight: 700;
 
+
     cursor: pointer;
 }
+
 
 .ep-main .ep-answer-toggle:hover {
     background: var(--background-alt);
 }
 
+
 .ep-main .ep-answer-content {
     margin-top: 12px;
     padding: 12px 14px;
+
 
     color: var(--text-color);
     background: var(--white-color);
     border-left: 3px solid var(--success-color);
     border-radius: 6px;
 
+
     font-size: 13px;
     line-height: 1.7;
     white-space: pre-wrap;
 }
 
+
 .ep-main .ep-learning-note {
     margin: 14px 0 0;
+
 
     color: var(--text-light);
     font-size: 12px;
     line-height: 1.6;
 }
+
 
 @media (max-width: 600px) {
     .ep-main .ep-task-row {
@@ -755,13 +947,16 @@
         padding: 10px;
     }
 
+
     .ep-main .ep-task-action {
         font-size: 10px;
     }
 
+
     .ep-main .ep-learning-panel {
         padding: 14px;
     }
+
 
     .ep-main .ep-learning-heading h3 {
         font-size: 14px;
@@ -770,9 +965,13 @@
 
 
 
+
+
+
 /* =====================================================
    12. SIDEBAR BÊN PHẢI
    ===================================================== */
+
 
 .ep-sidebar {
     display: flex;
@@ -780,38 +979,48 @@
     gap: 16px;
 }
 
+
 .ep-side-heading {
     display: flex;
     align-items: center;
     gap: 10px;
 
+
     margin-bottom: 17px;
 }
+
 
 .ep-side-heading h2,
 .ep-tip-box h2 {
     margin: 0;
+
 
     color: var(--text-dark);
     font-size: 17px;
     font-weight: 700;
 }
 
+
 .ep-side-icon {
     display: flex;
     align-items: center;
     justify-content: center;
 
+
     width: 35px;
     height: 35px;
     flex-shrink: 0;
 
+
     color: var(--primary-color);
     background: var(--background-alt);
+
 
     border-radius: 10px;
     font-size: 21px;
 }
+
+
 
 
 /* =====================================================
@@ -819,9 +1028,12 @@
    ===================================================== */
 
 
+
+
 .ep-goal-value {
     display: block;
     margin-bottom: 12px;
+
 
     color: var(--success-color);
     font-family: Arial, sans-serif;
@@ -832,8 +1044,11 @@
 }
 
 
+
+
 .ep-side-description {
     margin: 0 0 14px;
+
 
     color: var(--text-light);
     font-size: 13px;
@@ -841,12 +1056,16 @@
 }
 
 
+
+
 /* =====================================================
    14. THẺ VIỆC CẦN LÀM TIẾP
    ===================================================== */
 
+
 .ep-next-task {
     margin: 0 0 8px;
+
 
     color: var(--text-dark);
     font-size: 16px;
@@ -855,16 +1074,21 @@
 }
 
 
+
+
 /* =====================================================
    15. THẺ GỢI Ý HỌC TẬP
    ===================================================== */
+
 
 .ep-main .ep-tip-box {
     background: var(--background-alt);
 }
 
+
 .ep-tip-box p {
     margin: 12px 0;
+
 
     color: var(--text-light);
     font-size: 13px;
@@ -872,9 +1096,12 @@
 }
 
 
+
+
 /* =====================================================
    16. CÁC NÚT BẤM
    ===================================================== */
+
 
 .ep-main .ep-button {
     display: inline-flex;
@@ -882,16 +1109,20 @@
     justify-content: center;
     gap: 8px;
 
+
     min-height: 40px;
     padding: 9px 15px;
 
+
     border: 1px solid transparent;
     border-radius: 9px;
+
 
     font-size: 13px;
     font-weight: 700;
     line-height: 1.45;
     text-align: center;
+
 
     cursor: pointer;
     transition:
@@ -900,6 +1131,7 @@
         border-color 0.2s ease;
 }
 
+
 /* Nút chính */
 .ep-main .ep-button-primary {
     color: var(--white-color);
@@ -907,11 +1139,13 @@
     border-color: var(--primary-color);
 }
 
+
 .ep-main .ep-button-primary:hover {
     color: var(--white-color);
     background: var(--primary-dark);
     border-color: var(--primary-dark);
 }
+
 
 /* Nút phụ */
 .ep-main .ep-button-secondary {
@@ -920,15 +1154,18 @@
     border-color: var(--border-color);
 }
 
+
 .ep-main .ep-button-secondary:hover {
     color: var(--primary-dark);
     background: var(--background-alt);
     border-color: var(--primary-color);
 }
 
+
 .ep-full-button {
     width: 100%;
 }
+
 
 .ep-text-link {
     color: var(--primary-color);
@@ -936,54 +1173,69 @@
     font-weight: 700;
 }
 
+
 .ep-text-link:hover {
     color: var(--primary-dark);
     text-decoration: underline;
 }
 
 
+
+
 /* =====================================================
    17. TRẠNG THÁI CHƯA CÓ LỘ TRÌNH
    ===================================================== */
+
 
 .ep-main .ep-empty-content {
     max-width: 690px;
     margin: 30px auto;
     padding: 50px 26px;
 
+
     text-align: center;
 }
 
+
 .ep-empty-icon {
     display: block;
+
 
     margin-bottom: 14px;
     font-size: 52px;
 }
 
+
 .ep-empty-content h2 {
     margin: 0 0 12px;
+
 
     color: var(--primary-color);
     font-size: 24px;
 }
 
+
 .ep-empty-content p {
     max-width: 450px;
     margin: 0 auto 22px;
 
+
     color: var(--text-light);
     font-size: 14px;
 }
+
 
 .ep-empty-content .ep-button {
     margin: 5px;
 }
 
 
+
+
 /* =====================================================
    18. TRANG CHI TIẾT - BREADCRUMB
    ===================================================== */
+
 
 .ep-breadcrumb {
     display: flex;
@@ -991,11 +1243,14 @@
     align-items: center;
     gap: 9px;
 
+
     margin-bottom: 24px;
+
 
     color: var(--text-light);
     font-size: 13px;
 }
+
 
 .ep-breadcrumb a,
 .ep-back-link {
@@ -1004,11 +1259,13 @@
     font-weight: 700;
 }
 
+
 .ep-breadcrumb a:hover,
 .ep-back-link:hover {
     color: var(--primary-dark);
     text-decoration: underline;
 }
+
 
 .ep-back-link {
     display: inline-flex;
@@ -1016,9 +1273,12 @@
 }
 
 
+
+
 /* =====================================================
    19. TRANG CHI TIẾT - BỐ CỤC
    ===================================================== */
+
 
 .ep-detail-layout {
     display: grid;
@@ -1026,24 +1286,30 @@
         minmax(0, 1.8fr)
         minmax(255px, 0.8fr);
 
+
     align-items: start;
     gap: 22px;
 }
 
+
 .ep-detail-main {
     min-width: 0;
 }
+
 
 .ep-detail-heading {
     display: flex;
     align-items: center;
     gap: 14px;
 
+
     margin-bottom: 17px;
 }
 
+
 .ep-detail-heading h1 {
     margin: 0;
+
 
     color: var(--primary-color);
     font-size: 25px;
@@ -1051,46 +1317,59 @@
     line-height: 1.35;
 }
 
+
 .ep-detail-subtitle {
     margin: 8px 0 0;
+
 
     color: var(--text-light);
     font-size: 13px;
 }
 
+
 .ep-detail-description {
     margin: 0 0 19px;
+
 
     color: var(--text-light);
     font-size: 14px;
 }
 
 
+
+
 /* =====================================================
    20. TRANG CHI TIẾT - TIẾN ĐỘ
    ===================================================== */
+
 
 .ep-detail-progress-info {
     display: flex;
     justify-content: space-between;
     gap: 10px;
 
+
     margin-bottom: 9px;
+
 
     color: var(--text-color);
     font-size: 13px;
 }
 
+
 .ep-detail-progress-info strong {
     color: var(--primary-color);
 }
 
+
 .ep-detail-task-heading {
     margin: 24px 0 13px;
+
 
     color: var(--primary-color);
     font-size: 19px;
 }
+
 
 .ep-detail-aside {
     display: flex;
@@ -1098,15 +1377,19 @@
     gap: 16px;
 }
 
+
 .ep-detail-big-number {
     display: block;
 
+
     margin: 8px 0;
+
 
     color: var(--primary-color);
     font-size: 36px;
     font-weight: 800;
 }
+
 
 .ep-detail-navigation {
     display: flex;
@@ -1114,13 +1397,17 @@
     justify-content: space-between;
     gap: 12px;
 
+
     margin-top: 22px;
 }
+
+
 
 
 /* =====================================================
    21. TRANG CHI TIẾT - HỘP HỖ TRỢ
    ===================================================== */
+
 
 .ep-detail-help {
     display: flex;
@@ -1128,47 +1415,61 @@
     justify-content: space-between;
     gap: 20px;
 
+
     margin-top: 25px;
     padding: 24px;
+
 
     background: var(--background-alt);
     border: 1px solid var(--border-color);
     border-radius: 16px;
 }
 
+
 .ep-detail-help h2 {
     margin: 0 0 6px;
+
 
     color: var(--primary-color);
     font-size: 18px;
 }
 
+
 .ep-detail-help p {
     margin: 0;
+
 
     color: var(--text-light);
     font-size: 13px;
 }
+
 
 .ep-detail-help-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
 
+
     flex-shrink: 0;
 }
+
 
 .ep-loading {
     color: var(--text-light);
     text-align: center;
 }
 
+
 .ep-live-status {
     margin: 12px 0 0;
+
 
     color: var(--warning-color);
     font-size: 13px;
 }
+
+
+
 
 
 
@@ -1177,15 +1478,19 @@
    Giữ bố cục 2 cột cho trang Tiến độ
    ===================================================== */
 
+
 @media (max-width: 991.98px) {
+
 
     .ep-workspace {
         grid-template-columns:
             minmax(0, 1.35fr)
             minmax(280px, 1fr);
 
+
         gap: 16px;
     }
+
 
     .ep-sidebar {
         display: flex;
@@ -1193,10 +1498,12 @@
         gap: 14px;
     }
 
+
     /* Trang Chi tiết vẫn chuyển thành 1 cột */
     .ep-detail-layout {
         grid-template-columns: minmax(0, 1fr);
     }
+
 
     .ep-detail-aside {
         display: grid;
@@ -1207,22 +1514,29 @@
 
 
 
+
+
+
 /* =====================================================
    23. RESPONSIVE - MOBILE
    ===================================================== */
+
 
 @media (max-width: 767.98px) {
     .ep-workspace {
     grid-template-columns: minmax(0, 1fr);
         }
 
+
     .ep-sidebar {
         order: -1;
     }
 
+
     .ep-main {
         padding: 25px 16px 60px;
     }
+
 
     .ep-page-heading {
         flex-direction: column;
@@ -1230,42 +1544,52 @@
         gap: 13px;
     }
 
+
     .ep-page-heading h1 {
         font-size: 28px;
     }
+
 
     .ep-stats {
         grid-template-columns:
             repeat(2, minmax(0, 1fr));
 
+
         gap: 12px;
     }
+
 
     .ep-stat-card:first-child {
         grid-column: 1 / -1;
     }
+
 
     .ep-main .ep-stat-card {
         min-height: 150px;
         padding: 18px;
     }
 
+
     .ep-stat-number {
         font-size: 30px;
     }
+
 
     .ep-section-heading h2 {
         font-size: 21px;
     }
 
+
     .ep-detail-aside {
     grid-template-columns: 1fr;
 }
+
 
     .ep-stage-summary {
         gap: 10px;
         padding: 15px 14px;
     }
+
 
     .ep-stage-number {
         width: 36px;
@@ -1273,25 +1597,31 @@
         flex-basis: 36px;
     }
 
+
     .ep-stage-title {
         font-size: 14px;
     }
+
 
     .ep-stage-right .ep-status-badge {
         display: none;
     }
 
+
     .ep-stage-bottom {
         padding: 0 14px 16px;
     }
+
 
     .ep-main .ep-panel {
         padding: 18px;
     }
 
+
     .ep-detail-heading h1 {
         font-size: 21px;
     }
+
 
     .ep-detail-help {
         flex-direction: column;
@@ -1301,32 +1631,41 @@
 }
 
 
+
+
 /* =====================================================
    24. RESPONSIVE - ĐIỆN THOẠI NHỎ
    ===================================================== */
 
+
 @media (max-width: 400px) {
+
 
     .ep-stats {
         grid-template-columns: 1fr;
     }
 
+
     .ep-stat-card:first-child {
         grid-column: auto;
     }
+
 
     .ep-stage-summary {
         align-items: flex-start;
     }
 
+
     .ep-stage-chevron {
         margin-top: 5px;
     }
+
 
     .ep-detail-navigation,
     .ep-detail-help-actions {
         flex-direction: column;
     }
+
 
     .ep-detail-navigation .ep-button,
     .ep-detail-help-actions .ep-button {
@@ -1335,11 +1674,15 @@
 }
 
 
+
+
 /* =====================================================
    25. HẠN CHẾ CHUYỂN ĐỘNG
    ===================================================== */
 
+
 @media (prefers-reduced-motion: reduce) {
+
 
     .ep-main .ep-progress-track > span,
     .ep-main .ep-stage-chevron,
@@ -1347,6 +1690,7 @@
         transition: none;
     }
 }
+
 
 /* Mentor V2 waiting for the student's response */
 .ep-mentor-proposal {
@@ -1363,6 +1707,7 @@
     box-shadow: var(--shadow-small);
 }
 
+
 .ep-mentor-proposal h2 {
     margin: 0 0 6px;
     color: var(--primary-color);
@@ -1370,15 +1715,18 @@
     line-height: 1.35;
 }
 
+
 .ep-mentor-proposal p {
     margin: 0;
     color: var(--text-light);
 }
 
+
 .ep-mentor-proposal .ep-mentor-proposal-note {
     margin-top: 8px;
     color: var(--text-color);
 }
+
 
 @media (max-width: 700px) {
     .ep-mentor-proposal {
@@ -1388,7 +1736,11 @@
         padding: 18px;
     }
 
+
     .ep-mentor-proposal .ep-button {
         width: 100%;
     }
 }
+
+
+

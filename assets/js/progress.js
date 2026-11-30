@@ -1314,7 +1314,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     let initializedLearningFromUrl = false;
 
     function getTaskKey(stageId, taskId) {
-        return `${stageId}::${taskId}`;
+        return `stageId::{taskId}`;
     }
 
     function createLearningPanel(
@@ -1552,7 +1552,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 action.dataset.taskKey = taskKey;
 
                 const panelId =
-                    `ep-learning-${stageIndex}-${taskIndex}`;
+                    `ep-learning-stageIndex-{taskIndex}`;
 
                 action.setAttribute(
                     "aria-controls",
@@ -1597,10 +1597,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             /* TÀI LIỆU CHỈ CÓ Ở TRANG CHI TIẾT */
             if (isDetail) {
                 const panelId =
-                    `ep-learning-${stageIndex}-${taskIndex}`;
+                    `ep-learning-stageIndex-{taskIndex}`;
 
                 const answerId =
-                    `ep-answer-${stageIndex}-${taskIndex}`;
+                    `ep-answer-stageIndex-{taskIndex}`;
 
                 const lesson = getLesson(
                     task,
@@ -1685,7 +1685,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             createElement(
                 "p",
                 "ep-stage-counter",
-                `${stats.completed}/${stats.total} nhiệm vụ · ` +
+                `stats.completed/{stats.total} nhiệm vụ · ` +
                 `${stats.percentage}%`
             )
         );
@@ -1807,7 +1807,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             `${stats.percentage}%`;
 
         byId("ep-overall-caption").textContent =
-            `${stats.completed}/${stats.total} nhiệm vụ`;
+            `stats.completed/{stats.total} nhiệm vụ`;
 
         byId("ep-completed-count").textContent =
             String(stats.completed);
@@ -2169,7 +2169,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             createElement(
                 "p",
                 "ep-side-description",
-                `${stats.completed}/${stats.total} nhiệm vụ ` +
+                `stats.completed/{stats.total} nhiệm vụ ` +
                 "đã hoàn thành"
             )
         );
@@ -2439,3 +2439,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     void renderMentorProposalNotice();
 
 });
+
+
+
