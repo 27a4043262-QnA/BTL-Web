@@ -412,6 +412,18 @@
             mainContent.innerHTML = content.innerHTML;
             mainContent.className = newMain.className;
 
+            // Giữ dấu nhận diện trang Mentor khi điều hướng SPA.
+            // Nếu thiếu thuộc tính này, mentor-dashboard.js không tìm thấy
+            // vùng trang để khởi tạo lại danh sách khi quay lại.
+            if (newMain.hasAttribute("data-mentor-dashboard")) {
+                mainContent.setAttribute("data-mentor-dashboard", "");
+                // #main-content được tái sử dụng giữa các trang SPA. Xóa cờ
+                // cũ để mentor-dashboard.js khởi tạo lại trên DOM mới.
+                mainContent.removeAttribute("data-initialized");
+            } else {
+                mainContent.removeAttribute("data-mentor-dashboard");
+            }
+
             // =============================================
             // ĐỒNG BỘ LOẠI TRANG CHO PROGRESS.JS
             // =============================================
