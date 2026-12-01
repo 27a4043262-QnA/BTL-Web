@@ -3,15 +3,6 @@
 
 /* =====================================================
    EDUTRACK - CHATBOT DÙNG CHUNG TOÀN WEBSITE
-
-   - Robot SVG màu tím/hồng
-   - Nút nổi có viền xanh
-   - Khung chat đồng màu
-   - Trả lời mẫu theo từ khóa
-   - Câu hỏi gợi ý
-   - Giữ lịch sử khi chuyển trang
-   - Có nút xóa cuộc trò chuyện
-   - Không sử dụng AI API
    ===================================================== */
 
 (function () {
@@ -19,10 +10,16 @@
 
     function initEduTrackChatbot() {
 
+        const isAdvisingChatPage = () =>
+            window.location.pathname.split("/").pop().toLowerCase() === "advising.html";
+
         // Tránh tạo chatbot trùng
-        if (document.getElementById("et-global-chatbot")) {
+        const existingChatbot = document.getElementById("et-global-chatbot");
+        if (existingChatbot) {
+            existingChatbot.hidden = isAdvisingChatPage();
             return;
         }
+        if (isAdvisingChatPage()) return;
 
     /* =====================================================
        2. SVG ROBOT - DÙNG CHUNG CHO HAI VỊ TRÍ
@@ -669,11 +666,42 @@
         appendMessage(greeting, "bot");
     }
 
+    let historyReady = Promise.resolve();
+    let isSending = false;
+
+    async function syncHistoryFromServer() {
+        try {
+            const response = await fetch("/api/advising/chat/history", {
+                credentials: "same-origin",
+                cache: "no-store"
+            });
+            if (!response.ok) return;
+            const payload = await response.json();
+            const savedMessages = Array.isArray(payload.messages)
+                ? payload.messages.filter(item => item && ["user", "assistant"].includes(item.role)
+                    && typeof item.text === "string" && item.text.trim())
+                    .slice(-MAX_MESSAGES)
+                    .map(item => ({ content: item.text, sender: item.role === "user" ? "user" : "bot" }))
+                : [];
+            if (!savedMessages.length) return;
+            chatHistory = savedMessages;
+            messages.replaceChildren();
+            chatHistory.forEach(item => appendMessage(item.content, item.sender, false));
+            saveHistory();
+        } catch (_) {
+            // Dùng lịch sử phiên hiện có nếu backend tạm thời không truy cập được.
+        }
+    }
+
+    historyReady = syncHistoryFromServer();
+
     /* =====================================================
        10. GỬI CÂU HỎI VÀ NHẬN PHẢN HỒI
        ===================================================== */
 
-    function sendQuestion(question) {
+    async function sendQuestion(question) {
+        if (isSending) return;
+        await historyReady;
         const value = String(question).trim();
 
         if (!value) {
@@ -681,14 +709,41 @@
             return;
         }
 
+        const history = chatHistory.slice(-12).map(item => ({
+            role: item.sender === "user" ? "user" : "assistant",
+            text: item.content
+        }));
         appendMessage(value, "user");
-
-        const response = getChatResponse(value);
-
-        appendMessage(response, "bot");
-
         input.value = "";
-        input.focus();
+        isSending = true;
+        input.disabled = true;
+        const sendButton = form.querySelector('button[type="submit"]');
+        if (sendButton) sendButton.disabled = true;
+        const typing = document.createElement("div");
+        typing.className = "et-chat-message bot et-chat-typing";
+        typing.textContent = "Đang kết nối trợ lý AI…";
+        messages.appendChild(typing);
+        messages.scrollTop = messages.scrollHeight;
+        try {
+            const response = await fetch("/api/advising/chat", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ question: value, history })
+            });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(payload.message || `Máy chủ trả HTTP ${response.status}.`);
+            if (typeof payload.reply !== "string" || !payload.reply.trim()) throw new Error("Trợ lý AI chưa trả lời. Hãy thử lại.");
+            appendMessage(payload.reply.trim(), "bot");
+        } catch (error) {
+            appendMessage(error.message || "Không kết nối được trợ lý AI. Hãy thử lại.", "bot");
+        } finally {
+            typing.remove();
+            isSending = false;
+            input.disabled = false;
+            if (sendButton) sendButton.disabled = false;
+            input.focus();
+        }
     }
 
     form.addEventListener("submit", event => {
@@ -714,32 +769,48 @@
        12. XÓA LỊCH SỬ TRÒ CHUYỆN
        ===================================================== */
 
-    clearButton.addEventListener("click", () => {
-
-        // Xóa các tin nhắn đang hiển thị.
-        messages.replaceChildren();
-
-        // Xóa danh sách trong bộ nhớ JavaScript.
-        chatHistory = [];
-
-        // Xóa lịch sử đã lưu.
+    clearButton.addEventListener("click", async () => {
+        clearButton.disabled = true;
         try {
-            sessionStorage.removeItem(STORAGE_KEY);
+            const response = await fetch("/api/advising/chat/history", {
+                method: "DELETE", credentials: "same-origin", cache: "no-store"
+            });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(payload.message || "Không xóa được lịch sử chat trên máy chủ.");
+            messages.replaceChildren();
+            chatHistory = [];
+            try { sessionStorage.removeItem(STORAGE_KEY); } catch (_) {}
+            appendMessage(greeting, "bot");
+            input.value = "";
+            input.focus();
         } catch (error) {
-            // Vẫn có thể bắt đầu lại cuộc trò chuyện.
+            appendMessage(error.message || "Không xóa được lịch sử chat.", "bot");
+        } finally {
+            clearButton.disabled = false;
         }
-
-        // Hiện lại lời chào ban đầu.
-        appendMessage(greeting, "bot");
-
-        input.value = "";
-        input.focus();
     });
 
     }
 
     // Cho phép main.js gọi khởi tạo chatbot
     window.initEduTrackChatbot = initEduTrackChatbot;
+
+    function syncChatbotWithRoute() {
+        const isAdvising = window.location.pathname.split("/").pop().toLowerCase() === "advising.html";
+        const chatbot = document.getElementById("et-global-chatbot");
+        if (chatbot) {
+            chatbot.hidden = isAdvising;
+            if (isAdvising) {
+                const panel = chatbot.querySelector(".et-chat-panel");
+                const launcher = chatbot.querySelector(".et-chat-launcher");
+                if (panel) panel.hidden = true;
+                if (launcher) launcher.setAttribute("aria-expanded", "false");
+            }
+        } else if (!isAdvising) {
+            initEduTrackChatbot();
+        }
+    }
+    document.addEventListener("edutrack:page-loaded", syncChatbotWithRoute);
 
     // Khởi tạo khi file được tải
     if (document.readyState === "loading") {
