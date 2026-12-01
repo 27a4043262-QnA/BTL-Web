@@ -53,7 +53,7 @@
             });
             await loadRoadmapFromServer(state.forecastId);
             persist(); renderRoadmap();
-            notice(decision === "accept" ? "Đã chấp nhận V2. V1 vẫn được lưu trong lịch sử." : "Đã từ chối V2. Lộ trình trước tiếp tục được áp dụng.");
+            notice(decision === "accept" ? "Đã chấp nhận V2. Tiến độ đã tự chuyển sang V2; nhiệm vụ đã hoàn thành được lưu trong lịch sử." : "Đã từ chối V2. Lộ trình trước tiếp tục được áp dụng.");
         } catch (error) { notice(error.message, true); }
     }
     async function retakeTests() {
@@ -467,15 +467,17 @@
             accepted: "Bạn đang áp dụng V2 đã chấp nhận.",
             rejected: "Bạn đã từ chối V2; lộ trình trước tiếp tục được áp dụng."
         };
-        status.replaceChildren(e("span", "", `${names[review.status] || names.draft} Phiên bản ${review.revision || 1}. ${review.note ? `Nhận xét mentor: ${review.note}` : ""}`));
+        status.replaceChildren(e("span", "et-deep-status-message", `${names[review.status] || names.draft} Phiên bản ${review.revision || 1}. ${review.note ? `Nhận xét mentor: ${review.note}` : ""}`));
         if (["active", "accepted"].includes(review.status)) status.classList.add("is-approved");
         if (review.status === "offered") {
             status.classList.add("is-pending");
+            const actions = e("div", "et-deep-status-actions");
             [["accept-v2", "Chấp nhận V2"], ["reject-v2", "Từ chối V2"]].forEach(([action, label]) => {
                 const button = e("button", "et-deep-btn et-deep-btn-outline", label);
                 button.type = "button"; button.dataset.action = action;
-                status.append(document.createTextNode(" "), button);
+                actions.append(button);
             });
+            status.append(actions);
         }
         $('[data-action="sync-progress"]').disabled = !["active", "accepted"].includes(review.status) || state.editing || !state.roadmapId;
         $('[data-action="edit-roadmap"]').textContent = state.editing ? "Lưu chỉnh sửa" : "Chỉnh sửa lộ trình";
@@ -605,12 +607,31 @@
         notice("Đã lưu chỉnh sửa thành một phiên bản mới trên máy chủ.");
         return true;
     }
+    function confirmProgressReplacement() {
+        return new Promise(resolve => {
+            let dialog = document.querySelector("[data-progress-replace-dialog]");
+            if (!dialog) {
+                dialog = document.createElement("dialog");
+                dialog.className = "et-progress-dialog";
+                dialog.dataset.progressReplaceDialog = "";
+                dialog.innerHTML = `<form method="dialog" class="et-progress-dialog-card"><span class="et-progress-dialog-icon" aria-hidden="true">↻</span><h2>Cập nhật lộ trình học tập?</h2><p>Lộ trình hiện tại sẽ được thay bằng lộ trình này. Các nhiệm vụ đã hoàn thành sẽ được lưu vào lịch sử và không bị giao lại.</p><div class="et-progress-dialog-actions"><button value="cancel" class="et-deep-btn et-deep-btn-outline">Để sau</button><button value="confirm" class="et-deep-btn et-deep-btn-primary">Cập nhật và mở Tiến độ</button></div></form>`;
+                document.body.append(dialog);
+            }
+            dialog.addEventListener("close", () => resolve(dialog.returnValue === "confirm"), { once: true });
+            dialog.returnValue = "cancel";
+            dialog.showModal();
+        });
+    }
     async function syncProgress() {
         if (!(["active", "accepted"].includes(state.review.status)) || state.editing || !state.roadmapId) return notice("Hãy lưu/chọn lộ trình đang áp dụng trước khi đồng bộ.", true);
         let existing;
         try { existing = await api("/api/progress/roadmap"); }
         catch (error) { return notice(error.message, true); }
-        if (existing.roadmap && !window.confirm("Trang Tiến độ đang có lộ trình lưu trước đó. Bạn muốn thay thế bằng lộ trình vừa duyệt chứ?")) return;
+        if (existing.roadmap && existing.roadmap.roadmapId === state.roadmapId) {
+            window.location.href = "progress.html?updated=1";
+            return;
+        }
+        if (existing.roadmap && !(await confirmProgressReplacement())) return;
         const data = {
             weeks: state.roadmap.map(week => ({
                 title: week.title,
@@ -620,14 +641,9 @@
             }))
         };
         try {
-            await api("/api/progress/roadmap", { method: "PUT", body: JSON.stringify({ roadmapId: state.roadmapId, progress: data }) });
+            await api("/api/progress/roadmap", { method: "PUT", body: JSON.stringify({ roadmapId: state.roadmapId, progress: data, replace: true }) });
         } catch (error) { return notice(error.message, true); }
-        notice("Đã đồng bộ lộ trình vào Tiến độ trên máy chủ.");
-        const feedback = $("[data-feedback]");
-        const link = e("a", "et-deep-btn et-deep-btn-outline", "Xem Tiến độ học tập →");
-        link.href = "progress.html";
-        link.setAttribute("data-et-no-spa", "");
-        feedback.append(document.createTextNode(" "), link);
+        window.location.href = "progress.html?updated=1";
     }
 
     function onAction(event) {

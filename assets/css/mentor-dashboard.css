@@ -53,6 +53,16 @@
 .et-mentor-week { margin:10px 0; border:1px solid var(--mentor-line); border-radius:12px; background:#fff; }
 .et-mentor-week summary { padding:13px 15px; color:var(--mentor-ink); font-size:14px; font-weight:700; cursor:pointer; }
 .et-mentor-week-body { padding:0 15px 14px; }
+.et-mentor-progress-summary { margin:12px 0 16px; padding:15px; border:1px solid #dce6f0; border-radius:13px; background:#f5f8fc; }
+.et-mentor-progress-summary-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px 14px; }
+.et-mentor-progress-summary-head strong { color:var(--mentor-ink); font-size:15px; }
+.et-mentor-progress-summary-head span { color:var(--mentor-blue); font-size:13px; font-weight:700; }
+.et-mentor-progress-track { height:9px; margin-top:10px; overflow:hidden; border-radius:99px; background:#e2eaf2; }
+.et-mentor-progress-track span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#15966d,#62c69d); transition:width .2s ease; }
+.et-mentor-task-title { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; }
+.et-mentor-task-status { flex:none; color:#697b8d; font-size:12px; font-weight:700; }
+.et-mentor-task-status.is-complete { color:#147d59; }
+.et-mentor-task.is-complete { border-top-color:#d9eee4; }
 .et-mentor-week-body>p { color:var(--mentor-muted); font-size:14px; }
 .et-mentor-task { padding:12px 0; border-top:1px solid #edf1f5; }
 .et-mentor-task strong { font-size:14px; }
@@ -70,5 +80,53 @@
 .et-mentor-secondary:hover { border-color:#6d96bb; background:#f2f7fc; }
 .et-mentor-primary:disabled,.et-mentor-secondary:disabled { opacity:.6; cursor:not-allowed; }
 .et-mentor-editor>p { margin:0; color:var(--mentor-muted); font-size:13px; }
+.et-mentor-resources { min-width:0; padding:18px; border:1px solid var(--mentor-line); border-radius:16px; background:#fff; }
+.et-mentor-feasibility { display:grid; gap:12px; min-width:0; padding:18px; border:1px solid #e8c98d; border-radius:16px; background:#fffaf0; }
+.et-mentor-feasibility>p { margin:0; color:var(--mentor-muted); font-size:14px; }
+.et-mentor-feasibility label { display:grid; gap:6px; color:var(--mentor-ink); font-size:13px; font-weight:700; }
+.et-mentor-feasibility-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.et-mentor-feasibility input,.et-mentor-feasibility select,.et-mentor-feasibility textarea { width:100%; min-width:0; padding:10px 12px; border:1px solid #ccd8e5; border-radius:9px; background:#fff; color:var(--mentor-ink); font:inherit; font-size:14px; }
+.et-mentor-feasibility textarea { resize:vertical; }
+.et-mentor-feasibility [hidden] { display:none !important; }
+.et-mentor-resources>p { color:var(--mentor-muted); font-size:14px; }
+.et-mentor-resources>.et-mentor-resource-availability { margin:4px 0 10px; color:#176842; font-weight:650; }
+.et-mentor-resources form { display:grid; gap:9px; padding:14px; border-radius:13px; background:#f7f9fc; }
+.et-mentor-resources label { color:var(--mentor-ink); font-size:13px; font-weight:700; }
+.et-mentor-resources input,.et-mentor-resources select { width:100%; min-width:0; padding:10px 12px; border:1px solid #ccd8e5; border-radius:9px; background:#fff; color:var(--mentor-ink); font:inherit; font-size:14px; }
+.et-mentor-resource-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:12px; margin-top:9px; padding:12px; border:1px solid var(--mentor-line); border-radius:11px; }
+.et-mentor-resource-row>div { display:grid; gap:4px; min-width:0; }
+.et-mentor-resource-row span { color:var(--mentor-muted); font-size:12px; }
+.et-mentor-resource-row a,.et-mentor-remove { color:var(--mentor-blue); font:inherit; font-size:13px; font-weight:700; }
+.et-mentor-remove { padding:6px 10px; border:1px solid #e3c5c5; border-radius:8px; background:#fff; color:#a63a3a; cursor:pointer; }
+.et-mentor-submissions { min-width:0; padding:18px; border:1px solid var(--mentor-line); border-radius:16px; background:#fff; }
+.et-mentor-submissions>p { color:var(--mentor-muted); font-size:14px; }
+.et-mentor-submission { display:grid; gap:10px; margin:12px 0; padding:16px; border:1px solid var(--mentor-line); border-radius:14px; background:#f9fbfd; }
+.et-mentor-submission h4 { margin:0; color:var(--mentor-ink); font-size:16px; line-height:1.45; }
+.et-mentor-submission-date,.et-mentor-submission-feedback { margin:0; color:var(--mentor-muted); font-size:13px; }
+.et-mentor-submission blockquote { margin:0; padding:12px 14px; border-left:3px solid #91aeca; border-radius:7px; background:#fff; color:var(--mentor-ink); white-space:pre-wrap; }
+.et-mentor-submission-state { width:fit-content; margin:0; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+.et-mentor-submission-state.is-pending { background:#fff2d4; color:#805812; }
+.et-mentor-submission-state.needs-revision { background:#fff0e9; color:#9a3d22; }
+.et-mentor-submission-state.is-accepted { background:#e9f8ef; color:#176842; }
+.et-mentor-review-form { display:grid; gap:10px; padding:13px; border-radius:11px; background:#fff; }
+.et-mentor-review-form label { display:grid; gap:6px; color:var(--mentor-ink); font-size:13px; font-weight:700; }
+.et-mentor-review-form select,.et-mentor-review-form textarea { width:100%; padding:9px 11px; border:1px solid #ccd8e5; border-radius:9px; background:#fff; color:var(--mentor-ink); font:inherit; font-size:14px; }
+.et-mentor-review-form textarea { resize:vertical; }
+.et-mentor-review-form button { width:fit-content; }
+.et-mentor-alerts { min-width:0; padding:18px; border:1px solid #f0d4a3; border-radius:16px; background:#fffaf0; }
+.et-mentor-alerts>p { color:var(--mentor-muted); font-size:14px; }
+.et-mentor-learning-alert { display:grid; gap:12px; min-width:0; margin:12px 0; padding:18px; border:1px solid #ead7b4; border-radius:14px; background:#fff; }
+.et-mentor-learning-alert h4,.et-mentor-learning-alert p { margin:0; }
+.et-mentor-learning-alert h4 { color:var(--mentor-ink); font-size:16px; line-height:1.45; }
+.et-mentor-learning-alert p { color:#53677d; font-size:14px; }
+.et-mentor-learning-alert .et-mentor-alert-score { width:fit-content; padding:7px 10px; border-radius:999px; background:#fff3d8; color:#8d4b0e; font-weight:750; }
+.et-mentor-learning-alert .et-mentor-alert-task { color:#435970; }
+.et-mentor-learning-alert .et-mentor-alert-weak-areas { padding:12px 14px; border-left:3px solid #e5a443; border-radius:8px; background:#fff9ed; line-height:1.55; }
+.et-mentor-alert-note-field { display:grid; gap:7px; width:100%; min-width:0; }
+.et-mentor-alert-note-field label { display:block; margin:0; color:var(--mentor-ink); font-size:13px; font-weight:700; }
+.et-mentor-alert-note-field textarea { display:block; width:100%; min-width:0; min-height:104px; box-sizing:border-box; padding:11px 13px; border:1px solid #ccd8e5; border-radius:10px; background:#fff; color:var(--mentor-ink); font:inherit; font-size:14px; line-height:1.5; resize:vertical; }
+.et-mentor-alert-note-field textarea:focus { border-color:#3f74aa; outline:3px solid rgba(63,116,170,.15); }
+.et-mentor-alert-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:10px; margin-top:2px; }
+.et-mentor-alert-actions button { width:fit-content; }
 @media(max-width:900px) { .et-mentor-layout { grid-template-columns:minmax(0,1fr); } .et-mentor-header { align-items:flex-start; flex-direction:column; } }
-@media(max-width:560px) { .et-mentor { padding:16px 12px 28px; font-size:14px; } .et-mentor-header { padding:22px 20px; border-radius:17px; } .et-mentor-queue,.et-mentor-detail { padding:16px; border-radius:16px; } .et-mentor-stats,.et-mentor-analysis { grid-template-columns:minmax(0,1fr); } .et-mentor-editor>button { width:100%; } }
+@media(max-width:560px) { .et-mentor { padding:16px 12px 28px; font-size:14px; } .et-mentor-header { padding:22px 20px; border-radius:17px; } .et-mentor-queue,.et-mentor-detail { padding:16px; border-radius:16px; } .et-mentor-stats,.et-mentor-analysis,.et-mentor-feasibility-fields { grid-template-columns:minmax(0,1fr); } .et-mentor-editor>button { width:100%; } }

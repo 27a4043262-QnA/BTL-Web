@@ -1,0 +1,1155 @@
+{
+  "IS22A": {
+    "Biến và kiểu dữ liệu": [
+      "IS22A-C02-B01",
+      "IS22A-C02-B02",
+      "IS22A-C02-B03"
+    ],
+    "Cấu trúc điều khiển": [
+      "IS22A-C03-B01",
+      "IS22A-C03-B02",
+      "IS22A-C03-B03"
+    ],
+    "Hàm và chương trình con": [
+      "IS22A-C04-B01",
+      "IS22A-C04-B02",
+      "IS22A-C04-B03"
+    ],
+    "Tư duy thuật toán và môi trường lập trình": [
+      "IS22A-C01-B01",
+      "IS22A-C01-B02",
+      "IS22A-C01-B03"
+    ],
+    "Thuật toán": [
+      "IS22A-C01-B01"
+    ],
+    "Giả mã": [
+      "IS22A-C01-B02"
+    ],
+    "IDE": [
+      "IS22A-C01-B03"
+    ],
+    "Biến, kiểu dữ liệu và biểu thức": [
+      "IS22A-C02-B01",
+      "IS22A-C02-B02",
+      "IS22A-C02-B03"
+    ],
+    "Biến": [
+      "IS22A-C02-B01"
+    ],
+    "Kiểu dữ liệu": [
+      "IS22A-C02-B02"
+    ],
+    "Toán tử": [
+      "IS22A-C02-B03"
+    ],
+    "Rẽ nhánh": [
+      "IS22A-C03-B01"
+    ],
+    "Vòng lặp": [
+      "IS22A-C03-B02"
+    ],
+    "Điều kiện": [
+      "IS22A-C03-B03"
+    ],
+    "Hàm và tổ chức chương trình": [
+      "IS22A-C04-B01",
+      "IS22A-C04-B02",
+      "IS22A-C04-B03"
+    ],
+    "Hàm": [
+      "IS22A-C04-B01"
+    ],
+    "Tham số": [
+      "IS22A-C04-B02"
+    ],
+    "Tái sử dụng": [
+      "IS22A-C04-B03"
+    ],
+    "Mảng, chuỗi và cấu trúc dữ liệu đơn giản": [
+      "IS22A-C05-B01",
+      "IS22A-C05-B02",
+      "IS22A-C05-B03"
+    ],
+    "Mảng": [
+      "IS22A-C05-B01"
+    ],
+    "Chuỗi": [
+      "IS22A-C05-B02"
+    ],
+    "Duyệt": [
+      "IS22A-C05-B03"
+    ],
+    "Gỡ lỗi và kiểm thử": [
+      "IS22A-C06-B01",
+      "IS22A-C06-B02",
+      "IS22A-C06-B03"
+    ],
+    "Debug": [
+      "IS22A-C06-B01"
+    ],
+    "Test case": [
+      "IS22A-C06-B02"
+    ],
+    "Edge case": [
+      "IS22A-C06-B03"
+    ]
+  },
+  "IS49A": {
+    "Khái niệm cơ bản BA": [
+      "IS49A-C01-B01",
+      "IS49A-C01-B02",
+      "IS49A-C01-B03"
+    ],
+    "Khơi gợi và quản lý yêu cầu": [
+      "IS49A-C02-B01",
+      "IS49A-C02-B02",
+      "IS49A-C02-B03",
+      "IS49A-C05-B03"
+    ],
+    "Phân tích và mô hình hóa quy trình": [
+      "IS49A-C03-B01",
+      "IS49A-C03-B02",
+      "IS49A-C03-B03"
+    ],
+    "Vai trò BA và bối cảnh nghiệp vụ": [
+      "IS49A-C01-B01",
+      "IS49A-C01-B02",
+      "IS49A-C01-B03"
+    ],
+    "BA": [
+      "IS49A-C01-B01"
+    ],
+    "Stakeholder": [
+      "IS49A-C01-B02"
+    ],
+    "Scope": [
+      "IS49A-C01-B03"
+    ],
+    "Khảo sát và thu thập yêu cầu": [
+      "IS49A-C02-B01",
+      "IS49A-C02-B02",
+      "IS49A-C02-B03"
+    ],
+    "Elicitation": [
+      "IS49A-C02-B01"
+    ],
+    "Interview": [
+      "IS49A-C02-B02"
+    ],
+    "Workshop": [
+      "IS49A-C02-B03"
+    ],
+    "Mô hình quy trình nghiệp vụ": [
+      "IS49A-C03-B01",
+      "IS49A-C03-B02",
+      "IS49A-C03-B03"
+    ],
+    "BPMN": [
+      "IS49A-C03-B01"
+    ],
+    "As-is": [
+      "IS49A-C03-B02"
+    ],
+    "To-be": [
+      "IS49A-C03-B03"
+    ],
+    "Đặc tả yêu cầu và user story": [
+      "IS49A-C04-B01",
+      "IS49A-C04-B02",
+      "IS49A-C04-B03"
+    ],
+    "User story": [
+      "IS49A-C04-B01"
+    ],
+    "Use case": [
+      "IS49A-C04-B02"
+    ],
+    "SRS": [
+      "IS49A-C04-B03"
+    ],
+    "Ưu tiên và xác nhận yêu cầu": [
+      "IS49A-C05-B01",
+      "IS49A-C05-B02",
+      "IS49A-C05-B03"
+    ],
+    "MoSCoW": [
+      "IS49A-C05-B01"
+    ],
+    "Traceability": [
+      "IS49A-C05-B02"
+    ],
+    "Validation": [
+      "IS49A-C05-B03"
+    ],
+    "Prototype và nghiệm thu": [
+      "IS49A-C06-B01",
+      "IS49A-C06-B02",
+      "IS49A-C06-B03"
+    ],
+    "Wireframe": [
+      "IS49A-C06-B01"
+    ],
+    "Prototype": [
+      "IS49A-C06-B02"
+    ],
+    "UAT": [
+      "IS49A-C06-B03"
+    ]
+  },
+  "MAT05A": {
+    "Logic mệnh đề": [
+      "MAT05A-C01-B01",
+      "MAT05A-C01-B02",
+      "MAT05A-C01-B03"
+    ],
+    "Lý thuyết tập hợp": [
+      "MAT05A-C02-B01",
+      "MAT05A-C02-B02",
+      "MAT05A-C02-B03"
+    ],
+    "Lý thuyết đồ thị": [
+      "MAT05A-C06-B01",
+      "MAT05A-C06-B02",
+      "MAT05A-C06-B03"
+    ],
+    "Logic mệnh đề và vị từ": [
+      "MAT05A-C01-B01",
+      "MAT05A-C01-B02",
+      "MAT05A-C01-B03"
+    ],
+    "Bảng chân trị": [
+      "MAT05A-C01-B01"
+    ],
+    "Lượng từ": [
+      "MAT05A-C01-B02"
+    ],
+    "Suy luận": [
+      "MAT05A-C01-B03"
+    ],
+    "Tập hợp, ánh xạ và quan hệ": [
+      "MAT05A-C02-B01",
+      "MAT05A-C02-B02",
+      "MAT05A-C02-B03"
+    ],
+    "Tập hợp": [
+      "MAT05A-C02-B01"
+    ],
+    "Quan hệ": [
+      "MAT05A-C02-B02"
+    ],
+    "Ánh xạ": [
+      "MAT05A-C02-B03"
+    ],
+    "Phương pháp chứng minh": [
+      "MAT05A-C03-B01",
+      "MAT05A-C03-B02",
+      "MAT05A-C03-B03"
+    ],
+    "Quy nạp": [
+      "MAT05A-C03-B01"
+    ],
+    "Phản chứng": [
+      "MAT05A-C03-B02"
+    ],
+    "Lập luận": [
+      "MAT05A-C03-B03"
+    ],
+    "Tổ hợp và nguyên lý đếm": [
+      "MAT05A-C04-B01",
+      "MAT05A-C04-B02",
+      "MAT05A-C04-B03"
+    ],
+    "Tổ hợp": [
+      "MAT05A-C04-B01"
+    ],
+    "Hoán vị": [
+      "MAT05A-C04-B02"
+    ],
+    "Nguyên lý Dirichlet": [
+      "MAT05A-C04-B03"
+    ],
+    "Quan hệ truy hồi và quy nạp": [
+      "MAT05A-C05-B01",
+      "MAT05A-C05-B02",
+      "MAT05A-C05-B03"
+    ],
+    "Truy hồi": [
+      "MAT05A-C05-B01"
+    ],
+    "Đệ quy": [
+      "MAT05A-C05-B02"
+    ],
+    "Dãy số": [
+      "MAT05A-C05-B03"
+    ],
+    "Đồ thị và cây": [
+      "MAT05A-C06-B01",
+      "MAT05A-C06-B02",
+      "MAT05A-C06-B03"
+    ],
+    "Đồ thị": [
+      "MAT05A-C06-B01"
+    ],
+    "Cây": [
+      "MAT05A-C06-B02"
+    ],
+    "Đường đi": [
+      "MAT05A-C06-B03"
+    ]
+  },
+  "IS52A": {
+    "Kiểm chứng nguồn": [
+      "IS52A-C02-B02"
+    ],
+    "Phishing": [
+      "IS52A-C05-B02"
+    ],
+    "MFA": [
+      "IS52A-C05-B01"
+    ],
+    "An toàn thông tin và quyền riêng tư": [
+      "IS52A-C05-B01",
+      "IS52A-C05-B02",
+      "IS52A-C05-B03"
+    ],
+    "Tổng quan năng lực số và công dân số": [
+      "IS52A-C01-B01",
+      "IS52A-C01-B02",
+      "IS52A-C01-B03"
+    ],
+    "Netiquette": [
+      "IS52A-C04-B03"
+    ],
+    "Dấu chân số": [
+      "IS52A-C01-B02"
+    ],
+    "Bản quyền": [
+      "IS52A-C06-B03"
+    ],
+    "Cộng tác và giao tiếp số": [
+      "IS52A-C04-B01",
+      "IS52A-C04-B02",
+      "IS52A-C04-B03"
+    ],
+    "Truy vấn tìm kiếm": [
+      "IS52A-C02-B01"
+    ],
+    "Tìm kiếm và đánh giá thông tin": [
+      "IS52A-C02-B01",
+      "IS52A-C02-B02",
+      "IS52A-C02-B03"
+    ],
+    "Công cụ văn phòng và quản lý dữ liệu": [
+      "IS52A-C03-B01",
+      "IS52A-C03-B02",
+      "IS52A-C03-B03"
+    ],
+    "Sao lưu": [
+      "IS52A-C03-B03"
+    ],
+    "Lưu trữ đám mây": [
+      "IS52A-C03-B02"
+    ],
+    "Trích dẫn": [
+      "IS52A-C02-B03"
+    ],
+    "Quyền riêng tư": [
+      "IS52A-C05-B03"
+    ],
+    "Năng lực số": [
+      "IS52A-C01-B01"
+    ],
+    "Kiểm chứng AI": [
+      "IS52A-C06-B02"
+    ],
+    "AI và sáng tạo nội dung số": [
+      "IS52A-C06-B01",
+      "IS52A-C06-B02",
+      "IS52A-C06-B03"
+    ],
+    "Đạo đức số": [
+      "IS52A-C01-B03"
+    ],
+    "Cộng tác đồng thời": [
+      "IS52A-C04-B02"
+    ],
+    "Phân quyền": [
+      "IS52A-C04-B01"
+    ],
+    "Bảng tính": [
+      "IS52A-C03-B01"
+    ],
+    "Prompt": [
+      "IS52A-C06-B01"
+    ]
+  },
+  "MAT15A": {
+    "Giới hạn và tính liên tục": [
+      "MAT15A-C01-B01",
+      "MAT15A-C01-B02",
+      "MAT15A-C01-B03"
+    ],
+    "Độ co giãn": [
+      "MAT15A-C03-B02"
+    ],
+    "Chuỗi lũy thừa": [
+      "MAT15A-C05-B03"
+    ],
+    "Đạo hàm và vi phân": [
+      "MAT15A-C02-B01",
+      "MAT15A-C02-B02",
+      "MAT15A-C02-B03"
+    ],
+    "Chuỗi số và chuỗi hàm": [
+      "MAT15A-C05-B01",
+      "MAT15A-C05-B02",
+      "MAT15A-C05-B03"
+    ],
+    "Ứng dụng đạo hàm trong kinh tế": [
+      "MAT15A-C03-B01",
+      "MAT15A-C03-B02",
+      "MAT15A-C03-B03"
+    ],
+    "Tích phân xác định": [
+      "MAT15A-C04-B02"
+    ],
+    "Diện tích": [
+      "MAT15A-C04-B03"
+    ],
+    "Phân tích độ nhạy": [
+      "MAT15A-C06-B02"
+    ],
+    "Mô hình hóa": [
+      "MAT15A-C06-B01"
+    ],
+    "Hội tụ": [
+      "MAT15A-C05-B01"
+    ],
+    "Liên tục": [
+      "MAT15A-C01-B02"
+    ],
+    "Đạo hàm": [
+      "MAT15A-C02-B01"
+    ],
+    "Nguyên hàm": [
+      "MAT15A-C04-B01"
+    ],
+    "Hàm hợp": [
+      "MAT15A-C02-B03"
+    ],
+    "Giới hạn": [
+      "MAT15A-C01-B01"
+    ],
+    "Thực hành bài toán kinh tế": [
+      "MAT15A-C06-B01",
+      "MAT15A-C06-B02",
+      "MAT15A-C06-B03"
+    ],
+    "Đại lượng biên": [
+      "MAT15A-C03-B03"
+    ],
+    "Tích phân bất định và xác định": [
+      "MAT15A-C04-B01",
+      "MAT15A-C04-B02",
+      "MAT15A-C04-B03"
+    ],
+    "Vi phân": [
+      "MAT15A-C02-B02"
+    ],
+    "Cực trị": [
+      "MAT15A-C03-B01"
+    ],
+    "Chuỗi số": [
+      "MAT15A-C05-B02"
+    ],
+    "Diễn giải": [
+      "MAT15A-C06-B03"
+    ],
+    "Vô định": [
+      "MAT15A-C01-B03"
+    ]
+  },
+  "LAW01A": {
+    "Giao dịch điện tử": [
+      "LAW01A-C06-B03"
+    ],
+    "Văn bản quy phạm": [
+      "LAW01A-C02-B01"
+    ],
+    "Quy phạm": [
+      "LAW01A-C01-B03"
+    ],
+    "Nhà nước và pháp luật": [
+      "LAW01A-C01-B01",
+      "LAW01A-C01-B02",
+      "LAW01A-C01-B03"
+    ],
+    "Quan hệ lao động": [
+      "LAW01A-C05-B03"
+    ],
+    "Hợp đồng": [
+      "LAW01A-C05-B01"
+    ],
+    "Sự kiện pháp lý": [
+      "LAW01A-C03-B03"
+    ],
+    "Dữ liệu cá nhân": [
+      "LAW01A-C06-B01"
+    ],
+    "Chủ thể": [
+      "LAW01A-C03-B01"
+    ],
+    "Pháp luật": [
+      "LAW01A-C01-B02"
+    ],
+    "Nhà nước": [
+      "LAW01A-C01-B01"
+    ],
+    "Năng lực hành vi": [
+      "LAW01A-C05-B02"
+    ],
+    "Pháp luật trong môi trường số": [
+      "LAW01A-C06-B01",
+      "LAW01A-C06-B02",
+      "LAW01A-C06-B03"
+    ],
+    "Chế tài": [
+      "LAW01A-C04-B03"
+    ],
+    "Ngành luật": [
+      "LAW01A-C02-B03"
+    ],
+    "Pháp luật dân sự và lao động nhập môn": [
+      "LAW01A-C05-B01",
+      "LAW01A-C05-B02",
+      "LAW01A-C05-B03"
+    ],
+    "Quan hệ pháp luật và sự kiện pháp lý": [
+      "LAW01A-C03-B01",
+      "LAW01A-C03-B02",
+      "LAW01A-C03-B03"
+    ],
+    "Vi phạm pháp luật và trách nhiệm pháp lý": [
+      "LAW01A-C04-B01",
+      "LAW01A-C04-B02",
+      "LAW01A-C04-B03"
+    ],
+    "Hệ thống pháp luật và văn bản quy phạm": [
+      "LAW01A-C02-B01",
+      "LAW01A-C02-B02",
+      "LAW01A-C02-B03"
+    ],
+    "Hiệu lực": [
+      "LAW01A-C02-B02"
+    ],
+    "Vi phạm": [
+      "LAW01A-C04-B01"
+    ],
+    "Bản quyền": [
+      "LAW01A-C06-B02"
+    ],
+    "Quyền nghĩa vụ": [
+      "LAW01A-C03-B02"
+    ],
+    "Trách nhiệm pháp lý": [
+      "LAW01A-C04-B02"
+    ]
+  },
+  "MAT14A": {
+    "Độc lập": [
+      "MAT14A-C01-B03"
+    ],
+    "Ngoại lệ": [
+      "MAT14A-C03-B03"
+    ],
+    "Giới hạn trung tâm": [
+      "MAT14A-C04-B03"
+    ],
+    "Bayes": [
+      "MAT14A-C01-B02"
+    ],
+    "Lý thuyết lấy mẫu": [
+      "MAT14A-C04-B01",
+      "MAT14A-C04-B02",
+      "MAT14A-C04-B03"
+    ],
+    "Lấy mẫu": [
+      "MAT14A-C04-B01"
+    ],
+    "Cỡ mẫu": [
+      "MAT14A-C05-B03"
+    ],
+    "Kỳ vọng": [
+      "MAT14A-C02-B01"
+    ],
+    "Khoảng tin cậy": [
+      "MAT14A-C05-B01"
+    ],
+    "Biến cố và xác suất": [
+      "MAT14A-C01-B01",
+      "MAT14A-C01-B02",
+      "MAT14A-C01-B03"
+    ],
+    "Biến cố": [
+      "MAT14A-C01-B01"
+    ],
+    "Kiểm định": [
+      "MAT14A-C06-B01"
+    ],
+    "Ước lượng": [
+      "MAT14A-C05-B02"
+    ],
+    "Ước lượng tham số": [
+      "MAT14A-C05-B01",
+      "MAT14A-C05-B02",
+      "MAT14A-C05-B03"
+    ],
+    "P-value": [
+      "MAT14A-C06-B02"
+    ],
+    "Mẫu": [
+      "MAT14A-C03-B02"
+    ],
+    "Sai số chuẩn": [
+      "MAT14A-C04-B02"
+    ],
+    "Mẫu và thống kê mô tả": [
+      "MAT14A-C03-B01",
+      "MAT14A-C03-B02",
+      "MAT14A-C03-B03"
+    ],
+    "Kiểm định giả thuyết và tương quan": [
+      "MAT14A-C06-B01",
+      "MAT14A-C06-B02",
+      "MAT14A-C06-B03"
+    ],
+    "Biến ngẫu nhiên và phân phối": [
+      "MAT14A-C02-B01",
+      "MAT14A-C02-B02",
+      "MAT14A-C02-B03"
+    ],
+    "Phương sai": [
+      "MAT14A-C02-B02"
+    ],
+    "Thống kê mô tả": [
+      "MAT14A-C03-B01"
+    ],
+    "Nhị thức": [
+      "MAT14A-C02-B03"
+    ],
+    "Tương quan": [
+      "MAT14A-C06-B03"
+    ]
+  },
+  "IS21A": {
+    "ACID": [
+      "IS21A-C06-B01"
+    ],
+    "Backup": [
+      "IS21A-C06-B03"
+    ],
+    "SQL": [
+      "IS21A-C04-B01"
+    ],
+    "DBMS": [
+      "IS21A-C01-B01"
+    ],
+    "Ràng buộc": [
+      "IS21A-C05-B02"
+    ],
+    "ERD": [
+      "IS21A-C02-B01"
+    ],
+    "Quan hệ": [
+      "IS21A-C01-B03"
+    ],
+    "Thực thể": [
+      "IS21A-C02-B02"
+    ],
+    "JOIN": [
+      "IS21A-C04-B02"
+    ],
+    "Khóa chính": [
+      "IS21A-C03-B01"
+    ],
+    "Thao tác dữ liệu và ràng buộc": [
+      "IS21A-C05-B01",
+      "IS21A-C05-B02",
+      "IS21A-C05-B03"
+    ],
+    "Khóa ngoại": [
+      "IS21A-C03-B02"
+    ],
+    "Giao dịch và bảo mật dữ liệu": [
+      "IS21A-C06-B01",
+      "IS21A-C06-B02",
+      "IS21A-C06-B03"
+    ],
+    "Phân quyền": [
+      "IS21A-C06-B02"
+    ],
+    "Mô hình quan hệ và chuẩn hóa": [
+      "IS21A-C03-B01",
+      "IS21A-C03-B02",
+      "IS21A-C03-B03"
+    ],
+    "DML": [
+      "IS21A-C05-B01"
+    ],
+    "Toàn vẹn": [
+      "IS21A-C05-B03"
+    ],
+    "3NF": [
+      "IS21A-C03-B03"
+    ],
+    "Tổng quan hệ cơ sở dữ liệu": [
+      "IS21A-C01-B01",
+      "IS21A-C01-B02",
+      "IS21A-C01-B03"
+    ],
+    "Lược đồ": [
+      "IS21A-C01-B02"
+    ],
+    "Khóa": [
+      "IS21A-C02-B03"
+    ],
+    "Truy vấn SQL cơ bản": [
+      "IS21A-C04-B01",
+      "IS21A-C04-B02",
+      "IS21A-C04-B03"
+    ],
+    "GROUP BY": [
+      "IS21A-C04-B03"
+    ],
+    "Mô hình thực thể–liên kết ER": [
+      "IS21A-C02-B01",
+      "IS21A-C02-B02",
+      "IS21A-C02-B03"
+    ]
+  },
+  "IS07A": {
+    "Graph": [
+      "IS07A-C06-B01"
+    ],
+    "Array": [
+      "IS07A-C02-B01"
+    ],
+    "Đệ quy, cây và cây tìm kiếm": [
+      "IS07A-C04-B01",
+      "IS07A-C04-B02",
+      "IS07A-C04-B03"
+    ],
+    "Queue": [
+      "IS07A-C03-B02"
+    ],
+    "Linked list": [
+      "IS07A-C02-B02"
+    ],
+    "FIFO": [
+      "IS07A-C03-B03"
+    ],
+    "Con trỏ": [
+      "IS07A-C02-B03"
+    ],
+    "Đồ thị và thuật toán cơ bản": [
+      "IS07A-C06-B01",
+      "IS07A-C06-B02",
+      "IS07A-C06-B03"
+    ],
+    "Big-O": [
+      "IS07A-C01-B01"
+    ],
+    "Binary tree": [
+      "IS07A-C04-B02"
+    ],
+    "Ngăn xếp và hàng đợi": [
+      "IS07A-C03-B01",
+      "IS07A-C03-B02",
+      "IS07A-C03-B03"
+    ],
+    "Đệ quy": [
+      "IS07A-C01-B03"
+    ],
+    "BFS": [
+      "IS07A-C06-B02"
+    ],
+    "Phân tích thuật toán và độ phức tạp": [
+      "IS07A-C01-B01",
+      "IS07A-C01-B02",
+      "IS07A-C01-B03"
+    ],
+    "Độ phức tạp": [
+      "IS07A-C01-B02"
+    ],
+    "Binary search": [
+      "IS07A-C05-B01"
+    ],
+    "Stack": [
+      "IS07A-C03-B01"
+    ],
+    "Mảng, danh sách liên kết": [
+      "IS07A-C02-B01",
+      "IS07A-C02-B02",
+      "IS07A-C02-B03"
+    ],
+    "DFS": [
+      "IS07A-C04-B03"
+    ],
+    "Quick sort": [
+      "IS07A-C05-B03"
+    ],
+    "Tìm kiếm và sắp xếp": [
+      "IS07A-C05-B01",
+      "IS07A-C05-B02",
+      "IS07A-C05-B03"
+    ],
+    "Merge sort": [
+      "IS07A-C05-B02"
+    ]
+  },
+  "MIS02A": {
+    "Security": [
+      "MIS02A-C06-B02"
+    ],
+    "Hệ thống hỗ trợ hoạt động doanh nghiệp": [
+      "MIS02A-C02-B01",
+      "MIS02A-C02-B02",
+      "MIS02A-C02-B03"
+    ],
+    "Báo cáo": [
+      "MIS02A-C03-B03"
+    ],
+    "DSS": [
+      "MIS02A-C03-B01"
+    ],
+    "An ninh, đạo đức và chuyển đổi số": [
+      "MIS02A-C06-B01",
+      "MIS02A-C06-B02",
+      "MIS02A-C06-B03"
+    ],
+    "MIS": [
+      "MIS02A-C01-B01"
+    ],
+    "Adoption": [
+      "MIS02A-C05-B03"
+    ],
+    "Dữ liệu": [
+      "MIS02A-C01-B03"
+    ],
+    "Change management": [
+      "MIS02A-C05-B02"
+    ],
+    "Hệ thống": [
+      "MIS02A-C01-B02"
+    ],
+    "Governance": [
+      "MIS02A-C06-B01"
+    ],
+    "Tích hợp": [
+      "MIS02A-C04-B02"
+    ],
+    "Quy trình": [
+      "MIS02A-C04-B01"
+    ],
+    "Triển khai và quản trị dự án hệ thống": [
+      "MIS02A-C05-B01",
+      "MIS02A-C05-B02",
+      "MIS02A-C05-B03"
+    ],
+    "Workflow": [
+      "MIS02A-C04-B03"
+    ],
+    "SDLC": [
+      "MIS02A-C05-B01"
+    ],
+    "KPI": [
+      "MIS02A-C03-B02"
+    ],
+    "ERP": [
+      "MIS02A-C02-B02"
+    ],
+    "Tổng quan hệ thống thông tin quản lý": [
+      "MIS02A-C01-B01",
+      "MIS02A-C01-B02",
+      "MIS02A-C01-B03"
+    ],
+    "Quy trình và tích hợp hệ thống": [
+      "MIS02A-C04-B01",
+      "MIS02A-C04-B02",
+      "MIS02A-C04-B03"
+    ],
+    "TPS": [
+      "MIS02A-C02-B01"
+    ],
+    "Chuyển đổi số": [
+      "MIS02A-C06-B03"
+    ],
+    "CRM": [
+      "MIS02A-C02-B03"
+    ],
+    "Thông tin phục vụ quản lý và quyết định": [
+      "MIS02A-C03-B01",
+      "MIS02A-C03-B02",
+      "MIS02A-C03-B03"
+    ]
+  },
+  "IS54A": {
+    "AI tạo sinh và đạo đức AI": [
+      "IS54A-C06-B01",
+      "IS54A-C06-B02",
+      "IS54A-C06-B03"
+    ],
+    "Privacy": [
+      "IS54A-C06-B03"
+    ],
+    "Train-test split": [
+      "IS54A-C03-B02"
+    ],
+    "Cross-validation": [
+      "IS54A-C05-B03"
+    ],
+    "Deep learning": [
+      "IS54A-C01-B03"
+    ],
+    "Feature": [
+      "IS54A-C03-B01"
+    ],
+    "Training": [
+      "IS54A-C04-B03"
+    ],
+    "Machine learning": [
+      "IS54A-C01-B02"
+    ],
+    "Dữ liệu và tiền xử lý": [
+      "IS54A-C03-B01",
+      "IS54A-C03-B02",
+      "IS54A-C03-B03"
+    ],
+    "Regression": [
+      "IS54A-C04-B01"
+    ],
+    "Data leakage": [
+      "IS54A-C03-B03"
+    ],
+    "Generative AI": [
+      "IS54A-C06-B01"
+    ],
+    "Confusion matrix": [
+      "IS54A-C05-B01"
+    ],
+    "BFS": [
+      "IS54A-C02-B02"
+    ],
+    "Heuristic": [
+      "IS54A-C02-B03"
+    ],
+    "Bias": [
+      "IS54A-C06-B02"
+    ],
+    "Học máy có giám sát": [
+      "IS54A-C04-B01",
+      "IS54A-C04-B02",
+      "IS54A-C04-B03"
+    ],
+    "Tổng quan trí tuệ nhân tạo": [
+      "IS54A-C01-B01",
+      "IS54A-C01-B02",
+      "IS54A-C01-B03"
+    ],
+    "Biểu diễn vấn đề và tìm kiếm": [
+      "IS54A-C02-B01",
+      "IS54A-C02-B02",
+      "IS54A-C02-B03"
+    ],
+    "Đánh giá và cải thiện mô hình": [
+      "IS54A-C05-B01",
+      "IS54A-C05-B02",
+      "IS54A-C05-B03"
+    ],
+    "State space": [
+      "IS54A-C02-B01"
+    ],
+    "Overfitting": [
+      "IS54A-C05-B02"
+    ],
+    "Classification": [
+      "IS54A-C04-B02"
+    ],
+    "AI": [
+      "IS54A-C01-B01"
+    ]
+  },
+  "IS51A": {
+    "Prepared statement": [
+      "IS51A-C04-B03"
+    ],
+    "Tổng quan web động và môi trường PHP": [
+      "IS51A-C01-B01",
+      "IS51A-C01-B02",
+      "IS51A-C01-B03"
+    ],
+    "Array": [
+      "IS51A-C02-B02"
+    ],
+    "POST": [
+      "IS51A-C03-B02"
+    ],
+    "PHP": [
+      "IS51A-C01-B02"
+    ],
+    "Cú pháp PHP và tổ chức mã": [
+      "IS51A-C02-B01",
+      "IS51A-C02-B02",
+      "IS51A-C02-B03"
+    ],
+    "MySQL": [
+      "IS51A-C04-B01"
+    ],
+    "Server": [
+      "IS51A-C01-B03"
+    ],
+    "PDO": [
+      "IS51A-C04-B02"
+    ],
+    "Validation": [
+      "IS51A-C03-B03"
+    ],
+    "CRUD và quản lý phiên": [
+      "IS51A-C05-B01",
+      "IS51A-C05-B02",
+      "IS51A-C05-B03"
+    ],
+    "Session": [
+      "IS51A-C05-B02"
+    ],
+    "Bảo mật và triển khai ứng dụng": [
+      "IS51A-C06-B01",
+      "IS51A-C06-B02",
+      "IS51A-C06-B03"
+    ],
+    "Password hashing": [
+      "IS51A-C06-B03"
+    ],
+    "HTTP": [
+      "IS51A-C01-B01"
+    ],
+    "MySQL và truy cập cơ sở dữ liệu": [
+      "IS51A-C04-B01",
+      "IS51A-C04-B02",
+      "IS51A-C04-B03"
+    ],
+    "State": [
+      "IS51A-C05-B03"
+    ],
+    "XSS": [
+      "IS51A-C06-B01"
+    ],
+    "Biểu mẫu và xác thực dữ liệu": [
+      "IS51A-C03-B01",
+      "IS51A-C03-B02",
+      "IS51A-C03-B03"
+    ],
+    "Function": [
+      "IS51A-C02-B03"
+    ],
+    "SQL injection": [
+      "IS51A-C06-B02"
+    ],
+    "GET": [
+      "IS51A-C03-B01"
+    ],
+    "CRUD": [
+      "IS51A-C05-B01"
+    ],
+    "PHP syntax": [
+      "IS51A-C02-B01"
+    ]
+  },
+  "IS24A": {
+    "Pipeline": [
+      "IS24A-C03-B03"
+    ],
+    "Phân tích và trực quan hóa": [
+      "IS24A-C05-B01",
+      "IS24A-C05-B02",
+      "IS24A-C05-B03"
+    ],
+    "Nguồn dữ liệu và chất lượng dữ liệu": [
+      "IS24A-C02-B01",
+      "IS24A-C02-B02",
+      "IS24A-C02-B03"
+    ],
+    "ELT": [
+      "IS24A-C03-B02"
+    ],
+    "Ứng dụng BI và quản trị dữ liệu": [
+      "IS24A-C06-B01",
+      "IS24A-C06-B02",
+      "IS24A-C06-B03"
+    ],
+    "ETL": [
+      "IS24A-C03-B01"
+    ],
+    "Data warehouse": [
+      "IS24A-C01-B01"
+    ],
+    "Cleaning": [
+      "IS24A-C02-B03"
+    ],
+    "Star schema": [
+      "IS24A-C04-B01"
+    ],
+    "Dashboard": [
+      "IS24A-C05-B02"
+    ],
+    "Drill-down": [
+      "IS24A-C05-B03"
+    ],
+    "Profiling": [
+      "IS24A-C02-B02"
+    ],
+    "OLAP": [
+      "IS24A-C01-B03"
+    ],
+    "Dimension": [
+      "IS24A-C04-B03"
+    ],
+    "KPI": [
+      "IS24A-C05-B01"
+    ],
+    "Quy trình ETL/ELT": [
+      "IS24A-C03-B01",
+      "IS24A-C03-B02",
+      "IS24A-C03-B03"
+    ],
+    "Governance": [
+      "IS24A-C06-B02"
+    ],
+    "Fact": [
+      "IS24A-C04-B02"
+    ],
+    "Mô hình đa chiều": [
+      "IS24A-C04-B01",
+      "IS24A-C04-B02",
+      "IS24A-C04-B03"
+    ],
+    "Tổng quan kho dữ liệu và BI": [
+      "IS24A-C01-B01",
+      "IS24A-C01-B02",
+      "IS24A-C01-B03"
+    ],
+    "BI": [
+      "IS24A-C01-B02"
+    ],
+    "Analytics": [
+      "IS24A-C06-B01"
+    ],
+    "Data storytelling": [
+      "IS24A-C06-B03"
+    ],
+    "Data quality": [
+      "IS24A-C02-B01"
+    ]
+  }
+}

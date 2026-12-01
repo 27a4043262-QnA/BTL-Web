@@ -14,21 +14,68 @@
 <body>
   <main id="main-content" class="et-mentor" data-mentor-dashboard>
     <header class="et-mentor-header">
-      <div><p class="et-mentor-eyebrow">EDUTRACK · CỐ VẤN HỌC TẬP</p><h1>Không gian Mentor</h1><p>Xem kết quả kiểm tra, rà soát V1 và gửi đề xuất V2 cho sinh viên được phân công.</p></div>
+      <div><p class="et-mentor-eyebrow">EDUTRACK · CỐ VẤN HỌC TẬP</p><h1>Không gian Mentor</h1><p>Xem kết quả kiểm tra, xử lý cảnh báo học tập và gửi đề xuất V2 cho sinh viên được phân công.</p></div>
       <a class="et-mentor-link" href="advising-contact.html">Mở trang tư vấn ↗</a>
     </header>
     <p class="et-mentor-feedback" data-feedback role="status" aria-live="polite"></p>
     <div class="et-mentor-layout">
       <aside class="et-mentor-queue" aria-label="Sinh viên được phân công">
         <div class="et-mentor-panel-heading"><span>HÀNG ĐỢI</span><h2>Sinh viên</h2></div>
-        <div data-student-list></div>
+        <div data-student-list><p class="et-mentor-muted">Đang tải danh sách sinh viên được phân công…</p></div>
       </aside>
       <section class="et-mentor-detail" data-student-detail hidden>
         <div class="et-mentor-panel-heading"><span>HỒ SƠ SINH VIÊN</span><h2 data-student-name></h2></div>
         <div class="et-mentor-analysis" data-analysis></div>
         <section class="et-mentor-v1">
-          <h3>Lộ trình đang áp dụng</h3>
+          <h3>Tiến độ lộ trình đang áp dụng</h3>
           <div data-v1></div>
+        </section>
+        <section class="et-mentor-alerts">
+          <div class="et-mentor-panel-heading"><span>CĂN CỨ ĐÁNH GIÁ</span><h3>Cảnh báo học tập chưa xử lý</h3></div>
+          <p>Các bài tự kiểm tra dưới 70% cần mentor xem xét. Nếu không có cảnh báo đang chờ, mục này sẽ ghi rõ để mentor cân nhắc cùng điểm kiểm tra và tiến độ lộ trình.</p>
+          <div data-learning-alert-list aria-live="polite"></div>
+        </section>
+        <form class="et-mentor-feasibility" data-feasibility-form>
+          <div class="et-mentor-panel-heading"><span>ĐÁNH GIÁ MỤC TIÊU</span><h3>Khả năng đạt GPA mục tiêu</h3></div>
+          <p>Dựa trên GPA, kết quả kiểm tra, cảnh báo học tập và tiến độ ở trên. Lưu đánh giá sẽ tạo bản nháp V2 để mentor rà soát; chỉ sinh viên chấp nhận V2 thì thay đổi mới có hiệu lực.</p>
+          <div class="et-mentor-feasibility-fields">
+            <label>Mức khả thi
+              <select name="feasibility" required>
+                <option value="on_track">Đang đi đúng hướng</option>
+                <option value="at_risk">Có rủi ro không đạt</option>
+                <option value="unlikely">Khả năng đạt thấp</option>
+              </select>
+            </label>
+            <label>Hướng xử lý
+              <select name="recommendation" required>
+                <option value="adjust_future">Giữ mục tiêu, điều chỉnh giai đoạn sau</option>
+                <option value="lower_target">Đề xuất hạ GPA mục tiêu</option>
+              </select>
+            </label>
+            <label data-proposed-target-label hidden>GPA mục tiêu đề xuất (thang 4)
+              <input name="proposedTargetGpa" type="number" min="0" max="4" step="0.01" placeholder="Ví dụ: 3.00">
+            </label>
+          </div>
+          <label for="mentor-feasibility-rationale">Căn cứ đánh giá</label>
+          <textarea id="mentor-feasibility-rationale" name="rationale" rows="3" maxlength="2000" required placeholder="Nêu tiến độ, kết quả đã quan sát và lý do chọn hướng xử lý…"></textarea>
+          <button class="et-mentor-primary" type="submit">Lưu đánh giá và tạo bản nháp V2</button>
+        </form>
+        <section class="et-mentor-resources">
+          <div class="et-mentor-panel-heading"><span>KHO HỌC LIỆU</span><h3>Tài liệu theo môn và chủ đề</h3></div>
+          <p>Tài liệu trong kho môn học vẫn tự hiện. Chọn nhiệm vụ chưa hoàn thành để bổ sung; nhiệm vụ đã hoàn thành sẽ được giữ nguyên và không nhận tài liệu mới.</p>
+          <p class="et-mentor-resource-availability" data-resource-availability role="status"></p>
+          <form data-resource-form>
+            <label for="mentor-resource-task">Giai đoạn và nhiệm vụ sẽ nhận tài liệu</label>
+            <select id="mentor-resource-task" name="task" required></select>
+            <label for="mentor-resource-title">Tên tài liệu</label>
+            <input id="mentor-resource-title" name="title" maxlength="160" required placeholder="Ví dụ: Bài tập ôn tập tuần 1">
+            <label for="mentor-resource-url">Đường dẫn PDF/video (nếu có)</label>
+            <input id="mentor-resource-url" name="url" type="url" placeholder="https://...">
+            <label for="mentor-resource-file">Hoặc tải tệp PDF, MP4, WebM (tối đa 100 MB)</label>
+            <input id="mentor-resource-file" name="file" type="file" accept="application/pdf,video/mp4,video/webm,.pdf,.mp4,.webm">
+            <button class="et-mentor-secondary" type="submit">Thêm tài liệu vào chủ đề</button>
+          </form>
+          <div data-resource-list></div>
         </section>
         <form class="et-mentor-editor" data-proposal-form>
           <div class="et-mentor-panel-heading"><span>ĐỀ XUẤT CỦA MENTOR</span><h3>Tạo phiên bản V2</h3></div>
@@ -38,7 +85,7 @@
           <label for="mentor-v2-json">Nội dung V2 (mentor có thể chỉnh JSON trước khi gửi)</label>
           <textarea id="mentor-v2-json" name="roadmap" rows="18" spellcheck="false" required></textarea>
           <button class="et-mentor-primary" type="submit">Gửi V2 để sinh viên quyết định →</button>
-          <p>V1 được giữ trong lịch sử. Sinh viên sẽ chọn chấp nhận V2 hoặc tiếp tục dùng V1.</p>
+          <p>Nhiệm vụ đã hoàn thành và các giai đoạn hoàn tất được khóa nguyên trạng; chỉ nhiệm vụ chưa hoàn thành được điều chỉnh. V1 được giữ trong lịch sử. Sinh viên sẽ chọn chấp nhận V2 hoặc tiếp tục dùng V1.</p>
         </form>
       </section>
     </div>
