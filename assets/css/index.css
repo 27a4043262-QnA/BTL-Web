@@ -769,6 +769,28 @@ main {
     margin-top: auto;
 }
 
+/* Bảng GPA trên trang chủ */
+.course-table {
+    width: 100%;
+    min-width: 650px;
+}
+
+.course-table td,
+.course-table th {
+    vertical-align: middle;
+}
+
+.course-list-card .table-wrap {
+    overflow-x: auto;
+}
+
+/* Trạng thái chưa có dữ liệu */
+#et-home-gpa-courses td[colspan="6"] {
+    padding: 24px 12px;
+    text-align: center;
+    color: var(--text-light);
+}
+
 /* =========================================================
    RESPONSIVE (cùng mốc với main.css: 991px / 767px)
    ========================================================= */
@@ -818,4 +840,640 @@ main {
   .cta-box {
     padding: var(--spacing-6) var(--spacing-3);
   }
+}
+
+/* ==========================================
+   5. CẢM NHẬN TỪ SINH VIÊN
+========================================== */
+
+.et-experience-section .section-head > p:last-child {
+    max-width: 580px;
+    margin: var(--spacing-2) auto 0;
+    color: var(--text-light);
+}
+
+/* Khung đăng cảm nhận */
+
+.et-experience-composer {
+    max-width: 850px;
+    margin: 0 auto var(--spacing-4);
+    padding: var(--spacing-4);
+
+    background: var(--white-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-large);
+
+    box-shadow: var(--shadow-small);
+}
+
+.et-experience-composer[hidden],
+.et-experience-guest[hidden] {
+    display: none !important;
+}
+
+/* Thông tin người dùng */
+
+.et-experience-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: var(--spacing-3);
+}
+
+.et-experience-avatar {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: var(--background-alt, #EAF1FB);
+    color: var(--primary-color, #2F527F);
+}
+
+.et-experience-avatar i {
+    font-size: 20px;
+    line-height: 1;
+}
+
+.et-experience-user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.et-experience-user-info strong {
+    color: var(--primary-color);
+    font-size: 14px;
+}
+
+.et-experience-user-info span {
+    color: var(--text-light);
+    font-size: var(--font-size-small);
+}
+
+/* Ô nhập cảm nhận */
+
+#et-experience-input {
+    display: block;
+    width: 100%;
+    min-height: 105px;
+    resize: vertical;
+
+    padding: var(--spacing-3);
+
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-medium);
+
+    background: var(--white-color);
+    color: var(--primary-color);
+
+    font: inherit;
+    font-size: var(--font-size-small);
+    line-height: 1.7;
+
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#et-experience-input::placeholder {
+    color: var(--text-light);
+}
+
+#et-experience-input:focus {
+    border-color: var(--success-color);
+    box-shadow: 0 0 0 3px var(--success-bg);
+}
+
+/* Khu vực nút Đăng */
+
+.et-experience-form-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    margin-top: var(--spacing-3);
+}
+
+#et-experience-counter {
+    color: var(--text-light);
+    font-size: var(--font-size-small);
+}
+
+.et-experience-submit {
+    min-width: 76px;
+    padding: 9px 22px;
+
+    border: none;
+    border-radius: var(--radius-medium);
+
+    background: #2ECC71;
+    color: #fff;
+
+    font-family: inherit;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.et-experience-submit:hover:not(:disabled) {
+    background: #27AE60;
+    transform: translateY(-1px);
+}
+
+.et-experience-submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Chưa đăng nhập */
+
+.et-experience-guest {
+    max-width: 850px;
+    margin: 0 auto var(--spacing-4);
+    padding: var(--spacing-3);
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    background: var(--white-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-medium);
+}
+
+.et-experience-guest p {
+    margin: 0;
+    color: var(--text-light);
+    font-size: var(--font-size-small);
+}
+
+.et-experience-guest a {
+    color: var(--success-color);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* Thông báo */
+
+.et-experience-message {
+    max-width: 850px;
+    margin: 0 auto var(--spacing-3);
+    padding: 11px 14px;
+
+    border-radius: var(--radius-medium);
+    font-size: var(--font-size-small);
+}
+
+.et-experience-message[hidden] {
+    display: none !important;
+}
+
+.et-experience-message.is-success {
+    color: var(--success-color);
+    background: var(--success-bg);
+}
+
+.et-experience-message.is-error {
+    color: #dc3545;
+    background: #fff0f0;
+}
+
+/* Danh sách cảm nhận */
+
+.et-experience-list-heading {
+    max-width: 850px;
+    margin: var(--spacing-5) auto var(--spacing-3);
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.et-experience-list-heading h3 {
+    margin: 0;
+    font-size: var(--font-size-h3);
+    color: var(--primary-color);
+}
+
+.et-experience-list-heading span {
+    color: var(--text-light);
+    font-size: var(--font-size-small);
+}
+
+/* Từng cảm nhận */
+
+.et-experience-list {
+    max-width: 850px;
+    margin: 0 auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+}
+
+.et-experience-card {
+    padding: var(--spacing-4);
+
+    background: var(--white-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-large);
+
+    box-shadow: var(--shadow-small);
+}
+
+.et-experience-card-header {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.et-experience-author {
+    min-width: 0;
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.et-experience-author strong {
+    color: var(--primary-color);
+    font-size: 14px;
+}
+
+.et-experience-time {
+    color: var(--text-light);
+    font-size: 12px;
+}
+
+.et-experience-content {
+    margin: var(--spacing-3) 0 0;
+
+    color: var(--primary-color);
+    font-size: var(--font-size-small);
+    line-height: 1.8;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Nút sửa và xóa */
+
+.et-experience-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+
+    margin-top: var(--spacing-3);
+    padding-top: var(--spacing-2);
+
+    border-top: 1px solid var(--border-color);
+}
+
+.et-experience-action {
+    padding: 4px 0;
+
+    border: none;
+    background: transparent;
+
+    color: var(--text-light);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.et-experience-action:hover {
+    color: var(--success-color);
+}
+
+.et-experience-action.delete:hover {
+    color: #dc3545;
+}
+
+/* Trạng thái tải và danh sách trống */
+
+.et-experience-loading,
+.et-experience-empty {
+    padding: var(--spacing-5);
+    margin: 0;
+
+    text-align: center;
+    color: var(--text-light);
+
+    background: var(--white-color);
+    border: 1px dashed var(--border-color);
+    border-radius: var(--radius-large);
+
+    font-size: var(--font-size-small);
+}
+
+/* ==========================================
+   ICON XÓA CẢM NHẬN
+========================================== */
+
+.et-experience-card-header {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+/* Nút xóa dạng icon */
+.et-experience-delete-btn {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    margin-left: auto;
+    padding: 0;
+
+    border: none;
+    border-radius: 50%;
+
+    background: transparent;
+    color: var(--text-light);
+
+    font-size: 14px;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+/* Khi di chuột */
+.et-experience-delete-btn:hover {
+    background: #fff0f0;
+    color: #dc3545;
+
+    transform: scale(1.08);
+}
+
+/* Khi nhấn */
+.et-experience-delete-btn:active {
+    transform: scale(0.95);
+}
+
+/* Trạng thái đang xóa */
+.et-experience-delete-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Hỗ trợ bàn phím */
+.et-experience-delete-btn:focus-visible {
+    outline: 2px solid #dc3545;
+    outline-offset: 2px;
+}
+
+/* Giữ các nút chỉnh sửa/xóa cũ không còn được sử dụng */
+.et-experience-actions {
+    display: none;
+}
+
+
+/* ==========================================
+   MODAL XÁC NHẬN XÓA CẢM NHẬN
+========================================== */
+
+/* Lớp phủ toàn màn hình */
+.et-confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+
+    animation: et-confirm-overlay-in 0.2s ease;
+}
+
+/* Ẩn modal */
+.et-confirm-overlay[hidden] {
+    display: none !important;
+}
+
+/* Khung thông báo */
+.et-confirm-modal {
+    width: 100%;
+    max-width: 420px;
+
+    padding: 28px;
+
+    background: var(--white-color, #ffffff);
+
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: var(--radius-large, 16px);
+
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.18);
+
+    text-align: center;
+
+    animation: et-confirm-modal-in 0.25s ease;
+}
+
+/* Icon thùng rác */
+.et-confirm-icon {
+    width: 58px;
+    height: 58px;
+
+    margin: 0 auto 18px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: #fff0f0;
+    color: #dc3545;
+
+    font-size: 23px;
+}
+
+/* Nội dung */
+.et-confirm-content h3 {
+    margin: 0 0 10px;
+
+    color: var(--primary-color, #2f527f);
+
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.et-confirm-content p {
+    margin: 0;
+
+    color: var(--text-light, #6b7280);
+
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* Nhóm nút */
+.et-confirm-actions {
+    display: flex;
+    justify-content: center;
+
+    gap: 12px;
+
+    margin-top: 26px;
+}
+
+/* Nút chung */
+.et-confirm-actions button {
+    min-height: 42px;
+
+    padding: 9px 18px;
+
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+/* Nút Hủy */
+.et-confirm-cancel {
+    border: 1px solid var(--border-color, #e5e7eb);
+
+    background: #ffffff;
+    color: var(--primary-color, #2f527f);
+}
+
+.et-confirm-cancel:hover {
+    background: var(--background-alt, #eaf1fb);
+}
+
+/* Nút Xóa */
+.et-confirm-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    border: 1px solid #dc3545;
+
+    background: #dc3545;
+    color: #ffffff;
+}
+
+.et-confirm-delete:hover {
+    background: #bb2d3b;
+    border-color: #bb2d3b;
+    transform: translateY(-1px);
+}
+
+/* Focus bàn phím */
+.et-confirm-actions button:focus-visible {
+    outline: 3px solid rgba(47, 82, 127, 0.25);
+    outline-offset: 3px;
+}
+
+/* Hiệu ứng mở modal */
+@keyframes et-confirm-overlay-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes et-confirm-modal-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+
+    .et-confirm-modal {
+        padding: 24px 18px;
+    }
+
+    .et-confirm-actions {
+        gap: 8px;
+    }
+
+    .et-confirm-actions button {
+        flex: 1;
+        padding: 9px 10px;
+    }
+}
+
+/* Giảm chuyển động */
+@media (prefers-reduced-motion: reduce) {
+
+    .et-confirm-overlay,
+    .et-confirm-modal {
+        animation: none;
+    }
+
+    .et-confirm-actions button {
+        transition: none;
+    }
+}
+
+
+/* Responsive */
+
+@media (max-width: 767px) {
+
+    .et-experience-composer,
+    .et-experience-card {
+        padding: var(--spacing-3);
+    }
+
+    .et-experience-guest {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .et-experience-list-heading {
+        align-items: center;
+    }
+
+    .et-experience-form-footer {
+        align-items: center;
+    }
+
 }

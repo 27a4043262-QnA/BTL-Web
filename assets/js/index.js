@@ -6,14 +6,17 @@
 
     // Đánh dấu lần tải tin tức hiện tại
     let homeNewsRequest = 0;
-
+    // Đánh dấu lần tải GPA hiện tại
+    let homeGpaRequest = 0;
+    // Quản lý mục cảm nhận
+    let experienceEventRegistered = false;
+    let homeExperienceRequest = 0;
     /* ==========================================
        1. KHỞI TẠO TRANG CHỦ
     ========================================== */
 
     function etInitHome() {
 
-        // Chỉ chạy khi đang ở trang chủ
         const homeNews = document.querySelector(
             "#main-content #et-home-news-list"
         );
@@ -21,9 +24,8 @@
         if (!homeNews) return;
 
         etInitHomeAuth();
-        etInitGpaDashboard();
         etInitHomeNews();
-
+        etInitHomeExperiences();
     }
 
     /* ==========================================
@@ -69,8 +71,8 @@
             typeof auth?.isLoggedIn === "function" &&
             auth.isLoggedIn() === true;
 
-        // Khách: hiển thị giới thiệu GPA
-        // Đã đăng nhập: hiển thị Dashboard
+        // Chưa đăng nhập: hiển thị phần giới thiệu
+        // Đã đăng nhập: hiển thị GPA cá nhân
         gpaIntro.hidden = isLoggedIn;
         gpaDashboard.hidden = !isLoggedIn;
 
@@ -79,169 +81,293 @@
             ctaSection.hidden = isLoggedIn;
         }
 
-        // Thông báo dữ liệu GPA minh họa
         if (isLoggedIn) {
 
-            let note = gpaDashboard.querySelector(
-                ".et-demo-note"
-            );
+            // Tải dữ liệu GPA riêng của tài khoản
+            etLoadHomeGpa();
 
-            if (!note) {
+        } else {
 
-                note = document.createElement("p");
+            // Xóa dữ liệu tài khoản trước đó khỏi giao diện
+            etRenderHomeGpa(null);
+        }
+    }
 
-                note.className = "et-demo-note";
 
-                note.textContent =
-                    "Dữ liệu minh họa. GPA cá nhân sẽ được hiển thị khi kết nối dữ liệu học tập.";
+/* ==========================================
+   3. HIỂN THỊ KẾT QUẢ GPA TRÊN TRANG CHỦ
+========================================== */
 
-                const container =
-                    gpaDashboard.querySelector(".et-container");
+function etRenderHomeGpa(result, emptyMessage) {
 
-                const grid =
-                    gpaDashboard.querySelector(".gpa-dashboard-grid");
+    const dashboard = document.querySelector(
+        "#main-content #gpa-dashboard"
+    );
 
-                if (container && grid) {
-                    container.insertBefore(note, grid);
+    if (!dashboard) return;
+
+    const gpaValue = dashboard.querySelector(
+        ".gpa-value"
+    );
+
+    const gpaChart = dashboard.querySelector(
+        ".gpa-chart"
+    );
+
+    const summaryValues = dashboard.querySelectorAll(
+        ".gpa-summary strong"
+    );
+
+    const tableBody = dashboard.querySelector(
+        "#et-home-gpa-courses"
+    );
+
+    if (
+        !gpaValue ||
+        !gpaChart ||
+        summaryValues.length < 4 ||
+        !tableBody
+    ) {
+        return;
+    }
+
+    // Trạng thái chưa có dữ liệu
+    if (
+        !result ||
+        !Array.isArray(result.results) ||
+        result.results.length === 0
+    ) {
+
+        gpaValue.textContent = "--";
+
+        gpaChart.style.setProperty(
+            "--percent",
+            "0%"
+        );
+
+        gpaChart.setAttribute(
+            "aria-label",
+            "Chưa có dữ liệu GPA"
+        );
+
+        summaryValues.forEach(item => {
+            item.textContent = "0";
+        });
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 6;
+
+        cell.textContent =
+            emptyMessage ||
+            "Bạn chưa có kết quả GPA được lưu. Hãy tính GPA để xem tại đây.";
+
+        row.appendChild(cell);
+        tableBody.replaceChildren(row);
+
+        return;
+    }
+
+    // =====================================
+    // GPA HỆ 4
+    // =====================================
+
+    const average4 = Number(result.average4);
+
+    gpaValue.textContent = Number.isFinite(average4)
+        ? average4.toFixed(2)
+        : "--";
+
+    const percentage = Number.isFinite(average4)
+        ? Math.max(0, Math.min(100, average4 / 4 * 100))
+        : 0;
+
+    gpaChart.style.setProperty(
+        "--percent",
+        percentage + "%"
+    );
+
+    gpaChart.setAttribute(
+        "aria-label",
+        `GPA hiện tại: ${Number.isFinite(average4) ? average4.toFixed(2) : "chưa có"} trên 4.0`
+    );
+
+    // =====================================
+    // THỐNG KÊ
+    // =====================================
+
+    const totalCredits = Number(result.totalCredits) || 0;
+
+    const passed = result.passed ??
+        result.results.filter(course => course.passed).length;
+
+    const failed = result.failed ??
+        result.results.length - passed;
+
+    summaryValues[0].textContent = totalCredits;
+
+    summaryValues[1].textContent =
+        result.results.length;
+
+    summaryValues[2].textContent = passed;
+
+    summaryValues[3].textContent = failed;
+
+    // =====================================
+    // DANH SÁCH MÔN HỌC
+    // =====================================
+
+    const fragment = document.createDocumentFragment();
+
+    result.results.forEach((course, index) => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            index + 1,
+            course.code || "--",
+            course.name || "--",
+            course.credits ?? 0,
+            Number.isFinite(Number(course.score))
+                ? Number(course.score).toFixed(2)
+                : "--"
+        ];
+
+        values.forEach(value => {
+
+            const cell = document.createElement("td");
+
+            cell.textContent = value;
+
+            row.appendChild(cell);
+        });
+
+        // Cột xếp loại
+        const gradeCell = document.createElement("td");
+
+        const gradeTag = document.createElement("span");
+
+        gradeTag.className = "grade-tag";
+
+        const letter = String(course.letter || "--");
+
+        if (letter.includes("+")) {
+            gradeTag.classList.add("plus");
+        }
+
+        gradeTag.textContent = letter;
+
+        gradeCell.appendChild(gradeTag);
+        row.appendChild(gradeCell);
+
+        fragment.appendChild(row);
+    });
+
+    tableBody.replaceChildren(fragment);
+}
+
+
+/* ==========================================
+   4. TẢI GPA ĐÃ LƯU TỪ BACKEND
+========================================== */
+
+async function etLoadHomeGpa() {
+
+    const dashboard = document.querySelector(
+        "#main-content #gpa-dashboard"
+    );
+
+    if (!dashboard || dashboard.hidden) return;
+
+    const tableBody = dashboard.querySelector(
+        "#et-home-gpa-courses"
+    );
+
+    if (!tableBody) return;
+
+    // Đánh dấu request mới nhất
+    const requestNumber = ++homeGpaRequest;
+
+    // Hiển thị trạng thái đang tải
+    const loadingRow = document.createElement("tr");
+    const loadingCell = document.createElement("td");
+
+    loadingCell.colSpan = 6;
+    loadingCell.textContent = "Đang tải kết quả GPA...";
+
+    loadingRow.appendChild(loadingCell);
+    tableBody.replaceChildren(loadingRow);
+
+    try {
+
+        // API chỉ trả kết quả của tài khoản đang đăng nhập
+        const response = await fetch(
+            "/api/learning/gpa",
+            {
+                method: "GET",
+                credentials: "same-origin",
+                cache: "no-store",
+                headers: {
+                    "Accept": "application/json"
                 }
             }
-        }
-    }
-
-    /* ==========================================
-       3. KHỞI TẠO GPA DASHBOARD
-    ========================================== */
-
-    function etInitGpaDashboard() {
-
-        const dashboard = document.querySelector(
-            "#main-content .gpa-dashboard"
         );
 
-        if (!dashboard) return;
+        const data = await response.json().catch(() => null);
 
-        const gpaValueElement = dashboard.querySelector(
-            ".gpa-value"
-        );
+        if (!response.ok) {
 
-        const gpaChart = dashboard.querySelector(
-            ".gpa-chart"
-        );
-
-        if (!gpaValueElement || !gpaChart) return;
-
-        // GPA mẫu đang hiển thị trong HTML
-        const currentGpa = Number(
-            gpaValueElement.textContent.trim()
-        );
-
-        const maxGpa = 4.0;
-
-        if (Number.isFinite(currentGpa)) {
-
-            // Giới hạn GPA trong khoảng 0 - 4
-            const validGpa = Math.max(
-                0,
-                Math.min(currentGpa, maxGpa)
+            const error = new Error(
+                data?.message ||
+                `Không thể tải GPA (HTTP ${response.status}).`
             );
 
-            const percent = (validGpa / maxGpa) * 100;
+            error.status = response.status;
 
-            // Cập nhật biểu đồ tròn GPA
-            gpaChart.style.setProperty(
-                "--percent",
-                percent + "%"
-            );
-
-            // Hỗ trợ trình đọc màn hình
-            gpaChart.setAttribute("role", "img");
-
-            gpaChart.setAttribute(
-                "aria-label",
-                `GPA minh họa: ${validGpa.toFixed(2)} trên ${maxGpa.toFixed(1)}`
-            );
-
+            throw error;
         }
 
-        // Cập nhật thống kê môn học
-        etUpdateCourseStatistics(dashboard);
-    }
-
-    /* ==========================================
-       4. THỐNG KÊ MÔN HỌC
-    ========================================== */
-
-    function etUpdateCourseStatistics(dashboard) {
-
-        const rows = Array.from(
-            dashboard.querySelectorAll(
-                ".course-table tbody tr"
-            )
-        );
-
-        const summaryValues = dashboard.querySelectorAll(
-            ".gpa-summary strong"
-        );
-
+        // Bỏ qua phản hồi cũ nếu đã có request mới
         if (
-            rows.length === 0 ||
-            summaryValues.length < 4
+            requestNumber !== homeGpaRequest ||
+            !dashboard.isConnected
         ) {
             return;
         }
 
-        let totalCredits = 0;
-        let passedCourses = 0;
-        let failedCourses = 0;
-        let validRows = 0;
+        // Chưa có kết quả nào được lưu
+        if (!data?.record?.result) {
 
-        rows.forEach(function (row) {
+            etRenderHomeGpa(null);
 
-            const cells = row.querySelectorAll("td");
+            return;
+        }
 
-            // STT, Mã, Tên, Tín chỉ,
-            // Điểm tổng kết, Xếp loại, Điểm dự phóng
-            if (cells.length < 7) return;
+        // Hiển thị kết quả GPA đã lưu
+        etRenderHomeGpa(data.record.result);
 
-            const credits = Number(
-                cells[3].textContent.trim()
-            );
+    } catch (error) {
 
-            const grade = cells[5].textContent
-                .trim()
-                .toUpperCase();
+        if (
+            requestNumber !== homeGpaRequest ||
+            !dashboard.isConnected
+        ) {
+            return;
+        }
 
-            if (
-                !Number.isFinite(credits) ||
-                credits < 0
-            ) {
-                return;
-            }
+        console.error(
+            "Lỗi tải GPA trang chủ:",
+            error
+        );
 
-            validRows++;
+        const message = error.status === 401
+            ? "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+            : "Không thể tải kết quả GPA. Vui lòng thử lại.";
 
-            totalCredits += credits;
-
-            // F: không đạt
-            // A/B/C/D và các dấu +/-: đạt
-            if (grade === "F") {
-
-                failedCourses++;
-
-            } else if (/^[ABCD][+-]?$/.test(grade)) {
-
-                passedCourses++;
-
-            }
-
-        });
-
-        // Cập nhật bốn chỉ số Dashboard
-        summaryValues[0].textContent = totalCredits;
-        summaryValues[1].textContent = validRows;
-        summaryValues[2].textContent = passedCourses;
-        summaryValues[3].textContent = failedCourses;
+        etRenderHomeGpa(null, message);
     }
+}
 
     /* ==========================================
        5. ĐƯỜNG DẪN GỐC WEBSITE
@@ -498,6 +624,640 @@
 
     }
 
+
+/* ==========================================
+   8. CẢM NHẬN TỪ SINH VIÊN
+========================================== */
+
+// Hiển thị thông báo
+function etShowExperienceMessage(text, isError = false) {
+
+    const message = document.querySelector(
+        "#et-experience-message"
+    );
+
+    if (!message) return;
+
+    message.textContent = text || "";
+    message.hidden = !text;
+
+    message.classList.toggle(
+        "is-error",
+        isError
+    );
+
+    message.classList.toggle(
+        "is-success",
+        Boolean(text) && !isError
+    );
+}
+
+// Gọi API cảm nhận
+async function etExperienceRequest(url, options = {}) {
+
+    const response = await fetch(url, {
+
+        credentials: "same-origin",
+        cache: "no-store",
+
+        ...options,
+
+        headers: {
+            Accept: "application/json",
+            ...(options.body !== undefined
+                ? { "Content-Type": "application/json" }
+                : {}),
+            ...(options.headers || {})
+        }
+
+    });
+
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+
+        const error = new Error(
+            data?.message ||
+            `Yêu cầu không thành công (HTTP ${response.status}).`
+        );
+
+        error.status = response.status;
+
+        throw error;
+    }
+
+    return data;
+}
+
+// Định dạng thời gian
+function etFormatExperienceTime(value) {
+
+    if (!value) return "Vừa xong";
+
+    // SQLite datetime('now') lưu theo UTC
+    const date = new Date(
+        String(value).replace(" ", "T") + "Z"
+    );
+
+    if (Number.isNaN(date.getTime())) {
+        return "Vừa xong";
+    }
+
+    return new Intl.DateTimeFormat("vi-VN", {
+        dateStyle: "short",
+        timeStyle: "short"
+    }).format(date);
+}
+
+// Cập nhật thông tin người dùng trong khung đăng
+async function etUpdateExperienceComposer() {
+
+    const section = document.querySelector(
+        "#main-content #et-home-experiences"
+    );
+
+    if (!section) return;
+
+    const composer = section.querySelector(
+        "#et-experience-composer"
+    );
+
+    const guest = section.querySelector(
+        "#et-experience-guest"
+    );
+
+    const nameElement = section.querySelector(
+        "#et-experience-current-name"
+    );
+
+    const avatarElement = section.querySelector(
+        "#et-experience-current-avatar"
+    );
+
+    try {
+
+        const data = await etExperienceRequest(
+            "/api/auth/me"
+        );
+
+        if (!section.isConnected) return;
+
+        const user = data.user;
+
+        composer.hidden = !user;
+        guest.hidden = Boolean(user);
+
+        if (user) {
+
+            const fullname =
+                user.fullname || "Tài khoản EduTrack";
+
+            nameElement.textContent = fullname;
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Không thể lấy thông tin người dùng:",
+            error
+        );
+
+        composer.hidden = true;
+        guest.hidden = false;
+    }
+}
+
+// Tạo giao diện một cảm nhận
+function etCreateExperienceCard(comment) {
+
+    const card = document.createElement("article");
+
+    card.className = "et-experience-card";
+
+    // =====================================
+    // HEADER
+    // =====================================
+
+    const header = document.createElement("div");
+
+    header.className = "et-experience-card-header";
+
+    const avatar = document.createElement("div");
+
+    avatar.className = "et-experience-avatar";
+
+    avatar.setAttribute("aria-hidden", "true");
+
+    const avatarIcon = document.createElement("i");
+
+    avatarIcon.className = "fas fa-user";
+
+    avatarIcon.setAttribute("aria-hidden", "true");
+
+    avatar.appendChild(avatarIcon);
+
+    const author = document.createElement("div");
+
+    author.className = "et-experience-author";
+
+    const authorName = document.createElement("strong");
+
+    authorName.textContent =
+        comment.authorName || "Người dùng EduTrack";
+
+    const time = document.createElement("span");
+
+    time.className = "et-experience-time";
+
+    time.textContent = etFormatExperienceTime(
+        comment.createdAt
+    );
+
+    if (comment.updatedAt) {
+
+        time.textContent += " · Đã chỉnh sửa";
+    }
+
+    author.append(authorName, time);
+
+    header.append(avatar, author);
+
+    // =====================================
+    // NỘI DUNG
+    // =====================================
+
+    const content = document.createElement("p");
+
+    content.className = "et-experience-content";
+
+    content.textContent = comment.content;
+
+    card.append(header, content);
+
+
+// NÚT XÓA Chỉ chủ sở hữu mới nhìn thấy
+// =====================================
+
+if (comment.isMine) {
+
+    const deleteButton = document.createElement("button");
+
+    deleteButton.type = "button";
+
+    deleteButton.className = "et-experience-delete-btn";
+
+    deleteButton.setAttribute(
+        "aria-label",
+        "Xóa cảm nhận"
+    );
+
+    deleteButton.setAttribute(
+        "title",
+        "Xóa cảm nhận"
+    );
+
+    // Icon thùng rác Font Awesome
+    const deleteIcon = document.createElement("i");
+
+    deleteIcon.className = "fas fa-trash-alt";
+
+    deleteIcon.setAttribute(
+        "aria-hidden",
+        "true"
+    );
+
+    deleteButton.appendChild(deleteIcon);
+
+    // Xử lý xóa
+    deleteButton.addEventListener("click", async function () {
+
+        const confirmed = await etConfirmExperienceDelete();
+
+        if (!confirmed) return;
+
+        deleteButton.disabled = true;
+
+        try {
+
+            await etExperienceRequest(
+                `/api/experiences/${comment.id}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            etShowExperienceMessage(
+                "Đã xóa cảm nhận thành công."
+            );
+
+            await etLoadHomeExperiences();
+
+        } catch (error) {
+
+            etShowExperienceMessage(
+                error.message ||
+                "Không thể xóa cảm nhận.",
+                true
+            );
+
+            deleteButton.disabled = false;
+        }
+    });
+
+    // Đưa biểu tượng lên góc phải phần thông tin người đăng
+    header.appendChild(deleteButton);
+}
+
+    return card;
+}
+
+// =====================================
+// MODAL XÁC NHẬN XÓA CẢM NHẬN
+// =====================================
+
+function etConfirmExperienceDelete() {
+
+    const modal = document.querySelector(
+        "#et-experience-confirm"
+    );
+
+    const cancelButton = document.querySelector(
+        "#et-confirm-cancel"
+    );
+
+    const deleteButton = document.querySelector(
+        "#et-confirm-delete"
+    );
+
+    if (!modal || !cancelButton || !deleteButton) {
+        console.error("Không tìm thấy modal xác nhận xóa.");
+        return Promise.resolve(false);
+    }
+
+    return new Promise(resolve => {
+
+        const previousFocus = document.activeElement;
+
+        const previousOverflow = document.body.style.overflow;
+
+        let finished = false;
+
+        function closeModal(confirmed) {
+
+            if (finished) return;
+
+            finished = true;
+
+            modal.hidden = true;
+
+            document.body.style.overflow =
+                previousOverflow;
+
+            modal.onclick = null;
+
+            cancelButton.onclick = null;
+            deleteButton.onclick = null;
+
+            document.removeEventListener(
+                "keydown",
+                handleKeydown
+            );
+
+            if (previousFocus?.isConnected) {
+                previousFocus.focus();
+            }
+
+            resolve(confirmed);
+        }
+
+        // Nhấn Escape để đóng
+        function handleKeydown(event) {
+
+            if (event.key === "Escape") {
+                closeModal(false);
+            }
+
+            // Giữ focus trong hộp thoại
+            if (event.key === "Tab") {
+
+                event.preventDefault();
+
+                cancelButton.focus();
+            }
+        }
+
+        // Nhấn Hủy
+        cancelButton.onclick = function () {
+            closeModal(false);
+        };
+
+        // Nhấn Xóa cảm nhận
+        deleteButton.onclick = function () {
+            closeModal(true);
+        };
+
+        // Nhấn ra ngoài khung thì đóng
+        modal.onclick = function (event) {
+
+            if (event.target === modal) {
+                closeModal(false);
+            }
+        };
+
+        document.addEventListener(
+            "keydown",
+            handleKeydown
+        );
+
+        // Hiển thị modal
+        document.body.style.overflow = "hidden";
+
+        modal.hidden = false;
+
+        cancelButton.focus();
+
+    });
+}
+
+// Tải danh sách cảm nhận từ backend
+async function etLoadHomeExperiences() {
+
+    const section = document.querySelector(
+        "#main-content #et-home-experiences"
+    );
+
+    if (!section) return;
+
+    const list = section.querySelector(
+        "#et-experience-list"
+    );
+
+    if (!list) return;
+
+    const requestNumber = ++homeExperienceRequest;
+
+    const loading = document.createElement("p");
+
+    loading.className = "et-experience-loading";
+
+    loading.textContent = "Đang tải cảm nhận...";
+
+    list.replaceChildren(loading);
+
+    try {
+
+        const data = await etExperienceRequest(
+            "/api/experiences"
+        );
+
+        // Bỏ qua phản hồi của lần tải cũ
+        if (
+            requestNumber !== homeExperienceRequest ||
+            !section.isConnected
+        ) {
+            return;
+        }
+
+        const comments = Array.isArray(data.comments)
+            ? data.comments
+            : [];
+
+        if (comments.length === 0) {
+
+            const empty = document.createElement("p");
+
+            empty.className = "et-experience-empty";
+
+            empty.textContent =
+                "Chưa có cảm nhận nào. Hãy là người đầu tiên chia sẻ!";
+
+            list.replaceChildren(empty);
+
+            return;
+        }
+
+        const fragment = document.createDocumentFragment();
+
+        comments.forEach(comment => {
+
+            fragment.appendChild(
+                etCreateExperienceCard(comment)
+            );
+        });
+
+        list.replaceChildren(fragment);
+
+    } catch (error) {
+
+        if (
+            requestNumber !== homeExperienceRequest ||
+            !section.isConnected
+        ) {
+            return;
+        }
+
+        console.error(
+            "Load experiences error:",
+            error
+        );
+
+        const status = document.createElement("p");
+
+        status.className = "et-experience-empty";
+
+        status.textContent =
+            "Không thể tải cảm nhận. Vui lòng thử lại.";
+
+        list.replaceChildren(status);
+    }
+}
+
+// Khởi tạo khu vực cảm nhận
+function etInitHomeExperiences() {
+
+    const section = document.querySelector(
+        "#main-content #et-home-experiences"
+    );
+
+    if (!section) return;
+
+    const form = section.querySelector(
+        "#et-experience-form"
+    );
+
+    const textarea = section.querySelector(
+        "#et-experience-input"
+    );
+
+    const counter = section.querySelector(
+        "#et-experience-counter"
+    );
+
+    const submitButton = form?.querySelector(
+        'button[type="submit"]'
+    );
+
+    if (!form || !textarea || !counter || !submitButton) {
+        return;
+    }
+
+    // Chỉ gắn sự kiện một lần trên cùng form
+    if (form.dataset.initialized !== "true") {
+
+        form.dataset.initialized = "true";
+
+        // Đếm ký tự
+        textarea.addEventListener("input", function () {
+
+            counter.textContent =
+                `${textarea.value.length}/500 ký tự`;
+
+            submitButton.disabled =
+                !textarea.value.trim();
+        });
+
+        // Đăng cảm nhận
+        form.addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            const content = textarea.value.trim();
+
+            if (!content) {
+
+                etShowExperienceMessage(
+                    "Vui lòng nhập nội dung cảm nhận.",
+                    true
+                );
+
+                return;
+            }
+
+            if (content.length > 500) {
+
+                etShowExperienceMessage(
+                    "Cảm nhận không được vượt quá 500 ký tự.",
+                    true
+                );
+
+                return;
+            }
+
+            submitButton.disabled = true;
+
+            submitButton.textContent = "Đang đăng...";
+
+            try {
+
+                await etExperienceRequest(
+                    "/api/experiences",
+                    {
+                        method: "POST",
+
+                        body: JSON.stringify({
+                            content
+                        })
+                    }
+                );
+
+                textarea.value = "";
+
+                counter.textContent = "0/500 ký tự";
+
+                etShowExperienceMessage(
+                    "Cảm nhận của bạn đã được đăng thành công."
+                );
+
+                await etLoadHomeExperiences();
+
+            } catch (error) {
+
+                console.error(
+                    "Post experience error:",
+                    error
+                );
+
+                etShowExperienceMessage(
+                    error.message ||
+                    "Không thể đăng cảm nhận. Vui lòng thử lại.",
+                    true
+                );
+
+            } finally {
+
+                if (form.isConnected) {
+
+                    submitButton.disabled =
+                        !textarea.value.trim();
+
+                    submitButton.textContent = "Đăng";
+                }
+            }
+        });
+    }
+
+    // Cập nhật thông tin đăng nhập
+    etUpdateExperienceComposer();
+
+    // Tải cảm nhận
+    etLoadHomeExperiences();
+
+    // Cập nhật giao diện khi đăng nhập hoặc đăng xuất
+    if (!experienceEventRegistered) {
+
+        window.addEventListener(
+            "et:auth-changed",
+            function () {
+
+                etUpdateExperienceComposer();
+
+                etLoadHomeExperiences();
+            }
+        );
+
+        experienceEventRegistered = true;
+    }
+}
     /* ==========================================
        8. KHỞI TẠO TRANG
     ========================================== */

@@ -100,6 +100,30 @@ if (!userColumns.some(col => col.name === "role")) {
 }
 
 // =====================================
+// BẢNG LƯU THÔNG TIN HỒ SƠ CÁ NHÂN
+// =====================================
+
+db.exec(`
+    CREATE TABLE IF NOT EXISTS user_profiles (
+        user_id INTEGER PRIMARY KEY,
+        birth_date TEXT,
+        gender TEXT,
+        address TEXT,
+        major TEXT NOT NULL DEFAULT 'Hệ thống thông tin quản lý',
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+
+        FOREIGN KEY (user_id)
+            REFERENCES users(id)
+            ON DELETE CASCADE
+    );
+
+    UPDATE user_profiles
+    SET major = 'Hệ thống thông tin quản lý'
+    WHERE major IS NULL OR TRIM(major) = '';
+`);
+
+// =====================================
 // TẠO BẢNG TOKEN KHÔI PHỤC MẬT KHẨU
 // =====================================
 
@@ -221,6 +245,37 @@ db.exec(`
 
     CREATE INDEX IF NOT EXISTS idx_roadmaps_student_created
     ON advising_roadmaps(student_id, created_at DESC);
+`);
+
+// =====================================
+// BẢNG LƯU CẢM NHẬN CỦA SINH VIÊN
+// =====================================
+
+db.exec(`
+    CREATE TABLE IF NOT EXISTS experience_comments (
+
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+        user_id INTEGER NOT NULL,
+
+        content TEXT NOT NULL
+            CHECK(length(trim(content)) BETWEEN 1 AND 500),
+
+        created_at TEXT NOT NULL
+            DEFAULT (datetime('now')),
+
+        updated_at TEXT,
+
+        FOREIGN KEY (user_id)
+            REFERENCES users(id)
+            ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_experience_comments_created
+    ON experience_comments(created_at DESC, id DESC);
+
+    CREATE INDEX IF NOT EXISTS idx_experience_comments_user
+    ON experience_comments(user_id);
 `);
 
 // =====================================
@@ -1302,6 +1357,333 @@ app.get("/api/auth/me", function (req, res) {
             : null
     });
 });
+
+// =====================================
+// KIỂM TRA ĐĂNG NHẬP KHI ĐĂNG CẢM NHẬN
+// =====================================
+
+function requireExperienceAuth(req, res, next) {
+
+    if (
+        typeof req.isAuthenticated === "function" &&
+        req.isAuthenticated() &&
+        req.user?.id
+    ) {
+        return next();
+    }
+
+    return res.status(401).json({
+        message: "Vui lòng đăng nhập để sử dụng chức năng này."
+    });
+}
+
+// =====================================
+// GET /api/experiences
+// LẤY DANH SÁCH CẢM NHẬN
+// =====================================
+
+app.get("/api/experiences", function (req, res) {
+
+    try {
+
+        const viewerId = req.user?.id ?? null;
+
+        const comments = db.prepare(`
+            SELECT
+                c.id,
+                c.user_id AS userId,
+                c.content,
+                c.created_at AS createdAt,
+                c.updated_at AS updatedAt,
+
+                u.fullname AS authorName,
+
+                CASE
+                    WHEN ? IS NOT NULL
+                    AND c.user_id = ?
+                    THEN 1
+                    ELSE 0
+                END AS isMine
+
+            FROM experience_comments c
+
+            JOIN users u
+                ON u.id = c.user_id
+
+            ORDER BY
+                c.created_at DESC,
+                c.id DESC
+
+            LIMIT 50
+        `).all(viewerId, viewerId);
+
+        res.set("Cache-Control", "no-store");
+
+        return res.json({
+            comments
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Get experiences error:",
+            error
+        );
+
+        return res.status(500).json({
+            message: "Không thể tải danh sách cảm nhận."
+        });
+    }
+});
+
+// =====================================
+// POST /api/experiences
+// ĐĂNG CẢM NHẬN
+// =====================================
+
+app.post(
+    "/api/experiences",
+    sameOrigin,
+    requireExperienceAuth,
+    function (req, res) {
+
+        try {
+
+            const content = req.body?.content;
+
+            if (typeof content !== "string") {
+
+                return res.status(400).json({
+                    message: "Nội dung cảm nhận không hợp lệ."
+                });
+            }
+
+            const normalizedContent = content.trim();
+
+            if (!normalizedContent) {
+
+                return res.status(400).json({
+                    message: "Vui lòng nhập nội dung cảm nhận."
+                });
+            }
+
+            if (normalizedContent.length > 500) {
+
+                return res.status(400).json({
+                    message: "Cảm nhận không được vượt quá 500 ký tự."
+                });
+            }
+
+            const result = db.prepare(`
+                INSERT INTO experience_comments (
+                    user_id,
+                    content
+                )
+                VALUES (?, ?)
+            `).run(
+                req.user.id,
+                normalizedContent
+            );
+
+            res.set("Cache-Control", "no-store");
+
+            return res.status(201).json({
+                success: true,
+                id: Number(result.lastInsertRowid),
+                message: "Đăng cảm nhận thành công."
+            });
+
+        } catch (error) {
+
+            console.error(
+                "Create experience error:",
+                error
+            );
+
+            return res.status(500).json({
+                message: "Không thể đăng cảm nhận."
+            });
+        }
+    }
+);
+
+// =====================================
+// DELETE /api/experiences/:id
+// XÓA CẢM NHẬN
+// =====================================
+
+app.delete(
+    "/api/experiences/:id",
+    sameOrigin,
+    requireExperienceAuth,
+    function (req, res) {
+
+        try {
+
+            const id = Number(req.params.id);
+
+            if (!Number.isSafeInteger(id) || id <= 0) {
+
+                return res.status(400).json({
+                    message: "Mã cảm nhận không hợp lệ."
+                });
+            }
+
+            const result = db.prepare(`
+                DELETE FROM experience_comments
+
+                WHERE
+                    id = ?
+                    AND user_id = ?
+            `).run(
+                id,
+                req.user.id
+            );
+
+            if (result.changes === 0) {
+
+                return res.status(404).json({
+                    message: "Không tìm thấy cảm nhận hoặc bạn không có quyền xóa."
+                });
+            }
+
+            return res.json({
+                success: true,
+                message: "Đã xóa cảm nhận."
+            });
+
+        } catch (error) {
+
+            console.error(
+                "Delete experience error:",
+                error
+            );
+
+            return res.status(500).json({
+                message: "Không thể xóa cảm nhận."
+            });
+        }
+    }
+);
+
+// =====================================
+// API PROFILE
+// GET /api/profile
+// =====================================
+
+function requireProfileAuth(req, res, next) {
+
+    if (
+        req.isAuthenticated?.() &&
+        req.user?.id
+    ) {
+        return next();
+    }
+
+    return res.status(401).json({
+        message: "Vui lòng đăng nhập để xem hồ sơ."
+    });
+}
+
+app.get(
+    "/api/profile",
+    requireProfileAuth,
+    function (req, res) {
+
+        try {
+
+            const userId = req.user.id;
+
+            // Tạo hồ sơ mặc định nếu tài khoản chưa có
+            db.prepare(`
+                INSERT INTO user_profiles (user_id)
+                VALUES (?)
+                ON CONFLICT(user_id) DO NOTHING
+            `).run(userId);
+
+            // Lấy thông tin tài khoản và hồ sơ
+            const user = db.prepare(`
+                SELECT
+                    u.id,
+                    u.fullname,
+                    u.email,
+                    u.phone,
+                    u.google_id,
+                    u.password_hash,
+
+                    p.birth_date,
+                    p.gender,
+                    p.address,
+                    p.major
+
+                FROM users u
+
+                LEFT JOIN user_profiles p
+                    ON p.user_id = u.id
+
+                WHERE u.id = ?
+            `).get(userId);
+
+            if (!user) {
+
+                return res.status(404).json({
+                    message: "Không tìm thấy tài khoản."
+                });
+            }
+
+            // Tạo CSRF Token cho các yêu cầu cập nhật
+            if (!req.session.profileCsrfToken) {
+
+                req.session.profileCsrfToken =
+                    crypto.randomBytes(32).toString("hex");
+            }
+
+            res.set("Cache-Control", "no-store");
+
+            return res.json({
+
+                profile: {
+
+                    fullName: user.fullname,
+
+                    birthDate: user.birth_date || "",
+
+                    gender: user.gender || "",
+
+                    phone: user.phone || "",
+
+                    email: user.email || "",
+
+                    address: user.address || "",
+
+                    major:
+                        user.major ||
+                        "Hệ thống thông tin quản lý",
+
+                    authMethod:
+                        user.google_id && !user.password_hash
+                            ? "google"
+                            : "password"
+                },
+
+                csrfToken: req.session.profileCsrfToken
+            });
+
+        } catch (error) {
+
+            console.error(
+                "Get profile error:",
+                error
+            );
+
+            return res.status(500).json({
+
+                message:
+                    "Không thể tải thông tin hồ sơ."
+            });
+        }
+    }
+);
 
 function requireAdvisingUser(req, res, next) {
     if (!req.isAuthenticated || !req.isAuthenticated()) {

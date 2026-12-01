@@ -174,40 +174,36 @@
             <div class="et-container">
                 <span class="section-label">Công cụ tính GPA</span>
                 <h2 id="gpa-dashboard-h2">GPA hiện tại của bạn</h2>
-                <p>Theo dõi và quản lý điểm số các môn học của bạn một cách dễ dàng. Cập nhật thông tin để EduTrack giúp bạn tính toán GPA chính xác nhất.</p>
+                <p>Theo dõi và quản lý điểm số các môn học của bạn một cách dễ dàng.</p>
                 <div class="gpa-dashboard-grid">
  
                     <!-- Khối biểu đồ GPA -->
                     <div class="gpa-current-card et-card">
                         <div class="gpa-current-header">
                             <h3>GPA hiện tại</h3>
-                            <select class="term-select" aria-label="Chọn học kỳ cho biểu đồ GPA">
-                                <option>Học kỳ hiện tại</option>
-                            </select>
                         </div>
  
-                        <div class="gpa-chart" style="--percent: 87%;">
-                            <!-- Biểu đồ vòng tròn GPA -->
-                            <strong class="gpa-value">3.48</strong>
+                        <div class="gpa-chart" style="--percent: 0%;">
+                            <strong class="gpa-value">--</strong>
                             <span class="gpa-max">/ 4.0</span>
                         </div>
  
                         <div class="gpa-summary">
                             <div>
                                 <span>Tổng số tín chỉ</span>
-                                <strong>18</strong>
+                                <strong>0</strong>
                             </div>
                             <div>
                                 <span>Tổng số môn học</span>
-                                <strong>6</strong>
+                                <strong>0</strong>
                             </div>
                             <div>
                                 <span>Số môn đạt</span>
-                                <strong>5</strong>
+                                <strong>0</strong>
                             </div>
                             <div>
                                 <span>Số môn chưa đạt</span>
-                                <strong>1</strong>
+                                <strong>0</strong>
                             </div>
                         </div>
                     </div>
@@ -216,14 +212,14 @@
                     <div class="course-list-card et-card">
                         <div class="course-list-header">
                             <h3>Danh sách môn học</h3>
-                            <select class="term-select" aria-label="Chọn học kỳ cho danh sách môn học">
-                                <option>Học kỳ hiện tại</option>
-                            </select>
                         </div>
  
                         <div class="table-wrap">
                             <table class="course-table">
-                                <caption class="sr-only">Danh sách môn học, điểm tổng kết và điểm dự phóng của học kỳ hiện tại</caption>
+                                <caption class="sr-only">
+                                    Danh sách môn học và kết quả GPA của bạn
+                                </caption>
+
                                 <thead>
                                     <tr>
                                         <th scope="col">STT</th>
@@ -232,63 +228,14 @@
                                         <th scope="col">Tín chỉ</th>
                                         <th scope="col">Điểm tổng kết</th>
                                         <th scope="col">Xếp loại</th>
-                                        <th scope="col">Điểm dự phóng</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+
+                                <tbody id="et-home-gpa-courses">
                                     <tr>
-                                        <td>1</td>
-                                        <td>CS101</td>
-                                        <td>Lập trình cơ bản</td>
-                                        <td>3</td>
-                                        <td>8.5</td>
-                                        <td><span class="grade-tag plus">B+</span></td>
-                                        <td>7.8</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2</td>
-                                        <td>MA101</td>
-                                        <td>Giải tích 1</td>
-                                        <td>3</td>
-                                        <td>7.5</td>
-                                        <td><span class="grade-tag">B</span></td>
-                                        <td>6.8</td>
-                                    </tr>
-                                    <tr>
-                                        <td>3</td>
-                                        <td>PH101</td>
-                                        <td>Vật lý đại cương</td>
-                                        <td>3</td>
-                                        <td>8.0</td>
-                                        <td><span class="grade-tag plus">B+</span></td>
-                                        <td>7.2</td>
-                                    </tr>
-                                    <tr>
-                                        <td>4</td>
-                                        <td>EN101</td>
-                                        <td>Tiếng Anh cơ bản</td>
-                                        <td>3</td>
-                                        <td>9.0</td>
-                                        <td><span class="grade-tag">A</span></td>
-                                        <td>8.5</td>
-                                    </tr>
-                                    <tr>
-                                        <td>5</td>
-                                        <td>EC102</td>
-                                        <td>Kinh tế vi mô</td>
-                                        <td>3</td>
-                                        <td>7.0</td>
-                                        <td><span class="grade-tag">B</span></td>
-                                        <td>6.5</td>
-                                    </tr>
-                                    <tr>
-                                        <td>6</td>
-                                        <td>IT101</td>
-                                        <td>Cơ sở dữ liệu</td>
-                                        <td>3</td>
-                                        <td>8.8</td>
-                                        <td><span class="grade-tag">A</span></td>
-                                        <td>8.1</td>
+                                        <td colspan="6">
+                                            Chưa có dữ liệu GPA. Hãy tính GPA để xem kết quả tại đây.
+                                        </td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -344,46 +291,150 @@
 
         </section>
  
-        <!-- 5. SECTION CẢM NHẬN SINH VIÊN -->
-        <section class="testimonials et-section" aria-labelledby="testi-h2">
+
+        <!-- 5. SECTION CẢM NHẬN TỪ SINH VIÊN -->
+        <section
+            class="testimonials et-section et-experience-section"
+            id="et-home-experiences"
+            aria-labelledby="et-experience-heading">
+
             <div class="et-container">
+
+                <!-- TIÊU ĐỀ -->
                 <div class="section-head center">
-                    <p class="eyebrow">Trải nghiệm thực tế</p>
-                    <h2 id="testi-h2">Cảm nhận từ sinh viên</h2>
+
+                    <p class="eyebrow">
+                        Cộng đồng EduTrack
+                    </p>
+
+                    <h2 id="et-experience-heading">
+                        Cảm nhận từ sinh viên
+                    </h2>
+
+                    <p>
+                        Chia sẻ trải nghiệm và cảm nhận của bạn
+                        khi sử dụng EduTrack.
+                    </p>
+
                 </div>
-                <div class="grid-3">
-                    <!-- Cảm nhận 1 -->
-                    <div class="testi-card et-card">
-                        <blockquote>
-                            <p>"EduTrack giúp mình quản lý điểm số và kế hoạch học tập dễ dàng hơn. Mình có thể chủ động theo dõi GPA của mình."</p>
-                        </blockquote>
-                        <div class="author">
-                            <strong>Lê Ngọc Ánh</strong>
-                            <p>Sinh viên năm 1</p>
+
+                <!-- KHUNG ĐĂNG CẢM NHẬN -->
+                <div
+                    class="et-experience-composer"
+                    id="et-experience-composer"
+                    hidden>
+
+                    <div class="et-experience-user">
+
+                        <div
+                            class="et-experience-avatar"
+                            id="et-experience-current-avatar"
+                            aria-hidden="true">
+
+                            <i class="fas fa-user"></i>
+
                         </div>
-                    </div>
-                    <!-- Cảm nhận 2 -->
-                    <div class="testi-card et-card">
-                        <blockquote>
-                            <p>"Kho tài liệu của môn học được phân loại rất rõ ràng. Nhờ vậy mình nhanh chóng tìm được nội dung cần ôn thi."</p>
-                        </blockquote>
-                        <div class="author">
-                            <strong>Phan Kim Chi</strong>
-                            <p>Sinh viên năm 3</p>
+
+                        <div class="et-experience-user-info">
+
+                            <strong id="et-experience-current-name">
+                                Tài khoản của bạn
+                            </strong>
+
+                            <span>
+                                Chia sẻ cảm nhận của bạn
+                            </span>
+
                         </div>
+
                     </div>
-                    <!-- Cảm nhận 3 -->
-                    <div class="testi-card et-card">
-                        <blockquote>
-                            <p>"Được tư vấn về định hướng học tập nên mình biết cách sắp xếp các môn học và mục tiêu GPA phù hợp."</p>
-                        </blockquote>
-                        <div class="author">
-                            <strong>Nguyễn Hoài Thương</strong>
-                            <p>Sinh viên năm 2</p>
+
+                    <form id="et-experience-form">
+
+                        <label
+                            for="et-experience-input"
+                            class="sr-only">
+                            Nội dung cảm nhận
+                        </label>
+
+                        <textarea
+                            id="et-experience-input"
+                            name="content"
+                            maxlength="500"
+                            rows="4"
+                            placeholder="Hãy chia sẻ cảm nhận của bạn về EduTrack..."
+                            required></textarea>
+
+                        <div class="et-experience-form-footer">
+
+                            <small id="et-experience-counter">
+                                0/500 ký tự
+                            </small>
+
+                            <button
+                                type="submit"
+                                class="et-experience-submit"
+                                disabled>
+                                Đăng
+                            </button>
+
                         </div>
-                    </div>
+
+                    </form>
+
                 </div>
+
+                <!-- THÔNG BÁO CHO NGƯỜI CHƯA ĐĂNG NHẬP -->
+                <div
+                    id="et-experience-guest"
+                    class="et-experience-guest"
+                    hidden>
+
+                    <p>
+                        Đăng nhập để chia sẻ cảm nhận của bạn
+                        cùng cộng đồng EduTrack.
+                    </p>
+
+                    <a href="/pages/login.html">
+                        Đăng nhập
+                    </a>
+
+                </div>
+
+                <!-- THÔNG BÁO GỬI CẢM NHẬN -->
+                <p
+                    id="et-experience-message"
+                    class="et-experience-message"
+                    role="status"
+                    aria-live="polite"
+                    hidden>
+                </p>
+
+                <!-- TIÊU ĐỀ DANH SÁCH -->
+                <div class="et-experience-list-heading">
+
+                    <h3>Cảm nhận gần đây</h3>
+
+                    <span>
+                        Mới nhất
+                    </span>
+
+                </div>
+
+                <!-- DANH SÁCH CẢM NHẬN -->
+                <div
+                    id="et-experience-list"
+                    class="et-experience-list"
+                    aria-live="polite">
+
+                    <p class="et-experience-loading">
+                        Đang tải cảm nhận...
+                    </p>
+
+                </div>
+
             </div>
+
         </section>
  
         <!-- 6. SECTION CALL TO ACTION -->
@@ -399,6 +450,68 @@
                 </div>
             </div>
         </section>
+        <!-- =====================================
+            MODAL XÁC NHẬN XÓA CẢM NHẬN
+        ===================================== -->
+
+        <div
+            id="et-experience-confirm"
+            class="et-confirm-overlay"
+            hidden>
+
+            <div
+                class="et-confirm-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="et-confirm-title"
+                aria-describedby="et-confirm-description">
+
+                <!-- ICON -->
+                <div class="et-confirm-icon">
+                    <i class="fas fa-trash-alt" aria-hidden="true"></i>
+                </div>
+
+                <!-- NỘI DUNG -->
+                <div class="et-confirm-content">
+
+                    <h3 id="et-confirm-title">
+                        Xóa cảm nhận?
+                    </h3>
+
+                    <p id="et-confirm-description">
+                        Bạn có chắc chắn muốn xóa cảm nhận này không?
+                        Nội dung đã xóa sẽ không thể khôi phục.
+                    </p>
+
+                </div>
+
+                <!-- NÚT -->
+                <div class="et-confirm-actions">
+
+                    <button
+                        type="button"
+                        id="et-confirm-cancel"
+                        class="et-confirm-cancel">
+
+                        Hủy
+
+                    </button>
+
+                    <button
+                        type="button"
+                        id="et-confirm-delete"
+                        class="et-confirm-delete">
+
+                        <i class="fas fa-trash-alt" aria-hidden="true"></i>
+                        Xóa cảm nhận
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
     </main>
 </body>
 </html>
