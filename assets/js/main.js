@@ -13,6 +13,7 @@
         "gpa-projection.html": ["Dự phóng GPA", "projection"],
         "advising.html": ["Tư vấn", "advising"],
         "advising-contact.html": ["Tư vấn lộ trình", "advising"],
+        "mentor-dashboard.html": ["Không gian Mentor", "mentor"],
         "about.html": ["Giới thiệu", "about"],
         "profile.html": ["Thông tin cá nhân", "profile"],
         "progress.html": ["Tiến độ học tập", "progress"],
@@ -178,10 +179,27 @@
         fixNavigationLinks();
         initSidebar();
         initAccount();
+        updateRoleNavigation();
+        window.addEventListener("et:auth-changed", updateRoleNavigation);
 
         document.body.classList.add(
             "et-has-navigation"
         );
+    }
+
+    function updateRoleNavigation() {
+        if (!navRoot) return;
+        const user = window.EduTrackAuth?.getUser?.();
+        const isMentor = user?.role === "mentor";
+        navRoot.querySelectorAll("[data-et-role]").forEach(element => {
+            const role = element.dataset.etRole;
+            const visible = isMentor ? role !== "student" : role !== "mentor";
+            element.hidden = !visible;
+            element.style.display = visible ? "" : "none";
+        });
+        const heading = navRoot.querySelector("[data-et-role-heading]");
+        if (heading) heading.textContent = isMentor ? "KHÔNG GIAN MENTOR" : "QUẢN LÝ CÁ NHÂN";
+        navRoot.classList.toggle("et-mentor-navigation", isMentor);
     }
 
     /* ==========================================

@@ -114,7 +114,7 @@
     <!-- Các mục chính -->
     <nav class="et-sidebar-nav" aria-label="Điều hướng chính">
 
-        <div class="et-sidebar-group">
+        <div class="et-sidebar-group" data-et-role="student">
 
             <span class="et-sidebar-heading">DANH MỤC</span>
 
@@ -176,6 +176,7 @@
 
             <!-- Tính GPA -->
             <a class="et-sidebar-btn"
+               data-et-role="student"
                data-et-href="pages/gpa-calculator.html"
                data-et-page="gpa"
                href="gpa-calculator.html"
@@ -187,6 +188,7 @@
 
             <!-- Dự phóng GPA -->
             <a class="et-sidebar-btn"
+               data-et-role="student"
                data-et-href="pages/gpa-projection.html"
                data-et-page="projection"
                href="#"
@@ -222,7 +224,7 @@
         <!-- Quản lý cá nhân -->
         <div class="et-sidebar-group">
 
-            <span class="et-sidebar-heading">QUẢN LÝ CÁ NHÂN</span>
+            <span class="et-sidebar-heading" data-et-role-heading>QUẢN LÝ CÁ NHÂN</span>
 
             <a class="et-sidebar-btn"
                data-et-href="pages/profile.html"
@@ -235,6 +237,18 @@
             </a>
 
             <a class="et-sidebar-btn"
+               data-et-role="mentor"
+               data-et-href="pages/mentor-dashboard.html"
+               data-et-page="mentor"
+               href="mentor-dashboard.html"
+               title="Quản lý sinh viên">
+
+                <i class="fas fa-user-graduate" aria-hidden="true"></i>
+                <span class="et-sidebar-text">Quản lý sinh viên</span>
+            </a>
+
+            <a class="et-sidebar-btn"
+               data-et-role="student"
                data-et-href="pages/progress.html"
                data-et-page="progress"
                href="progress.html"
@@ -246,7 +260,7 @@
         </div>
 
         <!-- Pháp lý -->
-        <div class="et-sidebar-group">
+        <div class="et-sidebar-group" data-et-role="student">
 
             <span class="et-sidebar-heading">HỖ TRỢ & PHÁP LÝ</span>
 
