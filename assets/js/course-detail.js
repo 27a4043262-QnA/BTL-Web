@@ -175,22 +175,53 @@
     document.title=`${course.name} | EduTrack`;
     $('course-title').textContent=course.name;
     const code=document.querySelector('.course-hero .course-code');if(code)code.textContent=`Mã môn: ${course.id}`;
-    const chip=document.querySelector('.course-hero .chip');if(chip)chip.textContent=categories[course.category]||course.category;
+    const chip=document.querySelector('.course-hero .chip');
+    if(chip){
+      chip.textContent=categories[course.category]||course.category;
+      if(course.category)chip.dataset.category=course.category;
+    }
     $('detail-description').textContent=course.description||'Chưa có mô tả.';
     const objectives=$('detail-objectives')||document.createElement('section');objectives.id='detail-objectives';
     objectives.setAttribute('aria-label','Mục tiêu học tập');objectives.replaceChildren();
-    if(Array.isArray(course.objectives)&&course.objectives.length){
+    const hasObjectives=Array.isArray(course.objectives)&&course.objectives.length>0;
+    objectives.hidden=!hasObjectives;
+    if(hasObjectives){
       const h=text('h2','', 'Mục tiêu học tập');const list=document.createElement('ul');
       course.objectives.forEach(item=>list.append(text('li','',item)));objectives.append(h,list);
     }
     if(!objectives.isConnected)$('detail-description').insertAdjacentElement('afterend',objectives);
-    $('detail-credits').textContent=`${course.credits} tín chỉ`;
-    $('detail-code').textContent=course.id;
-    $('detail-year').textContent=course.year||'—';
-    $('detail-prerequisite').textContent=course.prerequisite||'—';
-    $('detail-category').textContent=categories[course.category]||course.category;
-    renderChapters(course.chapters||[]);renderReferences(course.materials||[]);
+
+    const creditsEl=$('detail-credits');if(creditsEl)creditsEl.textContent=`${course.credits} tín chỉ`;
+    const codeEl=$('detail-code');if(codeEl)codeEl.textContent=course.id;
+    const yearEl=$('detail-year');if(yearEl)yearEl.textContent=course.year||'—';
+    const prereqEl=$('detail-prerequisite');if(prereqEl)prereqEl.textContent=course.prerequisite||'—';
+    const catEl=$('detail-category');if(catEl)catEl.textContent=categories[course.category]||course.category;
+
+    const chapters=Array.isArray(course.chapters)?course.chapters:[];
+    const totalLessons=chapters.reduce((sum,ch)=>sum+(Array.isArray(ch?.lessons)?ch.lessons.length:0),0);
+    const chapterSummary=chapters.length?`${chapters.length} chương · ${totalLessons} bài học`:'Đang cập nhật';
+    const contentSummaryEl=$('detail-content-summary');if(contentSummaryEl)contentSummaryEl.textContent=chapterSummary;
+    const chaptersCountEl=$('detail-chapters-count');if(chaptersCountEl)chaptersCountEl.textContent=chapters.length?chapterSummary:'';
+
+    const materials=Array.isArray(course.materials)?course.materials:[];
+    const validMaterialsCount=materials.filter(material=>pdfUrl(material?.url)).length;
+    const materialsCountEl=$('detail-materials-count');
+    if(materialsCountEl)materialsCountEl.textContent=validMaterialsCount?`${validMaterialsCount} tài liệu`:'';
+
+    renderChapters(chapters);renderReferences(materials);
     renderFaq(course.faq||[]);renderRelated(relatedCourses);
+
+    const startBtn=$('detail-start-btn');
+    if(startBtn){
+      startBtn.disabled=!chapters.length;
+      startBtn.onclick=()=>{
+        const firstChapter=document.querySelector('#detail-chapters-list .et-chapter');
+        if(firstChapter)firstChapter.open=true;
+        const target=firstChapter||$('course-content');
+        if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+      };
+    }
+
     $('course-detail').hidden=false;$('detail-status').hidden=true;
   }
   function status(message){const el=$('detail-status');el.textContent=message;el.hidden=false;el.classList.add('detail-error');}
