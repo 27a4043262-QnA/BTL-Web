@@ -592,13 +592,20 @@
 
     function appendMessage(content, sender, shouldSave = true) {
         const message = document.createElement("div");
+        const isBot = sender !== "user";
+        const formatter = window.EduTrackChatFormatter;
 
-        message.className =
-            "et-chat-message " +
-            (sender === "user" ? "user" : "bot");
+        if (isBot && formatter?.renderFormattedText) {
+            message.className = "et-chat-message bot et-chat-rich";
+            formatter.renderFormattedText(message, content);
+        } else {
+            message.className =
+                "et-chat-message " +
+                (sender === "user" ? "user" : "bot");
 
-        // Không thực thi HTML từ nội dung người dùng.
-        message.textContent = content;
+            // Không thực thi HTML từ nội dung người dùng.
+            message.textContent = content;
+        }
 
         messages.appendChild(message);
         messages.scrollTop = messages.scrollHeight;

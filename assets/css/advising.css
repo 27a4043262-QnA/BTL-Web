@@ -301,6 +301,10 @@
     white-space: pre-line;
 }
 
+.et-advising-bubble-text.et-chat-rich {
+    white-space: normal;
+}
+
 .et-advising-bubble-actions {
     display: flex;
     flex-wrap: wrap;
