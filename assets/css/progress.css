@@ -17,7 +17,7 @@
 
 .ep-main {
     min-height: 75vh;
-    padding: 40px 24px 80px;
+    padding: 40px 24px 112px;
 
 
     color: var(--text-color);
@@ -26,6 +26,10 @@
 
     font-family: var(--font-family);
     line-height: 1.6;
+}
+
+.ep-main.ep-is-empty {
+    background: var(--white-color);
 }
 
 
@@ -376,9 +380,68 @@
 
 
 /* =====================================================
-   7. DANH SÁCH GIAI ĐOẠN
+   7. THANH ĐIỀU KHIỂN & DANH SÁCH GIAI ĐOẠN
    ===================================================== */
 
+.ep-roadmap-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.ep-stage-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ep-filter-pill,
+.ep-toolbar-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 13px;
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    background: var(--white-color);
+    color: var(--text-color);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease,
+                border-color 0.15s ease,
+                color 0.15s ease;
+}
+
+.ep-filter-pill:hover,
+.ep-toolbar-btn:hover:not(:disabled) {
+    background: var(--background-alt);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.ep-filter-pill[aria-pressed="true"] {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: var(--white-color);
+}
+
+.ep-toolbar-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ep-stage-empty-filter {
+    margin: 0;
+    color: var(--text-light);
+    font-size: 14px;
+    text-align: center;
+}
 
 .ep-stage-list {
     display: flex;
@@ -512,8 +575,34 @@
 
 
     color: var(--primary-color);
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 600;
+}
+
+.ep-stage-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.ep-stage-progress-row .ep-progress-track {
+    flex: 1;
+    height: 7px;
+    margin: 0;
+}
+
+.ep-stage-percent {
+    min-width: 34px;
+    text-align: right;
+    color: var(--primary-color);
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.ep-stage.is-complete .ep-stage-percent {
+    color: var(--success-color);
 }
 
 
@@ -687,11 +776,11 @@
 
 .ep-main .ep-task-check {
     display: block;
-    flex: 0 0 19px;
+    flex: 0 0 20px;
 
 
-    width: 19px;
-    height: 19px;
+    width: 20px;
+    height: 20px;
     margin: 0;
 
 
@@ -710,7 +799,8 @@
 
 
     min-width: 0;
-    padding: 3px 0;
+    min-height: 36px;
+    padding: 4px 0;
     margin: 0;
 
 
@@ -721,9 +811,9 @@
 
 
     font-family: inherit;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
-    line-height: 1.6;
+    line-height: 1.55;
     text-align: left;
     text-decoration: none;
 
@@ -748,10 +838,11 @@
 
 .ep-main .ep-task-action {
     flex-shrink: 0;
-
-
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--background-alt);
     color: var(--primary-color);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -966,7 +1057,8 @@
 
 
     .ep-main .ep-task-action {
-        font-size: 10px;
+        font-size: 11.5px;
+        padding: 4px 10px;
     }
 
 
@@ -991,6 +1083,8 @@
 
 
 .ep-sidebar {
+    position: sticky;
+    top: 88px;
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -1206,8 +1300,8 @@
 
 .ep-main .ep-empty-content {
     max-width: 690px;
-    margin: 30px auto;
-    padding: 50px 26px;
+    margin: 40px auto;
+    padding: 56px 28px;
 
 
     text-align: center;
@@ -1242,8 +1336,15 @@
 }
 
 
+.ep-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
 .ep-empty-content .ep-button {
-    margin: 5px;
+    margin: 0;
 }
 
 
@@ -1541,17 +1642,46 @@
 
 @media (max-width: 767.98px) {
     .ep-workspace {
-    grid-template-columns: minmax(0, 1fr);
-        }
-
+        grid-template-columns: minmax(0, 1fr);
+    }
 
     .ep-sidebar {
-        order: -1;
+        position: static;
+        display: contents;
+    }
+
+    .ep-next-box {
+        order: 1;
+        padding: 14px 16px;
+    }
+
+    .ep-next-box .ep-side-heading {
+        margin-bottom: 10px;
+    }
+
+    .ep-next-box .ep-next-task {
+        font-size: 15px;
+    }
+
+    .ep-next-box .ep-side-description {
+        margin-bottom: 12px;
+    }
+
+    .ep-roadmap-column {
+        order: 2;
+    }
+
+    .ep-goal-box {
+        order: 3;
+    }
+
+    .ep-stage-actions {
+        justify-content: flex-start;
     }
 
 
     .ep-main {
-        padding: 25px 16px 60px;
+        padding: 25px 16px 108px;
     }
 
 
@@ -1621,7 +1751,8 @@
 
 
     .ep-stage-right .ep-status-badge {
-        display: none;
+        padding: 4px 8px;
+        font-size: 10.5px;
     }
 
 

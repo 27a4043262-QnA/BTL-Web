@@ -1084,25 +1084,7 @@ async function initProgressPage() {
             return null;
         }
 
-        if (viewMode !== "demo") {
-            const synced = readSyncedRoadmap();
-
-            if (synced) {
-                return synced;
-            }
-        }
-
-        const stored = readStorage(DEMO_KEY);
-
-        const data = isValidDemo(stored)
-            ? stored
-            : cloneDemo();
-
-        return {
-            source: "demo",
-            title: data.title,
-            stages: data.stages
-        };
+        return readSyncedRoadmap();
     }
 
     /* =====================================================
@@ -1744,6 +1726,44 @@ async function initProgressPage() {
 
     const expandedStages = new Set();
     let accordionInitialized = false;
+    let stageFilter = "all";
+
+    function matchesStageFilter(stage) {
+        const stats = getStageStats(stage);
+        if (stageFilter === "pending") {
+            return stats.total === 0 || stats.completed < stats.total;
+        }
+        if (stageFilter === "done") {
+            return stats.total > 0 && stats.completed === stats.total;
+        }
+        return true;
+    }
+
+    function getVisibleDashboardStages(data) {
+        return (data?.stages || []).filter(matchesStageFilter);
+    }
+
+    function updateStageToolbar(visibleStages) {
+        main.querySelectorAll("[data-stage-filter]").forEach(btn => {
+            btn.setAttribute(
+                "aria-pressed",
+                String(btn.dataset.stageFilter === stageFilter)
+            );
+        });
+
+        const toggleAllBtn = byId("ep-toggle-all-stages");
+        if (!toggleAllBtn) return;
+
+        const hasVisible = visibleStages.length > 0;
+        const allOpen = hasVisible &&
+            visibleStages.every(stage => expandedStages.has(stage.id));
+
+        toggleAllBtn.disabled = !hasVisible;
+        toggleAllBtn.setAttribute("aria-expanded", String(allOpen));
+        toggleAllBtn.textContent = allOpen
+            ? "Thu gọn tất cả"
+            : "Mở tất cả";
+    }
 
     function createStageCard(stage, index, data) {
         const stats = getStageStats(stage);
@@ -1799,10 +1819,28 @@ async function initProgressPage() {
             createElement(
                 "p",
                 "ep-stage-counter",
-                `${stats.completed}/${stats.total} nhiệm vụ · ` +
+                `${stats.completed}/${stats.total} nhiệm vụ`
+            )
+        );
+
+        const progressRow = createElement(
+            "div",
+            "ep-stage-progress-row"
+        );
+        progressRow.appendChild(
+            createProgressBar(
+                stats.percentage,
+                `Tiến độ giai đoạn ${index + 1}`
+            )
+        );
+        progressRow.appendChild(
+            createElement(
+                "span",
+                "ep-stage-percent",
                 `${stats.percentage}%`
             )
         );
+        info.appendChild(progressRow);
 
         summary.appendChild(info);
 
@@ -1828,13 +1866,6 @@ async function initProgressPage() {
         const bottom = createElement(
             "div",
             "ep-stage-bottom"
-        );
-
-        bottom.appendChild(
-            createProgressBar(
-                stats.percentage,
-                `Tiến độ giai đoạn ${index + 1}`
-            )
         );
 
         const body = createElement(
@@ -1882,6 +1913,10 @@ async function initProgressPage() {
             } else {
                 expandedStages.delete(stage.id);
             }
+
+            updateStageToolbar(
+                getVisibleDashboardStages(getProgressData())
+            );
         });
 
         return details;
@@ -1901,19 +1936,24 @@ async function initProgressPage() {
         const sourceBadge = byId("ep-data-source");
 
         if (!data) {
+            main.classList.add("ep-is-empty");
             empty.hidden = false;
             dashboard.hidden = true;
 
             if (sourceBadge) {
-                sourceBadge.textContent =
-                    "Chưa có lộ trình";
+                sourceBadge.hidden = true;
+                sourceBadge.textContent = "";
             }
 
             return;
         }
 
+        main.classList.remove("ep-is-empty");
         empty.hidden = true;
         dashboard.hidden = false;
+        if (sourceBadge) {
+            sourceBadge.hidden = false;
+        }
 
         renderGoalAssessmentNotice(data);
 
@@ -2020,11 +2060,26 @@ async function initProgressPage() {
         const stageList = byId("ep-stage-list");
         stageList.replaceChildren();
 
+        const visibleStages = [];
         data.stages.forEach((stage, index) => {
+            if (!matchesStageFilter(stage)) return;
+            visibleStages.push(stage);
             stageList.appendChild(
                 createStageCard(stage, index, data)
             );
         });
+
+        if (visibleStages.length === 0) {
+            stageList.appendChild(
+                createElement(
+                    "p",
+                    "ep-panel ep-stage-empty-filter",
+                    "Chưa có giai đoạn nào phù hợp với bộ lọc này."
+                )
+            );
+        }
+
+        updateStageToolbar(visibleStages);
 
         let historySection = byId("ep-completed-history");
         if (!historySection) {
@@ -2065,6 +2120,7 @@ async function initProgressPage() {
         root.replaceChildren();
 
         if (!data) {
+            main.classList.add("ep-is-empty");
             const empty = createElement(
                 "section",
                 "ep-panel ep-empty-content"
@@ -2078,20 +2134,37 @@ async function initProgressPage() {
                 )
             );
 
+            empty.appendChild(
+                createElement(
+                    "p",
+                    "",
+                    "Hãy tạo lộ trình học tập cá nhân hóa ở trang Tư vấn hoặc tính trước mục tiêu ở trang Dự phóng GPA."
+                )
+            );
+
+            const actions = createElement("div", "ep-empty-actions");
             const link = createElement(
                 "a",
                 "ep-button ep-button-primary",
-                "Đến trang Tư vấn"
+                "Tạo lộ trình cá nhân hóa →"
             );
+            link.href = "advising-contact.html";
 
-            link.href =
-                "advising-contact.html?state=3";
+            const projectionLink = createElement(
+                "a",
+                "ep-button ep-button-secondary",
+                "Tính Dự phóng GPA trước"
+            );
+            projectionLink.href = "gpa-projection.html";
 
-            empty.appendChild(link);
+            actions.append(link, projectionLink);
+            empty.appendChild(actions);
             root.appendChild(empty);
 
             return;
         }
+
+        main.classList.remove("ep-is-empty");
 
         const requestedPhase = params.get("phase");
 
@@ -2417,6 +2490,32 @@ async function initProgressPage() {
         const target = event.target;
 
         if (!(target instanceof Element)) {
+            return;
+        }
+
+        const filterPill = target.closest("[data-stage-filter]");
+        if (filterPill) {
+            const nextFilter = filterPill.dataset.stageFilter || "all";
+            if (nextFilter !== stageFilter) {
+                stageFilter = nextFilter;
+                renderDashboard();
+            }
+            return;
+        }
+
+        const toggleAllButton = target.closest("#ep-toggle-all-stages");
+        if (toggleAllButton) {
+            const visibleStages = getVisibleDashboardStages(getProgressData());
+            const allOpen = visibleStages.length > 0 &&
+                visibleStages.every(stage => expandedStages.has(stage.id));
+            visibleStages.forEach(stage => {
+                if (allOpen) {
+                    expandedStages.delete(stage.id);
+                } else {
+                    expandedStages.add(stage.id);
+                }
+            });
+            renderDashboard();
             return;
         }
 

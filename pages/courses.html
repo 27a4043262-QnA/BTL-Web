@@ -37,105 +37,116 @@
         <section class="filter-bar"
                  aria-label="Tìm kiếm và bộ lọc môn học">
 
-            <!-- HÀNG 1 - BÊN TRÁI: LỌC NHÓM MÔN -->
-            <div id="course-filters"
-                 class="filter-buttons"
-                 role="group"
-                 aria-label="Lọc theo nhóm môn học">
+            <!-- HÀNG 1: THANH TÌM KIẾM + LỌC TÍN CHỈ + SẮP XẾP -->
+            <div class="filter-bar-top">
+                <form class="search-form"
+                      role="search"
+                      action="#"
+                      method="GET">
 
-                <button type="button"
-                        class="filter-btn"
-                        data-filter="all"
-                        aria-pressed="true">
-                    Tất cả
-                </button>
-
-                <button type="button"
-                        class="filter-btn"
-                        data-filter="dai-cuong"
-                        aria-pressed="false">
-                    Đại cương
-                </button>
-
-                <button type="button"
-                        class="filter-btn"
-                        data-filter="co-so-nganh"
-                        aria-pressed="false">
-                    Cơ sở ngành
-                </button>
-
-                <button type="button"
-                        class="filter-btn"
-                        data-filter="chuyen-nganh"
-                        aria-pressed="false">
-                    Chuyên ngành
-                </button>
-
-            </div>
-
-            <!-- HÀNG 1 - BÊN PHẢI: TÌM KIẾM -->
-            <form class="search-form"
-                  role="search"
-                  action="#"
-                  method="GET">
-
-                <label for="course-search" class="sr-only">
-                    Tìm kiếm môn học
-                </label>
-
-                <input
-                    type="search"
-                    id="course-search"
-                    name="q"
-                    class="form-control"
-                    placeholder="Tìm tên môn học"
-                    autocomplete="off">
-            </form>
-
-            <!-- HÀNG 2 - BÊN PHẢI: LỌC TÍN CHỈ VÀ SẮP XẾP -->
-            <div class="course-extra-filters"
-                 role="group"
-                 aria-label="Lọc theo số tín chỉ và sắp xếp">
-
-                <!-- Lọc số tín chỉ -->
-                <div class="course-select-group">
-                    <label for="course-credits-filter"
-                           class="sr-only">
-                        Số tín chỉ
+                    <label for="course-search" class="sr-only">
+                        Tìm kiếm môn học
                     </label>
 
-                    <select id="course-credits-filter"
-                            class="form-control">
-                        <option value="all">Tất cả tín chỉ</option>
-                        <option value="2">2 tín chỉ</option>
-                        <option value="3">3 tín chỉ</option>
-                        <option value="4">4 tín chỉ</option>
-                    </select>
+                    <svg class="search-icon"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.3-4.3"/>
+                    </svg>
+
+                    <input
+                        type="search"
+                        id="course-search"
+                        name="q"
+                        class="form-control"
+                        placeholder="Tìm tên môn học hoặc mã môn..."
+                        autocomplete="off">
+                </form>
+
+                <div class="course-extra-filters"
+                     role="group"
+                     aria-label="Lọc theo số tín chỉ và sắp xếp">
+
+                    <!-- Lọc số tín chỉ -->
+                    <div class="course-select-group">
+                        <label for="course-credits-filter"
+                               class="sr-only">
+                            Số tín chỉ
+                        </label>
+
+                        <select id="course-credits-filter"
+                                class="form-control">
+                            <option value="all">Tất cả tín chỉ</option>
+                            <option value="2">2 tín chỉ</option>
+                            <option value="3">3 tín chỉ</option>
+                            <option value="4">4 tín chỉ</option>
+                        </select>
+                    </div>
+
+                    <!-- Nút sắp xếp: Nhấn để chuyển A-Z / Z-A -->
+                    <div class="course-select-group">
+                        <button type="button"
+                                id="course-sort"
+                                class="course-sort-toggle"
+                                aria-label="Đang sắp xếp A đến Z. Nhấn để chuyển sang Z đến A"
+                                title="Chuyển sang Z–A">
+
+                            <span class="course-sort-icon" aria-hidden="true">
+                                ↓
+                            </span>
+
+                            <span class="course-sort-text">
+                                A–Z
+                            </span>
+                        </button>
+                    </div>
+
                 </div>
-
-                
-            <!-- Nút sắp xếp: Nhấn để chuyển A-Z / Z-A -->
-            <div class="course-select-group">
-
-                <button type="button"
-                        id="course-sort"
-                        class="course-sort-toggle"
-                        aria-label="Đang sắp xếp A đến Z. Nhấn để chuyển sang Z đến A"
-                        title="Chuyển sang Z–A">
-
-                    <span class="course-sort-icon" aria-hidden="true">
-                        ↓
-                    </span>
-
-                    <span class="course-sort-text">
-                        A–Z
-                    </span>
-
-                </button>
-
             </div>
 
+            <!-- HÀNG 2: LỌC NHÓM MÔN + BỘ ĐẾM KẾT QUẢ -->
+            <div class="filter-bar-bottom">
+                <div id="course-filters"
+                     class="filter-buttons"
+                     role="group"
+                     aria-label="Lọc theo nhóm môn học">
 
+                    <button type="button"
+                            class="filter-btn"
+                            data-filter="all"
+                            aria-pressed="true">
+                        Tất cả
+                    </button>
+
+                    <button type="button"
+                            class="filter-btn"
+                            data-filter="dai-cuong"
+                            aria-pressed="false">
+                        Đại cương
+                    </button>
+
+                    <button type="button"
+                            class="filter-btn"
+                            data-filter="co-so-nganh"
+                            aria-pressed="false">
+                        Cơ sở ngành
+                    </button>
+
+                    <button type="button"
+                            class="filter-btn"
+                            data-filter="chuyen-nganh"
+                            aria-pressed="false">
+                        Chuyên ngành
+                    </button>
+                </div>
+
+                <!-- THÔNG BÁO SỐ LƯỢNG KẾT QUẢ -->
+                <p class="course-result-count"
+                   aria-live="polite"></p>
             </div>
 
         </section>
@@ -147,10 +158,6 @@
              aria-live="polite"
              hidden>
         </div>
-
-        <!-- THÔNG BÁO SỐ LƯỢNG KẾT QUẢ -->
-        <p class="course-result-count"
-           aria-live="polite"></p>
 
         <!-- KHỐI 4: DANH SÁCH MÔN HỌC -->
         <!-- Các Card được JavaScript tạo từ JSON -->
@@ -173,6 +180,7 @@
 
     <!-- JAVASCRIPT -->
     <script src="../assets/js/courses.js" defer></script>
+    <script src="../assets/js/chat-formatter.js" defer></script>
     <script src="../assets/js/chatbot.js" defer></script>
     <script src="../assets/js/main.js" defer></script>
 
