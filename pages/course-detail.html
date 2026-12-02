@@ -36,39 +36,41 @@
           </div>
         </div>
 
-        <!-- ASIDE: thông tin nhanh, tangential so với nội dung chính -->
+        <!-- ASIDE: Tổng quan học phần nằm gọn trong Hero Card -->
         <aside class="quickfacts" aria-labelledby="quickfacts-heading">
-          <h2 id="quickfacts-heading">Thông tin chi tiết</h2>
-          <table>
-            <tbody>
-              <tr>
-                <th scope="row">Số tín chỉ</th>
-                <td id="detail-credits">Đang cập nhật</td>
-              </tr>
-              <tr>
-                <th scope="row">Mã môn</th>
-                <td id="detail-code">Đang cập nhật</td>
-              </tr>
-              <tr>
-                <th scope="row">Năm học đề xuất</th>
-                <td id="detail-year">Đang cập nhật</td>
-              </tr>
-              <tr>
-                <th scope="row">Học phần tiên quyết</th>
-                <td id="detail-prerequisite">Đang cập nhật</td>
-              </tr>
-              <tr>
-                <th scope="row">Phân loại</th>
-                <td id="detail-category">Đang cập nhật</td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="et-quickfacts-top">
+            <h2 id="quickfacts-heading">Tổng quan học phần</h2>
+            <table>
+              <tbody>
+                <tr>
+                  <th scope="row">Số tín chỉ</th>
+                  <td id="detail-credits">Đang cập nhật</td>
+                </tr>
+                <tr>
+                  <th scope="row">Năm học đề xuất</th>
+                  <td id="detail-year">Đang cập nhật</td>
+                </tr>
+                <tr>
+                  <th scope="row">Học phần tiên quyết</th>
+                  <td id="detail-prerequisite">Đang cập nhật</td>
+                </tr>
+                <tr>
+                  <th scope="row">Nội dung hiện có</th>
+                  <td id="detail-content-summary">Đang cập nhật</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="et-quickfacts-actions">
+            <button type="button" id="detail-start-btn" class="et-detail-start-btn">Bắt đầu học Chương 1 →</button>
+          </div>
         </aside>
       </div>
       <!-- SECTION: Nội dung môn học: chương > bài > PDF / video -->
       <section id="course-content" aria-labelledby="course-content-heading">
         <div class="et-content-toolbar">
           <h2 id="course-content-heading">Nội dung môn học</h2>
+          <span id="detail-chapters-count" class="et-section-meta"></span>
         </div>
         <div id="detail-chapters-list" class="et-chapter-list" aria-live="polite">
           <p>Đang tải danh sách bài học...</p>
@@ -79,6 +81,7 @@
       <section id="course-materials" aria-labelledby="materials-heading">
         <div class="et-section-heading">
           <h2 id="materials-heading">Tài liệu tham khảo</h2>
+          <span id="detail-materials-count" class="et-section-meta"></span>
         </div>
         <div id="detail-materials-list" class="et-reference-grid" aria-live="polite"></div>
       </section>
@@ -157,9 +160,6 @@
         <section id="faq" aria-labelledby="faq-heading">
           <div class="faq-heading-row">
             <h2 id="faq-heading">Câu hỏi thường gặp</h2>
-            <button type="button" class="btn-cta btn-icon" data-toggle="modal" data-target="#questionModal">
-              Hỏi đáp ngay
-            </button>
           </div>
           <p id="detail-faq-empty" class="detail-empty" hidden>Chưa có câu hỏi thường gặp cho môn này.</p>
           <div class="faq-more-row">
@@ -260,6 +260,7 @@
   <script src="../assets/js/faq-enhancements.js" defer></script>
   <script src="../assets/js/validation.js" defer></script>
   <script src="../assets/js/question-enhancements.js" defer></script>
+  <script src="../assets/js/chat-formatter.js" defer></script>
   <script src="../assets/js/chatbot.js" defer></script>
   <script src="../assets/js/main.js" defer></script>
 

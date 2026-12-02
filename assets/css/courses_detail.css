@@ -1774,3 +1774,320 @@ body.et-study-open{overflow:hidden;}
   #course-detail .et-lesson-list { padding: 4px 10px; }
   #course-detail .et-lesson { padding: 14px 8px; }
 }
+
+/* =========================================================
+   Tái thiết kế bố cục Chi tiết môn học:
+   - Hướng 1: Unified Hero Card + Quickfacts "Tổng quan học phần" (1 CTA)
+   - Các section Nội dung, Tài liệu, Đánh giá, FAQ nằm trong thẻ trắng tách biệt,
+     xếp dọc toàn chiều rộng (không ghép đôi 2 cột Reviews & FAQ)
+   ========================================================= */
+#course-detail {
+  padding-bottom: 96px;
+}
+
+#course-detail .course-hero {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: stretch;
+  padding: 24px;
+  background: var(--white-color);
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  box-shadow: var(--shadow-small);
+}
+
+#course-detail .course-hero-main {
+  grid-column: auto;
+  min-width: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#course-detail .breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+
+#course-detail .course-code {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-light);
+}
+
+#course-detail .et-course-title-group h1 {
+  margin: 0 0 10px;
+  font-size: clamp(26px, 3vw, 34px);
+  line-height: 1.25;
+  color: var(--text-dark);
+}
+
+#course-detail #detail-description {
+  margin: 0 0 18px;
+  font-size: var(--font-size-base);
+  line-height: 1.7;
+  color: var(--text-light);
+}
+
+#course-detail #detail-objectives {
+  margin-top: auto;
+  padding: 16px 18px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+#course-detail #detail-objectives[hidden] {
+  display: none !important;
+}
+
+#course-detail #detail-objectives h2 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--primary-color);
+}
+
+#course-detail #detail-objectives ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 18px;
+}
+
+#course-detail #detail-objectives li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-dark);
+}
+
+#course-detail #detail-objectives li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 700;
+  color: var(--green-btn, #16a34a);
+}
+
+/* Quickfacts nằm gọn bên phải Hero Card */
+#course-detail .quickfacts {
+  grid-column: auto;
+  grid-row: auto;
+  align-self: stretch;
+  margin: 0;
+  padding: 20px;
+  background: #f4f7fc;
+  border: 1px solid #dce6f5;
+  border-radius: 14px;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+#course-detail .quickfacts h2 {
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+#course-detail .quickfacts table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+#course-detail .quickfacts tr + tr th,
+#course-detail .quickfacts tr + tr td {
+  border-top: 1px solid #e2eaf6;
+}
+
+#course-detail .quickfacts th,
+#course-detail .quickfacts td {
+  padding: 10px 0;
+  vertical-align: top;
+}
+
+#course-detail .quickfacts th {
+  font-weight: 500;
+  color: var(--text-light);
+  padding-right: 12px;
+}
+
+#course-detail .quickfacts td {
+  font-weight: 700;
+  color: var(--text-dark);
+  text-align: right;
+}
+
+#course-detail .et-quickfacts-actions {
+  margin-top: auto;
+}
+
+#course-detail .et-detail-start-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--green-btn);
+  color: var(--white-color);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+#course-detail .et-detail-start-btn:hover:not(:disabled) {
+  background: var(--green-btn-hover);
+  transform: translateY(-1px);
+}
+
+#course-detail .et-detail-start-btn:focus-visible {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+#course-detail .et-detail-start-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Section cards: Nội dung môn học, Tài liệu tham khảo, Nhận xét, FAQ */
+#course-detail #course-content,
+#course-detail #course-materials {
+  grid-column: 1 / -1;
+  margin-top: 24px;
+  padding: 22px 24px;
+  background: var(--white-color);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: var(--shadow-small);
+}
+
+#course-detail .et-content-toolbar,
+#course-detail .et-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+#course-detail .et-content-toolbar h2,
+#course-detail .et-section-heading h2 {
+  margin: 0;
+}
+
+#course-detail .et-section-meta {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-light);
+}
+
+/* Làm dịu viền trái chương học */
+#course-detail .et-chapter {
+  border: 1px solid var(--border-color);
+  border-left: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+#course-detail .et-chapter[open] {
+  border-color: #bfdbfe;
+}
+
+/* Tách riêng 2 mục Nhận xét từ sinh viên & Câu hỏi thường gặp (full-width xếp dọc) */
+#course-detail #course-reviews-faq {
+  grid-column: 1 / -1;
+  margin-top: 24px;
+  padding-top: 0;
+  border-top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+#course-detail #reviews,
+#course-detail #faq {
+  width: 100%;
+  margin: 0;
+  padding: 22px 24px;
+  background: var(--white-color);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: var(--shadow-small);
+}
+
+#course-detail #review-list:empty {
+  min-height: 0;
+}
+
+#course-detail .et-review-carousel:has(#review-list:empty) {
+  display: none;
+}
+
+#course-detail #detail-review-empty:not([hidden]) {
+  margin: 0;
+  padding: 16px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  color: var(--text-light);
+  font-size: 14px;
+}
+
+#course-detail .related-courses {
+  margin-top: 24px;
+}
+
+@media (max-width: 991px) {
+  #course-detail .course-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+    gap: 18px;
+  }
+
+  #course-detail .quickfacts {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  #course-detail {
+    padding: var(--spacing-4) var(--spacing-3) 96px;
+  }
+
+  #course-detail .course-hero,
+  #course-detail #course-content,
+  #course-detail #course-materials,
+  #course-detail #reviews,
+  #course-detail #faq {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  #course-detail #detail-objectives ul {
+    grid-template-columns: 1fr;
+  }
+}
