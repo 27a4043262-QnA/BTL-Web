@@ -93,6 +93,7 @@ async function initProgressPage() {
             link.textContent = "Xem và phản hồi đề xuất →";
 
             container.append(copy, link);
+            main.querySelectorAll(".ep-mentor-proposal").forEach(el => el.remove());
             const heading = main.querySelector(".ep-page-heading");
             if (heading) heading.insertAdjacentElement("afterend", container);
         } catch (_) {
@@ -1853,13 +1854,21 @@ async function initProgressPage() {
             createStatusBadge(stage)
         );
 
-        right.appendChild(
-            createElement(
-                "span",
-                "ep-stage-chevron",
-                "⌄"
-            )
+        const chevron = createElement(
+            "span",
+            "ep-stage-chevron"
         );
+        chevron.setAttribute("aria-hidden", "true");
+        const svgNS = "http://www.w3.org/2000/svg";
+        const chevronSvg = document.createElementNS(svgNS, "svg");
+        chevronSvg.setAttribute("viewBox", "0 0 24 24");
+        chevronSvg.setAttribute("class", "ep-stage-chevron-icon");
+        const polyline = document.createElementNS(svgNS, "polyline");
+        polyline.setAttribute("points", "6 9 12 15 18 9");
+        chevronSvg.appendChild(polyline);
+        chevron.appendChild(chevronSvg);
+
+        right.appendChild(chevron);
 
         summary.appendChild(right);
 
@@ -2759,8 +2768,10 @@ async function initProgressPage() {
     if (syncedMemory?.roadmapId && viewMode !== "demo") {
         try {
             const response = await fetch("/api/progress/learning-attempts", { credentials: "same-origin", cache: "no-store" });
+            if (initSerial !== progressInitSerial || !main.isConnected) return;
             if (response.ok) {
                 const payload = await response.json();
+                if (initSerial !== progressInitSerial || !main.isConnected) return;
                 progressLearningAttempts = new Map((payload.attempts || []).map(item => [String(item.taskId), item]));
             }
         } catch (_) { progressLearningAttempts = new Map(); }
@@ -2768,9 +2779,12 @@ async function initProgressPage() {
         progressLearningAttempts = new Map();
     }
 
+    if (initSerial !== progressInitSerial || !main.isConnected) return;
+
     if (PAGE === "dashboard") {
         renderDashboard();
         if (params.get("updated") === "1") {
+            main.querySelectorAll(".ep-sync-success").forEach(el => el.remove());
             const message = document.createElement("div");
             message.className = "ep-sync-success";
             message.setAttribute("role", "status");
