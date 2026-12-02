@@ -58,19 +58,21 @@
                 <h2>Bạn chưa có lộ trình học tập</h2>
 
                 <p>
-                    Hãy vào trang Tư vấn, hoàn thành đánh giá
-                    và thêm lộ trình để bắt đầu theo dõi tiến độ.
+                    Hãy tạo lộ trình học tập cá nhân hóa ở trang Tư vấn
+                    hoặc tính trước mục tiêu ở trang Dự phóng GPA.
                 </p>
 
-                <a href="advising-contact.html?state=3"
-                   class="ep-button ep-button-primary">
-                    Đến trang Tư vấn
-                </a>
+                <div class="ep-empty-actions">
+                    <a href="advising-contact.html"
+                       class="ep-button ep-button-primary">
+                        Tạo lộ trình cá nhân hóa →
+                    </a>
 
-                <a href="progress.html?view=demo"
-                   class="ep-button ep-button-secondary">
-                    Xem giao diện minh họa
-                </a>
+                    <a href="gpa-projection.html"
+                       class="ep-button ep-button-secondary">
+                        Tính Dự phóng GPA trước
+                    </a>
+                </div>
             </div>
         </section>
 
@@ -178,6 +180,40 @@
                         <span id="ep-roadmap-count"
                               class="ep-section-count">
                         </span>
+                    </div>
+
+                    <div class="ep-roadmap-toolbar">
+                        <div class="ep-stage-filters"
+                             role="group"
+                             aria-label="Lọc giai đoạn theo trạng thái">
+                            <button type="button"
+                                    class="ep-filter-pill"
+                                    data-stage-filter="all"
+                                    aria-pressed="true">
+                                Tất cả
+                            </button>
+
+                            <button type="button"
+                                    class="ep-filter-pill"
+                                    data-stage-filter="pending"
+                                    aria-pressed="false">
+                                Chưa xong
+                            </button>
+
+                            <button type="button"
+                                    class="ep-filter-pill"
+                                    data-stage-filter="done"
+                                    aria-pressed="false">
+                                Hoàn thành
+                            </button>
+                        </div>
+
+                        <button type="button"
+                                id="ep-toggle-all-stages"
+                                class="ep-toolbar-btn"
+                                aria-expanded="false">
+                            Mở tất cả
+                        </button>
                     </div>
 
                     <!-- JS tự tạo các giai đoạn -->
