@@ -15,6 +15,7 @@
     <script src="../assets/js/learning-storage.js" defer></script>
     <script src="../assets/js/calculator.js" defer></script>
     <link rel="stylesheet" href="../assets/css/chatbot.css">
+    <script src="../assets/js/chat-formatter.js" defer></script>
     <script src="../assets/js/chatbot.js" defer></script>
     <script src="../assets/js/main.js" defer></script>
     <!-- Lucide Icons -->
@@ -36,22 +37,19 @@
           <table class="calc-table">
             <thead>
               <tr>
-                <th><span class="sr-only">Kéo để sắp xếp</span></th>                
                 <th>STT</th>
                 <th>Môn học</th>
                 <th>Tín chỉ</th>
-                <th>Chuyên cần (10%)</th>
-                <th>Kiểm tra 1 (15%)</th>
-                <th>Kiểm tra 2 (15%)</th>
-                <th>Cuối kỳ (60%)</th>
-                <th><span class="sr-only">Xóa</span></th>  
+                <th>Chuyên cần</th>
+                <th>Kiểm tra 1</th>
+                <th>Kiểm tra 2</th>
+                <th>Cuối kỳ</th>
+                <th><span class="sr-only">Xóa</span></th>
               </tr>
             </thead>
             
 <tbody>
     <tr>
-        <td class="drag-handle" aria-hidden="true">⠿</td>
-
         <td>1</td>
 
         <!-- Tên môn học: có gợi ý từ JSON -->
@@ -78,44 +76,48 @@
         <!-- Bốn đầu điểm do người dùng nhập -->
         <td>
             <input
-                type="number"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
                 aria-label="Điểm chuyên cần"
-                min="0"
-                max="10"
-                step="0.1"
+                data-min="0"
+                data-max="10"
                 placeholder="Nhập điểm"
             >
         </td>
 
         <td>
             <input
-                type="number"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
                 aria-label="Điểm kiểm tra 1"
-                min="0"
-                max="10"
-                step="0.1"
+                data-min="0"
+                data-max="10"
                 placeholder="Nhập điểm"
             >
         </td>
 
         <td>
             <input
-                type="number"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
                 aria-label="Điểm kiểm tra 2"
-                min="0"
-                max="10"
-                step="0.1"
+                data-min="0"
+                data-max="10"
                 placeholder="Nhập điểm"
             >
         </td>
 
         <td>
             <input
-                type="number"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
                 aria-label="Điểm cuối kỳ"
-                min="0"
-                max="10"
-                step="0.1"
+                data-min="0"
+                data-max="10"
                 placeholder="Nhập điểm"
             >
         </td>

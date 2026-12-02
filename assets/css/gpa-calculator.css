@@ -266,7 +266,8 @@
 }
 .calc-table-wrapper .calc-table {
     width: 100%;
-    min-width: 1100px;
+    min-width: 800px;
+    table-layout: fixed;
 }
 .calc-table th {
     padding: 12px;
@@ -283,13 +284,20 @@
 }
 /* Căn giữa tiêu đề bảng nhập môn học */
 .calc-step--courses .calc-table thead th {
+    padding: 10px 6px;
     text-align: center;
     vertical-align: middle;
+    white-space: normal;
+    line-height: 1.3;
 }
 .calc-table td {
     padding: var(--spacing-2) 12px;
     border-bottom: 1px solid var(--border-color);
     vertical-align: middle;
+}
+
+.calc-step--courses .calc-table td {
+    padding: 10px 6px;
 }
 
 .calc-table tbody tr:last-child td {
@@ -300,17 +308,61 @@
     background: var(--background-color);
 }
 
-.calc-table:not(.result-table) th:nth-child(2),
-.calc-table:not(.result-table) td:nth-child(2) {
-    width: 56px;
+/* Cân đối lại độ rộng 8 cột bảng nhập môn học */
+.calc-step--courses .calc-table th:nth-child(1),
+.calc-step--courses .calc-table td:nth-child(1) {
+    width: 52px;
     text-align: center;
 }
 
-.drag-handle {
-    width: 28px;
-    color: var(--text-light);
+.calc-step--courses .calc-table th:nth-child(2),
+.calc-step--courses .calc-table td:nth-child(2) {
+    width: auto;
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+.calc-step--courses .calc-table th:nth-child(2) {
     text-align: center;
-    cursor: grab;
+}
+
+.calc-step--courses .calc-table td:nth-child(2) {
+    text-align: left;
+}
+
+.calc-step--courses .calc-table th:nth-child(3),
+.calc-step--courses .calc-table td:nth-child(3) {
+    width: 68px;
+    text-align: center;
+}
+
+.calc-step--courses .calc-table th:nth-child(4),
+.calc-step--courses .calc-table td:nth-child(4),
+.calc-step--courses .calc-table th:nth-child(5),
+.calc-step--courses .calc-table td:nth-child(5),
+.calc-step--courses .calc-table th:nth-child(6),
+.calc-step--courses .calc-table td:nth-child(6),
+.calc-step--courses .calc-table th:nth-child(7),
+.calc-step--courses .calc-table td:nth-child(7) {
+    width: 96px;
+}
+
+.calc-step--courses .calc-table th:last-child,
+.calc-step--courses .calc-table td:last-child {
+    width: 48px;
+    text-align: center;
+}
+
+.calc-step--courses .calc-table td:nth-child(2) input {
+    padding: 0 12px;
+    font-size: var(--font-size-small);
+    text-align: left;
+}
+
+.calc-step--courses .calc-table td:nth-child(n+3):nth-child(-n+7) input {
+    padding: 0 6px;
+    font-size: var(--font-size-small);
+    text-align: center;
 }
 
 .btn-icon-delete {
@@ -547,6 +599,22 @@
     line-height: 1.2;
 }
 
+.result-stat-card.is-failed-card {
+    background: #fff8f8;
+    border-color: #fecaca;
+}
+
+.result-stat-card.is-failed-card .result-card-top span {
+    color: #b91c1c;
+    font-weight: 600;
+}
+
+.result-stat-card.is-failed-card .result-card-top i,
+.result-stat-card.is-failed-card .result-card-top svg,
+.result-stat-card.is-failed-card > strong {
+    color: var(--danger-color);
+}
+
 /* ==========================================================================
    07. BẢNG ĐIỂM CHI TIẾT
    ========================================================================== */
@@ -614,9 +682,78 @@
     text-align: center;
 }
 
+.result-table tbody td:nth-child(2) {
+    text-align: left;
+}
+
 .result-table td:nth-child(n + 5) {
     color: var(--primary-color);
     font-weight: 700;
+}
+
+.result-table tbody tr.is-failed td {
+    background: #fff5f5;
+    color: #7f1d1d;
+}
+
+.result-table tbody tr.is-failed:hover td {
+    background: #fee2e2;
+}
+
+.result-table tbody tr.is-failed td:first-child {
+    box-shadow: inset 4px 0 0 var(--danger-color);
+    color: #b91c1c;
+    font-weight: 700;
+}
+
+.result-table tbody tr.is-failed td:nth-child(2) {
+    font-weight: 600;
+}
+
+.gpa-letter-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--primary-color);
+    background: var(--background-alt);
+}
+
+.gpa-letter-badge.is-pass-low {
+    color: #475569;
+    background: #f1f5f9;
+}
+
+.gpa-letter-badge.is-fail {
+    color: #b91c1c;
+    background: #fee2e2;
+    border: 1px solid #fecaca;
+}
+
+.gpa-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.gpa-status-pill.is-pass {
+    color: var(--green-btn-hover, #059669);
+    background: var(--success-bg, #ecfdf5);
+}
+
+.gpa-status-pill.is-fail {
+    color: #b91c1c;
+    background: #fee2e2;
+    border: 1px solid #fecaca;
 }
 
 /* ==========================================================================
@@ -672,6 +809,9 @@
     --pj-success: var(--success-color, #16a34a);
     --pj-success-bg: var(--success-bg, #ecfdf3);
     --pj-success-border: var(--success-border, #bbf7d0);
+    --pj-danger: var(--danger-color, #b91c1c);
+    --pj-danger-bg: var(--danger-bg, #fee2e2);
+    --pj-danger-border: #fca5a5;
 
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -711,8 +851,48 @@
 .projection-section-heading {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 12px;
     margin-bottom: var(--spacing-3);
+}
+
+.projection-import-chip {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid rgba(47, 82, 127, 0.28);
+    border-radius: 999px;
+    background: var(--background-alt);
+    color: var(--primary-color);
+    font-size: var(--font-size-small);
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.projection-import-chip:hover {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: var(--white-color);
+}
+
+.projection-import-chip.is-applied {
+    background: var(--pj-success-bg);
+    border-color: var(--pj-success-border);
+    color: var(--pj-success);
+}
+
+.projection-import-chip.is-applied:hover {
+    background: var(--pj-success);
+    border-color: var(--pj-success);
+    color: var(--white-color);
+}
+
+.projection-import-chip[hidden] {
+    display: none !important;
 }
 
 .projection-step-number {
@@ -827,13 +1007,22 @@
 /* Cột thao tác (mục 1) */
 .projection-section:nth-child(1) .projection-table th:last-child,
 .projection-section:nth-child(1) .projection-table td:last-child {
-    width: 90px;
+    width: 52px;
+    padding-left: 6px;
+    padding-right: 6px;
 }
 
 /* Cột tín chỉ (mục 1) */
 .projection-section:nth-child(1) .projection-table th:nth-child(2),
 .projection-section:nth-child(1) .projection-table td:nth-child(2) {
-    width: 110px;
+    width: 84px;
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+.projection-section:nth-child(1) .projection-table th:first-child,
+.projection-section:nth-child(1) .projection-table td:first-child {
+    padding-right: 8px;
 }
 
 /* Cột điểm đã đạt (mục 2) */
@@ -1007,6 +1196,9 @@
 }
 /* Thông báo kiểm tra và kết quả dự phóng */
 .projection-feedback {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
     margin: var(--spacing-3) 0 0;
     padding: 12px 16px;
     color: var(--primary-color);
@@ -1015,6 +1207,50 @@
     border-radius: var(--radius-small);
     font-size: var(--font-size-small);
     line-height: 1.6;
+}
+
+.projection-feedback-icon {
+    flex: 0 0 auto;
+    font-size: 18px;
+    line-height: 1.35;
+}
+
+.projection-feedback-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.projection-feedback-title {
+    display: block;
+    margin-bottom: 2px;
+    font-size: var(--font-size-base);
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.projection-feedback.is-error {
+    color: #991b1b;
+    background: var(--pj-danger-bg);
+    border: 1.5px solid var(--pj-danger-border);
+    border-left: 5px solid var(--pj-danger);
+    box-shadow: 0 4px 14px rgba(185, 28, 28, 0.14);
+    animation: projection-alert-pop 0.28s ease-out;
+}
+
+.projection-feedback.is-error .projection-feedback-icon,
+.projection-feedback.is-error .projection-feedback-title {
+    color: var(--pj-danger);
+}
+
+@keyframes projection-alert-pop {
+    0% {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .projection-feedback[hidden] {
@@ -1149,6 +1385,26 @@
     content: "✓";
 }
 
+.projection-result-highlight.is-error {
+    background: var(--pj-danger-bg);
+    border: 1.5px solid var(--pj-danger-border);
+}
+
+.projection-result-highlight.is-error .projection-result-icon,
+.projection-result-highlight.is-error .projection-result-value strong {
+    color: var(--pj-danger);
+}
+
+.projection-result-message.is-error {
+    color: var(--pj-danger);
+    background: var(--white-color);
+    border-color: var(--pj-danger-border);
+}
+
+.projection-result-message.is-error::before {
+    content: "⚠";
+}
+
 /* ==========================================================================
    14. DỰ PHÓNG GPA - MỤC 5: DỰ PHÓNG ĐIỂM TỪNG MÔN
    ========================================================================== */
@@ -1217,28 +1473,40 @@
     border-radius: var(--radius-medium);
 }
 
+.projection-chart-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    margin-bottom: var(--spacing-3);
+}
+
 .projection-chart-legend {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    gap: var(--spacing-3);
-    margin-bottom: var(--spacing-3);
+    gap: 10px 14px;
 }
 
 .projection-chart-legend > span {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     color: var(--text-color);
     font-size: var(--font-size-small);
 }
 
-.legend-dot {
+.legend-dot,
+.legend-swatch {
     display: inline-block;
-    flex: 0 0 10px;
-    width: 10px;
-    height: 10px;
+    flex: 0 0 11px;
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+}
+
+.legend-dot {
     border-radius: 50%;
 }
 
@@ -1246,8 +1514,36 @@
     background: var(--primary-color);
 }
 
+.legend-semester {
+    background: #0284c7;
+}
+
 .legend-forecast {
     background: var(--pj-success);
+}
+
+.projection-chart-delta {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--pj-success);
+    background: var(--pj-success-bg);
+    border: 1px solid #a7f3d0;
+    white-space: nowrap;
+}
+
+.projection-chart-delta.is-warning {
+    color: #b45309;
+    background: #fffbeb;
+    border-color: #fde68a;
+}
+
+.projection-chart-delta[hidden],
+.projection-chart-placeholder[hidden] {
+    display: none !important;
 }
 
 .legend-line {
@@ -1379,34 +1675,29 @@
     font-size: 13px;
 }
 
-.projection-chart-svg .chart-label {
-    fill: var(--primary-color);
-    font-size: 14px;
-    font-weight: 700;
+.projection-chart-svg .chart-axis-sub {
+    fill: var(--text-light);
+    font-size: 11.5px;
 }
 
-.chart-area {
-    fill: var(--pj-success-bg);
+.projection-chart-svg .chart-axis-title {
+    fill: var(--text-dark);
+    font-size: 13px;
+    font-weight: 600;
 }
 
-.chart-line {
-    fill: none;
-    stroke: var(--primary-color);
-    stroke-width: 2.5;
+.chart-bar {
+    transition: opacity 0.2s ease;
+}
+
+.chart-bar:hover {
+    opacity: 0.98;
 }
 
 .chart-target {
     stroke: var(--pj-success);
     stroke-width: 2;
     stroke-dasharray: 6 5;
-}
-
-.chart-dot--current {
-    fill: var(--primary-color);
-}
-
-.chart-dot--forecast {
-    fill: var(--pj-success);
 }
 
 /* Tóm tắt lộ trình: mỗi dòng gồm icon tròn + nhãn + giá trị */

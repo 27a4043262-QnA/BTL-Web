@@ -206,15 +206,23 @@ main img {
   margin-bottom: var(--spacing-1);
 }
 
-/* --- 5. Đội ngũ: 5 người trên 1 hàng --- */
+/* --- 5. Đội ngũ: căn giữa linh hoạt theo màn hình --- */
 .doi-ngu-list {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--spacing-3);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.doi-ngu-list > li {
+  flex: 0 1 206px;
+  display: flex;
 }
 
 .doi-ngu-list article {
-  padding: var(--spacing-4) var(--spacing-2);
+  width: 100%;
+  padding: 22px 12px;
+  border-radius: 14px;
 }
 
 /* Avatar tròn chứa chữ cái đầu */
@@ -227,21 +235,56 @@ main img {
   border-radius: 50%;
   background: var(--success-bg);
   color: var(--success-color);
-  font-size: var(--font-size-h3);
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.doi-ngu-list .avatar-blue {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.doi-ngu-list .avatar-green {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.doi-ngu-list .avatar-purple {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.doi-ngu-list .avatar-amber {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.doi-ngu-list .avatar-pink {
+  background: #fce7f3;
+  color: #be185d;
 }
 
 .doi-ngu-list h3 {
-  margin-bottom: 0;
-  font-size: var(--font-size-base);
+  margin-bottom: 4px;
+  color: var(--text-dark);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.doi-ngu-list .member-role {
+  display: block;
+  color: var(--text-light);
+  font-size: 12.5px;
+  font-weight: 500;
 }
 
 /* =========================================================
    RESPONSIVE (cùng mốc với main.css: 991px / 767px)
    ========================================================= */
 @media (max-width: 991px) {
-  .doi-ngu-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .doi-ngu-list > li {
+    flex: 0 1 200px;
   }
 }
 
@@ -268,13 +311,19 @@ main img {
     height: 72px;
   }
 
-  .doi-ngu-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .doi-ngu-list > li {
+    flex: 1 1 155px;
+    max-width: 220px;
+  }
+
+  #doi-ngu {
+    padding-bottom: 92px;
   }
 }
 /* Đội ngũ trên màn hình điện thoại rất nhỏ */
 @media (max-width: 359px) {
-    .doi-ngu-list {
-        grid-template-columns: minmax(0, 1fr);
-    }
+  .doi-ngu-list > li {
+    flex: 1 1 100%;
+    max-width: none;
+  }
 }

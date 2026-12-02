@@ -33,6 +33,7 @@ function initializeProjection() {
     }
 
     projection.dataset.projectionInitialized = "true";
+    V.bindNumericRangeGuard(projection);
 
     // 1. Lấy các thành phần trên giao diện
     const currentInput = projection.querySelector("#current-gpa");
@@ -40,6 +41,9 @@ function initializeProjection() {
     const targetInput = projection.querySelector("#target-gpa");
     const semesterInput = projection.querySelector("#semester-credits");
 
+    const resultHighlight = projection.querySelector(
+        ".projection-result-highlight"
+    );
     const requiredResult = projection.querySelector(
         ".required-semester-gpa"
     );
@@ -61,6 +65,23 @@ function initializeProjection() {
     );
 
     const chart = projection.querySelector(".projection-chart-svg");
+    const chartPlaceholder = projection.querySelector(
+        ".projection-chart-placeholder"
+    );
+    const chartDelta = projection.querySelector(
+        ".projection-chart-delta"
+    );
+    const importGpaButton = projection.querySelector("#projection-import-gpa");
+    const prereqNoteText = projection.querySelector("#projection-prereq-note .projection-note-text") ||
+        projection.querySelector(".projection-note");
+    const defaultPrereqNote =
+        "Các môn tiên quyết được xác định tự động từ danh sách môn học kỳ tới. " +
+        "Vui lòng nhập đầy đủ điểm theo thang 10.";
+
+    // Dữ liệu đã lưu từ trang Tính GPA (/api/learning/gpa)
+    let savedGpaSummary = null;
+    const savedCourseScoresByCode = new Map();
+    const savedCourseScoresByName = new Map();
 
     // Lưu cấu trúc một hàng để tạo hàng mới
     const template = courseBody.querySelector("tr").cloneNode(true);
@@ -212,22 +233,41 @@ if (course.isPlanned) {
             field.className = "projection-score-field";
 
             const input = document.createElement("input");
-            input.type = "number";
+            input.type = "text";
+            input.inputMode = "decimal";
+            input.autocomplete = "off";
             input.className = "projection-input";
             input.name = "prerequisite_score";
-            input.min = "0";
-            input.max = "10";
-            input.step = "0.1";
+            input.dataset.min = "0";
+            input.dataset.max = "10";
             input.required = true;
             input.placeholder = "Nhập điểm";
+            if (course.code) {
+                input.dataset.courseCode = course.code;
+            }
+            input.dataset.courseName = course.name;
 
             input.setAttribute(
                 "aria-label",
                 `Điểm môn ${course.name}`
             );
 
-            // Khôi phục điểm của môn vẫn còn trong danh sách
-            input.value = savedScores.get(course.name) ?? "";
+            // Khôi phục điểm đã nhập trong phiên hoặc tự điền từ trang Tính GPA
+            const sessionScore = savedScores.get(course.name);
+            if (sessionScore !== undefined && sessionScore !== "") {
+                input.value = sessionScore;
+            } else {
+                const matchedScore = findSavedGpaCourseScore(course.code, course.name);
+                if (matchedScore !== null) {
+                    input.value = formatGpaScore10(matchedScore);
+                    input.dataset.fromGpaCalculator = "true";
+                }
+            }
+
+            input.addEventListener("input", () => {
+                delete input.dataset.fromGpaCalculator;
+                updatePrerequisiteNote();
+            });
 
             field.append(input);
             scoreCell.appendChild(field);
@@ -248,23 +288,179 @@ if (course.isPlanned) {
             row.appendChild(cell);
             prerequisiteBody.appendChild(row);
         }
+
+        updatePrerequisiteNote();
     }
 
+    function formatGpaScore10(score) {
+        const num = Number(score);
+        if (!Number.isFinite(num)) return "";
+        return String(Number(num.toFixed(2)));
+    }
+
+    function findSavedGpaCourseScore(courseCode, courseName) {
+        if (courseCode) {
+            const byCode = savedCourseScoresByCode.get(String(courseCode).trim().toUpperCase());
+            if (byCode !== undefined) return byCode;
+        }
+        if (courseName) {
+            const byName = savedCourseScoresByName.get(normalizeCourseName(courseName));
+            if (byName !== undefined) return byName;
+        }
+        return null;
+    }
+
+    function updatePrerequisiteNote() {
+        if (!prereqNoteText) return;
+        const filledNames = Array.from(
+            projection.querySelectorAll('#prerequisite-course-list input[data-from-gpa-calculator="true"]')
+        )
+            .map(input => input.dataset.courseName)
+            .filter(Boolean);
+
+        if (filledNames.length > 0) {
+            prereqNoteText.textContent =
+                `Đã tự điền điểm cho ${filledNames.join(", ")} từ trang Tính GPA. ` +
+                "Bạn vẫn có thể sửa lại trực tiếp.";
+        } else {
+            prereqNoteText.textContent = defaultPrereqNote;
+        }
+    }
+
+    function applySavedGpaToEmptyPrerequisites() {
+        projection.querySelectorAll('#prerequisite-course-list input[name="prerequisite_score"]').forEach(input => {
+            if (input.value.trim() !== "") return;
+            const matchedScore = findSavedGpaCourseScore(
+                input.dataset.courseCode,
+                input.dataset.courseName
+            );
+            if (matchedScore === null) return;
+            input.value = formatGpaScore10(matchedScore);
+            input.dataset.fromGpaCalculator = "true";
+            V.clearFieldError(input);
+        });
+        updatePrerequisiteNote();
+    }
+
+    function updateImportGpaChip(applied = false) {
+        if (!importGpaButton) return;
+        if (!savedGpaSummary) {
+            importGpaButton.hidden = true;
+            importGpaButton.classList.remove("is-applied");
+            return;
+        }
+        const summaryLabel = `${savedGpaSummary.gpa4.toFixed(2)} · ${savedGpaSummary.totalCredits} TC`;
+        importGpaButton.textContent = applied
+            ? `✓ Đã điền từ Tính GPA (${summaryLabel})`
+            : `↓ Điền từ Tính GPA (${summaryLabel})`;
+        importGpaButton.classList.toggle("is-applied", applied);
+        importGpaButton.hidden = false;
+    }
+
+    async function loadSavedGpaSnapshot() {
+        try {
+            const response = await fetch("/api/learning/gpa", {
+                credentials: "same-origin",
+                cache: "no-store"
+            });
+            if (!response.ok) return;
+            const payload = await response.json().catch(() => null);
+            const result = payload?.record?.result || payload?.result;
+            if (!result || typeof result !== "object") return;
+
+            const gpa4 = Number(result.average4);
+            const totalCredits = Number(result.totalCredits);
+            if (Number.isFinite(gpa4) && Number.isFinite(totalCredits) && totalCredits > 0) {
+                savedGpaSummary = { gpa4, totalCredits };
+            }
+
+            savedCourseScoresByCode.clear();
+            savedCourseScoresByName.clear();
+            (Array.isArray(result.results) ? result.results : []).forEach(item => {
+                const score = Number(item?.score);
+                if (!Number.isFinite(score) || score < 0 || score > 10) return;
+                if (item.code) {
+                    savedCourseScoresByCode.set(String(item.code).trim().toUpperCase(), score);
+                }
+                if (item.name) {
+                    savedCourseScoresByName.set(normalizeCourseName(item.name), score);
+                }
+            });
+
+            updateImportGpaChip(false);
+            applySavedGpaToEmptyPrerequisites();
+        } catch (_) {
+            // Không chặn luồng Dự phóng GPA nếu chưa đăng nhập hoặc chưa có dữ liệu Tính GPA.
+        }
+    }
+
+    importGpaButton?.addEventListener("click", () => {
+        if (!savedGpaSummary) return;
+        currentInput.value = savedGpaSummary.gpa4.toFixed(2);
+        earnedInput.value = String(savedGpaSummary.totalCredits);
+        V.clearFieldError(currentInput);
+        V.clearFieldError(earnedInput);
+        clearNotice();
+        updateImportGpaChip(true);
+    });
+
+    [currentInput, earnedInput].forEach(input => {
+        input?.addEventListener("input", () => {
+            if (importGpaButton?.classList.contains("is-applied")) {
+                updateImportGpaChip(false);
+            }
+        });
+    });
+
     // 2. Tạo vùng thông báo bằng DOM
-    const notice = document.createElement("p");
+    const notice = document.createElement("div");
     notice.className = "projection-feedback";
     notice.setAttribute("role", "status");
     notice.setAttribute("aria-live", "polite");
     notice.hidden = true;
     actions.insertAdjacentElement("afterend", notice);
 
-    function showNotice(message) {
-        notice.textContent = message;
+    function showNotice(message, options = {}) {
+        const isError = options.type === "error";
+        const title = options.title || "";
+
+        notice.classList.toggle("is-error", isError);
+        notice.setAttribute("role", isError ? "alert" : "status");
+        notice.setAttribute("aria-live", isError ? "assertive" : "polite");
+
+        if (isError) {
+            const icon = document.createElement("span");
+            icon.className = "projection-feedback-icon";
+            icon.setAttribute("aria-hidden", "true");
+            icon.textContent = "⚠";
+
+            const content = document.createElement("div");
+            content.className = "projection-feedback-content";
+
+            if (title) {
+                const heading = document.createElement("strong");
+                heading.className = "projection-feedback-title";
+                heading.textContent = title;
+                content.appendChild(heading);
+            }
+
+            const text = document.createElement("span");
+            text.textContent = message;
+            content.appendChild(text);
+
+            notice.replaceChildren(icon, content);
+        } else {
+            notice.textContent = message;
+        }
+
         notice.hidden = false;
     }
 
     function clearNotice() {
-        notice.textContent = "";
+        notice.classList.remove("is-error");
+        notice.setAttribute("role", "status");
+        notice.setAttribute("aria-live", "polite");
+        notice.replaceChildren();
         notice.hidden = true;
     }
 
@@ -452,6 +648,8 @@ function updateSemesterCredits() {
             V.clearFieldError(nameInput);
             V.clearFieldError(creditsInput);
 
+            syncProjectionDuplicates();
+
             closeDropdown();
 
             // Cập nhật ngay sau khi tự điền tín chỉ
@@ -542,6 +740,7 @@ function updateSemesterCredits() {
                     creditsInput.value = "";
                 }
 
+                syncProjectionDuplicates();
                 updateSemesterCredits();
                 updatePrerequisites();
                 renderSuggestions(input);
@@ -756,11 +955,16 @@ detailCourses = details
             });
 
             courses = [...uniqueCourses.values()];
+            courseBody._etCourseLookup = V.buildCourseLookup(
+                courses,
+                courseLabel
+            );
 // Làm mới bảng tiên quyết theo dữ liệu JSON
 updatePrerequisites();
             courseBody.querySelectorAll(
                 'input[type="text"]'
             ).forEach(prepareInput);
+            syncProjectionDuplicates();
 
             console.info(
                 `Đã tải ${courses.length} môn cho trang Dự phóng.`
@@ -778,6 +982,15 @@ updatePrerequisites();
         }
     }
 
+    function syncProjectionDuplicates() {
+        return V.syncDuplicateCourseRows(courseBody, {
+            courseLookup: courseBody._etCourseLookup,
+            getNameInput: row => row.querySelector('input[type="text"]'),
+            getCreditsInput: row =>
+                row.querySelector(".projection-credit-input")
+        });
+    }
+
     // 4. Thêm một môn học mới
     addButton.addEventListener("click", function () {
         const row = template.cloneNode(true);
@@ -785,6 +998,7 @@ updatePrerequisites();
         row.querySelectorAll("input").forEach(input => {
     input.value = "";
     delete input.dataset.courseCode;
+    delete input.dataset.etDuplicate;
     V.clearFieldError(input);
 });
 
@@ -826,10 +1040,12 @@ updatePrerequisites();
 courseBody.querySelectorAll("input").forEach(input => {
     input.value = "";
     delete input.dataset.courseCode;
+    delete input.dataset.etDuplicate;
     V.clearFieldError(input);
 });
         }
 
+        syncProjectionDuplicates();
         updateCourseRows();
         updateSemesterCredits();
         updatePrerequisites();
@@ -841,8 +1057,9 @@ courseBody.querySelectorAll("input").forEach(input => {
     // 6. Khi người dùng sửa dữ liệu, xóa lỗi cũ
     function handleInput(event) {
     if (event.target.matches("input, select")) {
-
-        V.clearFieldError(event.target);
+        if (event.target.dataset?.etDuplicate !== "true") {
+            V.clearFieldError(event.target);
+        }
 
         clearNotice();
 
@@ -924,6 +1141,8 @@ if (!checkField(
     "Tổng tín chỉ kỳ tới không hợp lệ."
 )) valid = false;
 
+        syncProjectionDuplicates();
+
         // Kiểm tra danh sách môn học kỳ tới
         courseBody.querySelectorAll("tr").forEach(row => {
             const nameInput = row.querySelector('input[type="text"]');
@@ -932,20 +1151,24 @@ if (!checkField(
 const name = nameInput.value.trim();
 const code = nameInput.dataset.courseCode || "";
 
-V.clearFieldError(nameInput);
+if (nameInput.dataset.etDuplicate === "true") {
+    valid = false;
+} else {
+    V.clearFieldError(nameInput);
 
-if (!V.isRequired(name)) {
-    V.showFieldError(
-        nameInput,
-        "Vui lòng chọn môn học."
-    );
-    valid = false;
-} else if (!V.isRequired(code)) {
-    V.showFieldError(
-        nameInput,
-        "Vui lòng chọn môn từ danh sách gợi ý."
-    );
-    valid = false;
+    if (!V.isRequired(name)) {
+        V.showFieldError(
+            nameInput,
+            "Vui lòng chọn môn học."
+        );
+        valid = false;
+    } else if (!V.isRequired(code)) {
+        V.showFieldError(
+            nameInput,
+            "Vui lòng chọn môn từ danh sách gợi ý."
+        );
+        valid = false;
+    }
 }
 // Kiểm tra môn học bị trùng
 if (code) {
@@ -963,7 +1186,9 @@ if (code) {
     }
 }
 
-            if (!checkField(
+            if (nameInput.dataset.etDuplicate === "true") {
+                valid = false;
+            } else if (!checkField(
                 creditInput,
                 V.isValidCredits,
                 "Vui lòng nhập số tín chỉ.",
@@ -994,7 +1219,11 @@ if (hasPrerequisiteConflict) {
     showNotice(
         "Có môn tiên quyết đang nằm trong danh sách môn " +
         "học kỳ tới. Vui lòng kiểm tra điều kiện học phần " +
-        "và điều chỉnh kế hoạch trước khi tính dự phóng."
+        "và điều chỉnh kế hoạch trước khi tính dự phóng.",
+        {
+            type: "error",
+            title: "Trùng môn tiên quyết trong kế hoạch học"
+        }
     );
     return null;
 }
@@ -1071,7 +1300,7 @@ function normalizeCourseName(name) {
         projection.querySelectorAll(
             "#prerequisite-course-list tr"
         ).forEach(row => {
-            const input = row.querySelector('input[type="number"]');
+            const input = row.querySelector('input[name="prerequisite_score"]');
 
             if (!input) return;
 
@@ -1323,6 +1552,8 @@ const related = getPrerequisiteCourses(course.code);
             "Đã tìm được phương án điểm đề xuất để hướng tới " +
             `GPA ${data.targetGPA.toFixed(2)}.`;
 
+        resultHighlight?.classList.remove("is-error");
+        resultMessage.classList.remove("is-error");
         resultMessage.classList.add("is-success");
         setSummaryValue(
             summaryTarget,
@@ -1378,58 +1609,234 @@ const related = getPrerequisiteCourses(course.code);
     }
 
 
-    // 14. Cập nhật biểu đồ GPA tích lũy bằng SVG
+    // 14. Cập nhật biểu đồ 3 cột so sánh GPA bằng SVG
+    function createSvgElement(tag, attrs = {}, text = "") {
+        const el = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            tag
+        );
+        Object.entries(attrs).forEach(([key, value]) => {
+            el.setAttribute(key, String(value));
+        });
+        if (text) {
+            el.textContent = text;
+        }
+        return el;
+    }
+
+    function computeChartScale(values) {
+        const minVal = Math.min(...values);
+        let yMin = minVal >= 2
+            ? Math.max(0, Math.floor((minVal - 0.35) * 2) / 2)
+            : 0;
+        if (yMin > 3) yMin = 3;
+        const yMax = 4;
+        const span = yMax - yMin;
+        const step = span === 1 ? 0.25 : span <= 2.5 ? 0.5 : 1;
+        const ticks = [];
+        for (let val = yMin; val <= yMax + 1e-6; val += step) {
+            ticks.push(Number(val.toFixed(2)));
+        }
+        return { yMin, yMax, ticks };
+    }
+
     function renderChart(data, result) {
-        // Biểu đồ đang có trục 2.0 đến 4.0
-function positionY(gpa) {
-    const value = Math.min(4, Math.max(0, gpa));
-    return 230 - value * 50;
-}
-
-        const currentY = positionY(data.currentGPA);
-        const forecastY = positionY(result.forecastGPA);
-        const targetY = positionY(data.targetGPA);
-
-        chart.querySelector(".chart-area").setAttribute(
-            "points",
-            `90,${currentY} 310,${forecastY} ` +
-            `540,${targetY} 540,230 90,230`
-        );
-
-        chart.querySelector(".chart-line").setAttribute(
-            "points",
-            `90,${currentY} 310,${forecastY}`
-        );
-
-        const targetLine = chart.querySelector(".chart-target");
-        targetLine.setAttribute("y1", targetY);
-        targetLine.setAttribute("y2", targetY);
-
-        chart.querySelector(".chart-dot--current")
-            .setAttribute("cy", currentY);
-
-        chart.querySelector(".chart-dot--forecast")
-            .setAttribute("cy", forecastY);
-
-        const labels = chart.querySelectorAll(".chart-label");
-        const numbers = [
+        const leftX = 56;
+        const rightX = 578;
+        const topY = 38;
+        const bottomY = 208;
+        const barValues = [
             data.currentGPA,
-            result.forecastGPA,
-            data.targetGPA
+            result.semesterGPA,
+            result.forecastGPA
         ];
-        const positions = [currentY, forecastY, targetY];
+        const { yMin, yMax, ticks } = computeChartScale([
+            ...barValues,
+            data.targetGPA
+        ]);
 
-        labels.forEach((label, index) => {
-            label.textContent = numbers[index].toFixed(2);
-            label.setAttribute(
-                "y",
-                Math.max(14, positions[index] - 16)
+        const toY = gpa => {
+            const clamped = Math.min(yMax, Math.max(yMin, gpa));
+            const ratio = (clamped - yMin) / (yMax - yMin || 1);
+            return bottomY - ratio * (bottomY - topY);
+        };
+
+        const children = [];
+        const gridGroup = createSvgElement("g", { class: "chart-grid" });
+        const axisGroup = createSvgElement("g", { class: "chart-axis" });
+
+        ticks.forEach(tick => {
+            const y = toY(tick);
+            gridGroup.appendChild(
+                createSvgElement("line", {
+                    x1: leftX,
+                    x2: rightX,
+                    y1: y,
+                    y2: y
+                })
+            );
+            axisGroup.appendChild(
+                createSvgElement(
+                    "text",
+                    { x: leftX - 10, y: y + 4, "text-anchor": "end" },
+                    tick.toFixed(2)
+                )
             );
         });
+
+        children.push(gridGroup, axisGroup);
+
+        const bars = [
+            {
+                x: 100,
+                value: data.currentGPA,
+                color: "#1d4ed8",
+                pillBg: "#dbeafe",
+                title: "Hiện tại",
+                sub: `${data.earnedCredits} tín chỉ`
+            },
+            {
+                x: 236,
+                value: result.semesterGPA,
+                color: "#0284c7",
+                pillBg: "#e0f2fe",
+                title: "Kỳ tới đạt",
+                sub: `${data.semesterCredits} tín chỉ`
+            },
+            {
+                x: 372,
+                value: result.forecastGPA,
+                color: "#059669",
+                pillBg: "#d1fae5",
+                title: "Tích lũy mới",
+                sub: `${data.earnedCredits + data.semesterCredits} tín chỉ`
+            }
+        ];
+
+        const barWidth = 80;
+        bars.forEach(bar => {
+            const barY = toY(bar.value);
+            const barHeight = Math.max(8, bottomY - barY);
+            const centerX = bar.x + barWidth / 2;
+            const textY = Math.max(22, barY - 10);
+
+            children.push(
+                createSvgElement("rect", {
+                    class: "chart-bar",
+                    x: bar.x,
+                    y: barY,
+                    width: barWidth,
+                    height: barHeight,
+                    rx: 8,
+                    fill: bar.color,
+                    opacity: "0.92"
+                }),
+                createSvgElement("rect", {
+                    x: centerX - 27,
+                    y: textY - 15,
+                    width: 54,
+                    height: 21,
+                    rx: 6,
+                    fill: bar.pillBg
+                }),
+                createSvgElement(
+                    "text",
+                    {
+                        x: centerX,
+                        y: textY,
+                        "text-anchor": "middle",
+                        fill: bar.color,
+                        "font-size": "13",
+                        "font-weight": "700"
+                    },
+                    bar.value.toFixed(2)
+                ),
+                createSvgElement(
+                    "text",
+                    {
+                        class: "chart-axis-title",
+                        x: centerX,
+                        y: 232,
+                        "text-anchor": "middle"
+                    },
+                    bar.title
+                ),
+                createSvgElement(
+                    "text",
+                    {
+                        class: "chart-axis-sub",
+                        x: centerX,
+                        y: 250,
+                        "text-anchor": "middle"
+                    },
+                    bar.sub
+                )
+            );
+        });
+
+        const targetY = toY(data.targetGPA);
+        const pillWidth = 106;
+        const pillX = rightX - pillWidth;
+        const pillRectY = targetY < topY + 24
+            ? targetY + 6
+            : targetY - 25;
+
+        children.push(
+            createSvgElement("line", {
+                class: "chart-target",
+                x1: leftX,
+                x2: rightX,
+                y1: targetY,
+                y2: targetY
+            }),
+            createSvgElement("rect", {
+                x: pillX,
+                y: pillRectY,
+                width: pillWidth,
+                height: 20,
+                rx: 10,
+                fill: "#ecfdf5",
+                stroke: "#a7f3d0"
+            }),
+            createSvgElement(
+                "text",
+                {
+                    x: pillX + pillWidth / 2,
+                    y: pillRectY + 14,
+                    "text-anchor": "middle",
+                    fill: "#059669",
+                    "font-size": "11.5",
+                    "font-weight": "700"
+                },
+                `Mục tiêu ${data.targetGPA.toFixed(2)}`
+            )
+        );
+
+        chart.replaceChildren(...children);
+        chartPlaceholder?.setAttribute("hidden", "");
+        chart.removeAttribute("hidden");
+
+        if (chartDelta) {
+            const diff = result.forecastGPA - data.targetGPA;
+            chartDelta.removeAttribute("hidden");
+            if (Math.abs(diff) < 0.005) {
+                chartDelta.classList.remove("is-warning");
+                chartDelta.textContent = "Đạt đúng mục tiêu";
+            } else if (diff > 0) {
+                chartDelta.classList.remove("is-warning");
+                chartDelta.textContent =
+                    `+${diff.toFixed(2)} so với mục tiêu`;
+            } else {
+                chartDelta.classList.add("is-warning");
+                chartDelta.textContent =
+                    `${diff.toFixed(2)} so với mục tiêu`;
+            }
+        }
 
         chart.setAttribute(
             "aria-label",
             `GPA hiện tại ${data.currentGPA.toFixed(2)}, ` +
+            `GPA kỳ tới theo điểm đề xuất ${result.semesterGPA.toFixed(2)}, ` +
             `GPA tích lũy dự kiến ${result.forecastGPA.toFixed(2)}, ` +
             `GPA mục tiêu ${data.targetGPA.toFixed(2)}.`
         );
@@ -1440,13 +1847,21 @@ function positionY(gpa) {
         requiredResult.textContent = "—";
         resultMessage.textContent =
             "Chưa có kết quả dự phóng hợp lệ.";
-        resultMessage.classList.remove("is-success");
+        resultHighlight?.classList.remove("is-error");
+        resultMessage.classList.remove("is-success", "is-error");
         setSummaryValue(summaryTarget, "—", "4.00");
         setSummaryValue(summaryForecast, "—", "4.00");
         setSummaryValue(summaryAverage, "—", "10");
 
-        resultBody.replaceChildren();
-chart.setAttribute("hidden", "");
+        const emptyRow = document.createElement("tr");
+        const emptyCell = document.createElement("td");
+        emptyCell.colSpan = 5;
+        emptyCell.textContent = "Chưa có kết quả dự phóng.";
+        emptyRow.appendChild(emptyCell);
+        resultBody.replaceChildren(emptyRow);
+        chart.setAttribute("hidden", "");
+        chartDelta?.setAttribute("hidden", "");
+        chartPlaceholder?.removeAttribute("hidden");
     }
 
     // Animation cuộn từ từ đến kết quả dự phóng
@@ -1625,7 +2040,7 @@ function restoreProjection(record) {
     ).forEach(row => {
 
         const scoreInput = row.querySelector(
-            'input[type="number"]'
+            'input[name="prerequisite_score"]'
         );
 
         if (!scoreInput) return;
@@ -1636,8 +2051,11 @@ function restoreProjection(record) {
 
         if (savedScores.has(name)) {
             scoreInput.value = savedScores.get(name);
+            delete scoreInput.dataset.fromGpaCalculator;
         }
     });
+
+    updatePrerequisiteNote();
 
     // 7. Khôi phục kết quả tổng quan
     renderSummary(input, result);
@@ -1756,6 +2174,7 @@ resetButton?.addEventListener("click", async function () {
 
     // 8. Xóa thông báo cũ
     clearNotice();
+    updateImportGpaChip(false);
 
     // 9. Dừng hiệu ứng cuộn nếu đang chạy
     if (projectionScrollId !== null) {
@@ -1777,9 +2196,12 @@ resetButton?.addEventListener("click", async function () {
 
         if (!data) {
             clearResults();
-            showNotice(
-                "Vui lòng kiểm tra các ô nhập được đánh dấu."
-            );
+            if (notice.hidden) {
+                showNotice(
+                    "Vui lòng kiểm tra các ô nhập được đánh dấu.",
+                    { type: "error" }
+                );
+            }
             return;
         }
 
@@ -1789,24 +2211,37 @@ resetButton?.addEventListener("click", async function () {
             result = calculateProjection(data);
         } catch (error) {
             clearResults();
-            showNotice(error.message);
+            showNotice(error.message, { type: "error" });
             return;
         }
 
         if (!result.feasible) {
             clearResults();
 
+            const exceedsMaxScale = result.requiredGPA > 4 + 1e-9;
+
+            resultHighlight?.classList.add("is-error");
+            resultMessage.classList.add("is-error");
+
             requiredResult.textContent =
                 result.requiredGPA.toFixed(2);
 
-            resultMessage.textContent =
-                "Mục tiêu chưa khả thi trong một học kỳ.";
+            resultMessage.textContent = exceedsMaxScale
+                ? "Mục tiêu vượt mức tối đa 4.00 — chưa khả thi trong một học kỳ."
+                : "Mục tiêu chưa khả thi trong một học kỳ.";
 
             showNotice(
-                `Bạn cần GPA kỳ tới là ` +
-                `${result.requiredGPA.toFixed(2)}/4, ` +
-                "vượt mức tối đa 4.00. " +
-                "Hãy điều chỉnh GPA mục tiêu hoặc kế hoạch tín chỉ."
+                exceedsMaxScale
+                    ? `Bạn cần GPA kỳ tới tối thiểu ${result.requiredGPA.toFixed(2)}/4.00, ` +
+                      "vượt mức điểm tối đa 4.00. " +
+                      "Hãy giảm GPA mục tiêu hoặc đăng ký thêm tín chỉ kỳ tới."
+                    : `Mức GPA kỳ tới ${result.requiredGPA.toFixed(2)}/4.00 ` +
+                      "không thể phân bổ với thang điểm chữ hiện tại. " +
+                      "Hãy điều chỉnh GPA mục tiêu hoặc kế hoạch môn học.",
+                {
+                    type: "error",
+                    title: "Mục tiêu GPA kỳ tới quá cao, không thể đạt được"
+                }
             );
             return;
         }
@@ -1828,13 +2263,13 @@ const prerequisiteScores = Array.from(
     )
 )
 .filter(row =>
-    row.querySelector('input[type="number"]')
+    row.querySelector('input[name="prerequisite_score"]')
 )
 .map(row => ({
     name: row.cells[0].textContent.trim(),
 
     score: Number(
-        row.querySelector('input[type="number"]').value
+        row.querySelector('input[name="prerequisite_score"]').value
     )
 }));
 
@@ -1901,6 +2336,9 @@ const catalogReady = setupProjectionAutocomplete();
 
 // Khôi phục dữ liệu sau khi tải danh sách môn
 projectionStorage?.load(catalogReady);
+
+// Nạp thêm điểm & GPA đã lưu từ trang Tính GPA (nếu có)
+void loadSavedGpaSnapshot();
 
 }
 

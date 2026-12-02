@@ -23,6 +23,7 @@ function initializeCalculator() {
     if (requiredElements.some(element => !element)) return;
 
     calculator.dataset.gpaInitialized = "true";
+    V.bindNumericRangeGuard(calculator);
 
     const courseBody = calculator.querySelector(
         ".calc-step--courses .calc-table tbody"
@@ -177,6 +178,20 @@ function initializeCalculator() {
             });
         }
 
+        let fullCourseLookup = null;
+
+        function getCourseLookup() {
+            if (!fullCourseLookup || fullCourseLookup.size < courseMap.size) {
+                fullCourseLookup = V.buildCourseLookup(
+                    [...courseMap.values()],
+                    displayName
+                );
+            }
+            return fullCourseLookup;
+        }
+
+        courseBody._etGetLookup = getCourseLookup;
+
         // Chọn môn: điền tên, mã và tín chỉ
         function selectCourse(course) {
             if (!activeInput) return;
@@ -198,6 +213,8 @@ function initializeCalculator() {
 
             V.clearFieldError(nameInput);
             V.clearFieldError(creditsInput);
+
+            syncCalculatorDuplicates();
 
             // Môn học đã thay đổi
             clearGPAResults();
@@ -302,19 +319,22 @@ function initializeCalculator() {
                 "input"
             )[1];
 
-            const selected = courseMap.get(
-                normalize(input.value)
-            );
+            const selected =
+                getCourseLookup().get(
+                    V.normalizeCourseText(input.value)
+                ) || courseMap.get(normalize(input.value));
 
             if (selected) {
                 input.dataset.courseCode = selected.code;
                 creditsInput.value =
                     String(selected.credits);
+                V.clearFieldError(creditsInput);
             } else {
                 delete input.dataset.courseCode;
                 creditsInput.value = "";
             }
 
+            syncCalculatorDuplicates();
             renderSuggestions(input);
         }
 
@@ -566,7 +586,9 @@ function initializeCalculator() {
     );
     valid = false;
 }
-if (!V.isRequired(code)) {
+if (nameInput.dataset.etDuplicate === "true") {
+    valid = false;
+} else if (!V.isRequired(code)) {
     if (V.isRequired(name)) {
         V.showFieldError(
             nameInput,
@@ -592,7 +614,9 @@ if (code) {
     }
 }
 
-if (!V.isRequired(creditsInput.value)) {
+if (nameInput.dataset.etDuplicate === "true") {
+    valid = false;
+} else if (!V.isRequired(creditsInput.value)) {
     V.showFieldError(
         creditsInput,
         "Vui lòng nhập số tín chỉ."
@@ -692,6 +716,7 @@ scoreInputs.slice(0, 4).forEach(input => {
 
         cards[5].querySelector("strong").textContent =
             data.failed;
+        cards[5].classList.toggle("is-failed-card", data.failed > 0);
     }
 // Xóa kết quả GPA khi dữ liệu đầu vào thay đổi
 function clearGPAResults() {
@@ -708,6 +733,12 @@ function clearGPAResults() {
         element.textContent = "0";
     });
 
+    summary.querySelectorAll(
+        ".result-stat-card.is-failed-card"
+    ).forEach(card => {
+        card.classList.remove("is-failed-card");
+    });
+
     detailBody.replaceChildren();
 }
     // Cập nhật bảng điểm chi tiết
@@ -716,19 +747,43 @@ function clearGPAResults() {
 
         results.forEach((course, index) => {
             const row = document.createElement("tr");
-const values = [
-    index + 1,
-    course.name,
-    course.credits,
-    course.score.toFixed(2),
-    course.letter,
-    course.gpa.toFixed(1),
-    course.passed ? "Đạt" : "Chưa đạt"
-];
+            if (!course.passed) {
+                row.classList.add("is-failed");
+            }
 
-            values.forEach(value => {
+            const values = [
+                index + 1,
+                course.name,
+                course.credits,
+                course.score.toFixed(2),
+                course.letter,
+                course.gpa.toFixed(1),
+                course.passed ? "Đạt" : "✕ Chưa đạt"
+            ];
+
+            values.forEach((value, colIndex) => {
                 const cell = document.createElement("td");
-                cell.textContent = value;
+
+                if (colIndex === 4) {
+                    const badge = document.createElement("span");
+                    badge.className = "gpa-letter-badge";
+                    if (!course.passed) {
+                        badge.classList.add("is-fail");
+                    } else if (String(value).startsWith("D")) {
+                        badge.classList.add("is-pass-low");
+                    }
+                    badge.textContent = value;
+                    cell.appendChild(badge);
+                } else if (colIndex === 6) {
+                    const pill = document.createElement("span");
+                    pill.className = "gpa-status-pill " +
+                        (course.passed ? "is-pass" : "is-fail");
+                    pill.textContent = value;
+                    cell.appendChild(pill);
+                } else {
+                    cell.textContent = value;
+                }
+
                 row.appendChild(cell);
             });
 
@@ -748,6 +803,7 @@ const values = [
         inputs.forEach(input => {
             input.value = "";
             delete input.dataset.courseCode;
+            delete input.dataset.etDuplicate;
             V.clearFieldError(input);
         });
 
@@ -761,7 +817,7 @@ const values = [
         const rows = [...courseBody.querySelectorAll("tr")];
 
         rows.forEach((row, index) => {
-            row.cells[1].textContent = index + 1;
+            row.cells[0].textContent = index + 1;
 
             const deleteButton = row.querySelector(
                 ".btn-icon-delete"
@@ -987,13 +1043,26 @@ courseBody.addEventListener("click", function (event) {
         row.querySelectorAll("input").forEach(input => {
             input.value = "";
             delete input.dataset.courseCode;
+            delete input.dataset.etDuplicate;
             V.clearFieldError(input);
         });
     }
 
     updateRowNumbers();
+    syncCalculatorDuplicates();
     clearGPAResults();
 });
+
+function syncCalculatorDuplicates() {
+    const lookup = typeof courseBody._etGetLookup === "function"
+        ? courseBody._etGetLookup()
+        : null;
+    return V.syncDuplicateCourseRows(courseBody, {
+        courseLookup: lookup,
+        getNameInput: row => row.querySelector('input[type="text"]'),
+        getCreditsInput: row => row.querySelectorAll("input")[1] || null
+    });
+}
 
 /* Xóa thông báo lỗi khi người dùng nhập lại */
 courseBody.addEventListener("input", function (event) {
@@ -1001,7 +1070,9 @@ courseBody.addEventListener("input", function (event) {
 
     if (!input || !courseBody.contains(input)) return;
 
-    V.clearFieldError(input);
+    if (input.dataset.etDuplicate !== "true") {
+        V.clearFieldError(input);
+    }
 
     // Kết quả cũ không còn phù hợp
     clearGPAResults();

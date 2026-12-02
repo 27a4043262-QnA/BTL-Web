@@ -15,6 +15,7 @@
     <script src="../assets/js/learning-storage.js" defer></script>
     <script src="../assets/js/projection.js" defer></script>
     <link rel="stylesheet" href="../assets/css/chatbot.css">
+    <script src="../assets/js/chat-formatter.js" defer></script>
     <script src="../assets/js/chatbot.js" defer></script>
     <script src="../assets/js/main.js" defer></script>
 </head>
@@ -141,11 +142,13 @@
             </table>
         </div>
 
-        <p class="projection-note">
+        <p class="projection-note" id="projection-prereq-note">
             <i data-lucide="info" aria-hidden="true"></i>
-            Các môn tiên quyết được xác định tự động
-            từ danh sách môn học kỳ tới.
-            Vui lòng nhập đầy đủ điểm theo thang 10.
+            <span class="projection-note-text">
+                Các môn tiên quyết được xác định tự động
+                từ danh sách môn học kỳ tới.
+                Vui lòng nhập đầy đủ điểm theo thang 10.
+            </span>
         </p>
 
     </div>
@@ -159,6 +162,13 @@
                 <div>
                     <h2>Thông tin GPA hiện tại và mục tiêu</h2>
                 </div>
+
+                <button
+                    type="button"
+                    id="projection-import-gpa"
+                    class="projection-import-chip"
+                    hidden>
+                </button>
             </div>
 
             <div class="projection-card">
@@ -172,11 +182,12 @@
                             class="projection-input"
                             id="current-gpa"
                             name="current_gpa"
-                            type="number"
+                            type="text"
+                            inputmode="decimal"
+                            autocomplete="off"
                             placeholder="Ví dụ: 3.00"
-                            min="0"
-                            max="4"
-                            step="0.01"
+                            data-min="0"
+                            data-max="4"
                             required
                         >
                     </div>
@@ -202,11 +213,12 @@
     class="projection-input"
     id="target-gpa"
     name="target_gpa"
-    type="number"
+    type="text"
+    inputmode="decimal"
+    autocomplete="off"
     placeholder="Ví dụ: 3.50"
-    min="0"
-    max="4"
-    step="0.01"
+    data-min="0"
+    data-max="4"
     required
 >
 </div>
@@ -324,59 +336,34 @@
 
     <div class="projection-chart-layout">
         <div class="projection-card projection-chart-card">
-            <div class="projection-chart-legend">
-                <span><i class="legend-dot legend-current"></i> GPA hiện tại</span>
-                <span><i class="legend-dot legend-forecast"></i> GPA dự kiến</span>
-                <span><i class="legend-line legend-target"></i> GPA mục tiêu</span>
+            <div class="projection-chart-top">
+                <div class="projection-chart-legend">
+                    <span><i class="legend-swatch legend-current"></i> Hiện tại</span>
+                    <span><i class="legend-swatch legend-semester"></i> Kỳ tới đạt</span>
+                    <span><i class="legend-swatch legend-forecast"></i> Tích lũy dự kiến</span>
+                    <span><i class="legend-line legend-target"></i> Mục tiêu</span>
+                </div>
+                <span class="projection-chart-delta" hidden></span>
             </div>
 
-<svg
-    class="projection-chart-svg"
-    viewBox="0 0 600 270"
-    role="img"
-    aria-label="Biểu đồ dự phóng GPA"
-    hidden
->
-                <!-- Đường lưới -->
-                <g class="chart-grid">
-                    <line x1="50" x2="580" y1="30"  y2="30"/>
-                    <line x1="50" x2="580" y1="80"  y2="80"/>
-                    <line x1="50" x2="580" y1="130" y2="130"/>
-                    <line x1="50" x2="580" y1="180" y2="180"/>
-                    <line x1="50" x2="580" y1="230" y2="230"/>
-                </g>
+            <div class="projection-chart-placeholder">
+                <p>
+                    Nhập thông tin học tập ở trên và nhấn
+                    <strong>Tính toán dự phóng</strong> để xem biểu đồ so sánh GPA.
+                </p>
+            </div>
 
-                <!-- Nhãn trục -->
-                <g class="chart-axis">
-                    <text x="40" y="34"  text-anchor="end">4.0</text>
-                    <text x="40" y="84"  text-anchor="end">3.0</text>
-                    <text x="40" y="134" text-anchor="end">2.0</text>
-                    <text x="40" y="184" text-anchor="end">1.0</text>
-                    <text x="40" y="234" text-anchor="end">0.0</text>
-                    <text x="90"  y="258" text-anchor="middle">HK trước</text>
-                    <text x="310" y="258" text-anchor="middle">HK này</text>
-                    <text x="540" y="258" text-anchor="middle">Mục tiêu</text>
-                </g>
-
-                <!-- Vùng tô, đường GPA và đường mục tiêu -->
-                <polygon class="chart-area" points="90,130 310,78 540,80 540,230 90,230"/>
-                <polyline class="chart-line" points="90,130 310,78"/>
-                <line class="chart-target" x1="310" y1="80" x2="540" y2="80"/>
-
-                <!-- Điểm dữ liệu -->
-                <circle class="chart-dot chart-dot--current"  cx="90"  cy="130" r="6"/>
-                <circle class="chart-dot chart-dot--forecast" cx="310" cy="78"  r="6"/>
-
-                <!-- Nhãn giá trị -->
-                <text class="chart-label" x="90"  y="114" text-anchor="middle">3.00</text>
-                <text class="chart-label" x="310" y="62"  text-anchor="middle">3.52</text>
-                <text class="chart-label" x="540" y="64"  text-anchor="middle">3.50</text>
-            </svg>
-<p class="projection-chart-note">
-    Biểu đồ thể hiện GPA tích lũy dự kiến
-    theo phương án điểm được đề xuất.
-    Kết quả chỉ mang tính tham khảo.
-</p>
+            <svg
+                class="projection-chart-svg"
+                viewBox="0 0 600 265"
+                role="img"
+                aria-label="Biểu đồ so sánh GPA dự phóng"
+                hidden
+            ></svg>
+            <p class="projection-chart-note">
+                Biểu đồ so sánh GPA hiện tại, GPA kỳ tới cần đạt và GPA tích lũy dự kiến với đường mục tiêu toàn khóa.
+                Kết quả chỉ mang tính tham khảo.
+            </p>
         </div>
 
         <aside class="projection-card projection-chart-summary">
