@@ -13,6 +13,7 @@
         "gpa-projection.html": ["Dự phóng GPA", "projection"],
         "advising.html": ["Tư vấn", "advising"],
         "advising-contact.html": ["Tư vấn lộ trình", "advising"],
+        "mentor-dashboard.html": ["Không gian Mentor", "mentor"],
         "about.html": ["Giới thiệu", "about"],
         "profile.html": ["Thông tin cá nhân", "profile"],
         "progress.html": ["Tiến độ học tập", "progress"],
@@ -163,9 +164,10 @@
     ========================================== */
 
     async function loadNavigation() {
-        const response = await fetch(
-            getURL("pages/navigation.html")
-        );
+        const [response] = await Promise.all([
+            fetch(getURL("pages/navigation.html")),
+            loadFontAwesome()
+        ]);
 
         if (!response.ok) {
             throw new Error(
@@ -178,10 +180,28 @@
         fixNavigationLinks();
         initSidebar();
         initAccount();
+        initNotifications();
+        updateRoleNavigation();
+        window.addEventListener("et:auth-changed", updateRoleNavigation);
 
         document.body.classList.add(
             "et-has-navigation"
         );
+    }
+
+    function updateRoleNavigation() {
+        if (!navRoot) return;
+        const user = window.EduTrackAuth?.getUser?.();
+        const isMentor = user?.role === "mentor";
+        navRoot.querySelectorAll("[data-et-role]").forEach(element => {
+            const role = element.dataset.etRole;
+            const visible = isMentor ? role !== "student" : role !== "mentor";
+            element.hidden = !visible;
+            element.style.display = visible ? "" : "none";
+        });
+        const heading = navRoot.querySelector("[data-et-role-heading]");
+        if (heading) heading.textContent = isMentor ? "KHÔNG GIAN MENTOR" : "QUẢN LÝ CÁ NHÂN";
+        navRoot.classList.toggle("et-mentor-navigation", isMentor);
     }
 
     /* ==========================================
@@ -393,6 +413,18 @@
             // CHỈ THAY NỘI DUNG BÊN PHẢI
             mainContent.innerHTML = content.innerHTML;
             mainContent.className = newMain.className;
+
+            // Giữ dấu nhận diện trang Mentor khi điều hướng SPA.
+            // Nếu thiếu thuộc tính này, mentor-dashboard.js không tìm thấy
+            // vùng trang để khởi tạo lại danh sách khi quay lại.
+            if (newMain.hasAttribute("data-mentor-dashboard")) {
+                mainContent.setAttribute("data-mentor-dashboard", "");
+                // #main-content được tái sử dụng giữa các trang SPA. Xóa cờ
+                // cũ để mentor-dashboard.js khởi tạo lại trên DOM mới.
+                mainContent.removeAttribute("data-initialized");
+            } else {
+                mainContent.removeAttribute("data-mentor-dashboard");
+            }
 
             // =============================================
             // ĐỒNG BỘ LOẠI TRANG CHO PROGRESS.JS
@@ -888,6 +920,12 @@ function updateBreadcrumb() {
             ".et-menu-toggle"
         );
 
+        const mobileToggle = navRoot.querySelector(
+            ".et-topbar-menu-btn"
+        );
+
+        const toggles = [toggle, mobileToggle].filter(Boolean);
+
         const overlay = navRoot.querySelector(
             ".et-sidebar-overlay"
         );
@@ -896,7 +934,7 @@ function updateBreadcrumb() {
             ".et-sidebar .et-submenu-toggle"
         );
 
-        if (!sidebar || !toggle) return;
+        if (!sidebar || toggles.length === 0) return;
 
         let expanded = false;
 
@@ -923,15 +961,17 @@ function updateBreadcrumb() {
                 expanded
             );
 
-            toggle.setAttribute(
-                "aria-expanded",
-                String(expanded)
-            );
+            toggles.forEach(btn => {
+                btn.setAttribute(
+                    "aria-expanded",
+                    String(expanded)
+                );
 
-            toggle.setAttribute(
-                "aria-label",
-                expanded ? "Thu gọn menu" : "Mở rộng menu"
-            );
+                btn.setAttribute(
+                    "aria-label",
+                    expanded ? "Thu gọn menu" : "Mở rộng menu"
+                );
+            });
 
             overlay?.classList.toggle(
                 "et-show",
@@ -967,9 +1007,11 @@ function updateBreadcrumb() {
             }
         }
 
-        // Hamburger
-        toggle.addEventListener("click", () => {
-            setExpanded(!expanded);
+        // Hamburger (desktop & mobile)
+        toggles.forEach(btn => {
+            btn.addEventListener("click", () => {
+                setExpanded(!expanded);
+            });
         });
 
         // Menu con
@@ -1015,7 +1057,11 @@ function updateBreadcrumb() {
         document.addEventListener("keydown", event => {
             if (event.key === "Escape" && expanded) {
                 setExpanded(false);
-                toggle.focus();
+                const focusTarget =
+                    window.innerWidth <= 767 && mobileToggle
+                        ? mobileToggle
+                        : toggle;
+                focusTarget?.focus();
             }
         });
 
@@ -1221,6 +1267,10 @@ function updateBreadcrumb() {
     // Cập nhật giao diện theo trạng thái đăng nhập
     function updateAccount() {
 
+        const account = navRoot.querySelector(
+            ".et-topbar-account"
+        );
+
         const guest = navRoot.querySelector(
             ".et-topbar-account .et-account-guest"
         );
@@ -1266,6 +1316,8 @@ function updateBreadcrumb() {
 
         setVisible(user, loggedIn);
 
+        account?.classList.toggle("et-is-logged-in", loggedIn);
+
         setVisible(
             logout,
             loggedIn &&
@@ -1276,26 +1328,40 @@ function updateBreadcrumb() {
         // LẤY TÊN NGƯỜI DÙNG
         // =====================================
 
-        if (!loggedIn || !currentUser) return;
+        if (!loggedIn || !currentUser) {
+            navRoot.querySelectorAll(
+                "[data-et-user-initials]"
+            ).forEach(element => {
+                element.textContent = "";
+            });
+            navRoot.querySelectorAll(
+                "[data-et-user-email]"
+            ).forEach(element => {
+                element.textContent = "";
+                element.hidden = true;
+            });
+            return;
+        }
 
         const fullName =
             (currentUser.fullname || "").trim();
 
         // =====================================
-        // TẠO CHỮ CÁI ĐẦU
-        // Nguyễn Văn An => NVA
+        // TẠO CHỮ CÁI ĐẦU (tối đa 2 ký tự cho badge gọn)
+        // Nguyễn Hoài Thương => NT
         // =====================================
 
         let initials = "";
 
         if (fullName) {
 
-            initials = fullName
-                .split(/\s+/)
-                .filter(Boolean)
-                .map(word => Array.from(word)[0])
-                .join("")
-                .slice(0, 3)
+            const words = fullName.split(/\s+/).filter(Boolean);
+            const firstChar = Array.from(words[0])[0];
+            const lastChar = words.length > 1
+                ? Array.from(words[words.length - 1])[0]
+                : "";
+
+            initials = (firstChar + lastChar)
                 .toLocaleUpperCase("vi-VN");
 
         } else if (currentUser.email) {
@@ -1327,6 +1393,15 @@ function updateBreadcrumb() {
 
             element.textContent =
                 fullName || currentUser.email || "Tài khoản";
+        });
+
+        // Email trong menu tài khoản
+        navRoot.querySelectorAll(
+            "[data-et-user-email]"
+        ).forEach(element => {
+            const email = (currentUser.email || "").trim();
+            element.textContent = email;
+            element.hidden = !email;
         });
 
         // Hỗ trợ truy cập bằng bàn phím và trình đọc màn hình
@@ -1386,6 +1461,12 @@ function updateBreadcrumb() {
 
             const willOpen = menu.hidden;
 
+            if (willOpen) {
+                window.dispatchEvent(
+                    new CustomEvent("et:close-notifications")
+                );
+            }
+
             menu.hidden = !willOpen;
 
             toggle.setAttribute(
@@ -1406,6 +1487,14 @@ function updateBreadcrumb() {
         document.addEventListener("click", function (event) {
 
             if (!account.contains(event.target)) {
+                closeAccountMenu();
+            }
+
+        });
+
+        menu.addEventListener("click", function (event) {
+
+            if (event.target.closest("a[href]")) {
                 closeAccountMenu();
             }
 
@@ -1504,6 +1593,502 @@ function updateBreadcrumb() {
 
 
     /* ==========================================
+       11B. THÔNG BÁO TRÊN HEADER (PHƯƠNG ÁN A)
+    ========================================== */
+
+    function initNotifications() {
+
+        const wrapper = navRoot.querySelector(
+            ".et-topbar-notifications"
+        );
+        const toggle = navRoot.querySelector(
+            ".et-notification-btn"
+        );
+        const badge = navRoot.querySelector(
+            "[data-et-notif-badge]"
+        );
+        const menu = navRoot.querySelector(
+            ".et-topbar-notif-menu"
+        );
+        const countPill = navRoot.querySelector(
+            "[data-et-notif-count]"
+        );
+        const markAllBtn = navRoot.querySelector(
+            "[data-et-notif-mark-all]"
+        );
+        const tabsGroup = navRoot.querySelector(
+            "[data-et-notif-tabs]"
+        );
+        const listEl = navRoot.querySelector(
+            "[data-et-notif-list]"
+        );
+
+        if (!wrapper || !toggle || !menu || !listEl) {
+            return;
+        }
+
+        let currentFilter = "all";
+        let currentItems = [];
+        let loadRequestId = 0;
+
+        function getStorageKey(user) {
+            const id = user?.id ?? user?.email ?? "user";
+            return `edutrack_notif_read_v1_${id}`;
+        }
+
+        function getReadSet(user) {
+            if (!user) return new Set();
+            try {
+                const raw = localStorage.getItem(getStorageKey(user));
+                const parsed = raw ? JSON.parse(raw) : [];
+                return new Set(Array.isArray(parsed) ? parsed : []);
+            } catch (_) {
+                return new Set();
+            }
+        }
+
+        function saveReadSet(user, set) {
+            if (!user) return;
+            try {
+                localStorage.setItem(
+                    getStorageKey(user),
+                    JSON.stringify([...set].slice(-100))
+                );
+            } catch (_) {}
+        }
+
+        function formatRelativeTime(value) {
+            if (!value) return "Cập nhật gần đây";
+            const parsed = new Date(
+                typeof value === "string" && !value.includes("T")
+                    ? value.replace(" ", "T") + "Z"
+                    : value
+            );
+            const ms = parsed.getTime();
+            if (!Number.isFinite(ms)) return "Cập nhật gần đây";
+
+            const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+            if (diffSec < 60) return "Vừa xong";
+            if (diffSec < 3600) return `${Math.floor(diffSec / 60)} phút trước`;
+            if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} giờ trước`;
+            const days = Math.floor(diffSec / 86400);
+            return days === 1 ? "Hôm qua" : `${days} ngày trước`;
+        }
+
+        async function fetchJsonSafe(path) {
+            try {
+                const res = await fetch(getURL(path), {
+                    method: "GET",
+                    credentials: "same-origin",
+                    headers: { Accept: "application/json" },
+                    cache: "no-store"
+                });
+                if (!res.ok) return null;
+                return await res.json();
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function closeMenu() {
+            menu.hidden = true;
+            toggle.setAttribute("aria-expanded", "false");
+        }
+
+        function renderEmptyState(titleText, descText, showLogin) {
+            const box = document.createElement("div");
+            box.className = "et-notif-empty";
+
+            const icon = document.createElement("div");
+            icon.className = "et-notif-empty-icon";
+            icon.setAttribute("aria-hidden", "true");
+            icon.textContent = showLogin ? "🔔" : "✓";
+
+            const strong = document.createElement("strong");
+            strong.textContent = titleText;
+
+            const p = document.createElement("p");
+            p.textContent = descText;
+
+            box.append(icon, strong, p);
+
+            if (showLogin) {
+                const loginLink = document.createElement("a");
+                loginLink.className = "et-notif-login-btn";
+                loginLink.href = getURL("pages/login.html");
+                loginLink.setAttribute("data-et-no-spa", "");
+                loginLink.textContent = "Đăng nhập ngay";
+                box.appendChild(loginLink);
+            }
+
+            listEl.replaceChildren(box);
+        }
+
+        function render() {
+            const auth = window.EduTrackAuth;
+            const loggedIn =
+                typeof auth?.isLoggedIn === "function" && auth.isLoggedIn();
+            const user =
+                typeof auth?.getUser === "function" ? auth.getUser() : null;
+
+            if (!loggedIn || !user) {
+                if (badge) badge.hidden = true;
+                if (countPill) countPill.hidden = true;
+                if (markAllBtn) markAllBtn.hidden = true;
+                if (tabsGroup) tabsGroup.hidden = true;
+                renderEmptyState(
+                    "Đăng nhập để xem thông báo",
+                    "Theo dõi phản hồi từ cố vấn, đề xuất lộ trình mới và nhắc nhở học tập theo tài khoản của bạn.",
+                    true
+                );
+                return;
+            }
+
+            const readSet = getReadSet(user);
+            const items = currentItems.map(item => ({
+                ...item,
+                unread: !readSet.has(item.id)
+            }));
+
+            const unreadCount = items.filter(item => item.unread).length;
+
+            if (badge) {
+                badge.hidden = unreadCount === 0;
+                badge.textContent = unreadCount > 9
+                    ? "9+"
+                    : String(unreadCount);
+            }
+
+            if (countPill) {
+                countPill.hidden = false;
+                countPill.textContent = unreadCount > 0
+                    ? `${unreadCount} mới`
+                    : "Đã đọc hết";
+            }
+
+            if (markAllBtn) {
+                markAllBtn.hidden = false;
+                markAllBtn.disabled = unreadCount === 0;
+            }
+
+            if (tabsGroup) {
+                tabsGroup.hidden = false;
+                tabsGroup.querySelectorAll("[data-notif-filter]").forEach(btn => {
+                    btn.setAttribute(
+                        "aria-pressed",
+                        String(btn.dataset.notifFilter === currentFilter)
+                    );
+                });
+            }
+
+            const visible = currentFilter === "unread"
+                ? items.filter(item => item.unread)
+                : items;
+
+            if (visible.length === 0) {
+                renderEmptyState(
+                    currentFilter === "unread"
+                        ? "Không có thông báo chưa đọc"
+                        : "Chưa có thông báo mới",
+                    "Các cập nhật về lộ trình, phản hồi cố vấn và tiến độ học tập sẽ xuất hiện tại đây.",
+                    false
+                );
+                return;
+            }
+
+            const fragment = document.createDocumentFragment();
+            visible.forEach(item => {
+                const link = document.createElement("a");
+                link.className = "et-notif-item" +
+                    (item.unread ? " is-unread" : "");
+                link.href = getURL(item.href);
+                link.dataset.notifId = item.id;
+
+                const iconEl = document.createElement("span");
+                iconEl.className = `et-notif-icon ${item.toneClass}`;
+                iconEl.setAttribute("aria-hidden", "true");
+                iconEl.textContent = item.icon;
+
+                const bodyEl = document.createElement("span");
+                bodyEl.className = "et-notif-body";
+
+                const titleEl = document.createElement("span");
+                titleEl.className = "et-notif-item-title";
+                titleEl.textContent = item.title;
+
+                const descEl = document.createElement("span");
+                descEl.className = "et-notif-item-desc";
+                descEl.textContent = item.desc;
+
+                const timeEl = document.createElement("span");
+                timeEl.className = "et-notif-item-time";
+                timeEl.textContent = formatRelativeTime(item.time);
+
+                bodyEl.append(titleEl, descEl, timeEl);
+                link.append(iconEl, bodyEl);
+
+                if (item.unread) {
+                    const dot = document.createElement("span");
+                    dot.className = "et-notif-unread-dot";
+                    dot.setAttribute("aria-label", "Chưa đọc");
+                    link.appendChild(dot);
+                }
+
+                fragment.appendChild(link);
+            });
+
+            listEl.replaceChildren(fragment);
+        }
+
+        async function loadNotifications() {
+            const auth = window.EduTrackAuth;
+            const loggedIn =
+                typeof auth?.isLoggedIn === "function" && auth.isLoggedIn();
+            const user =
+                typeof auth?.getUser === "function" ? auth.getUser() : null;
+
+            if (!loggedIn || !user) {
+                currentItems = [];
+                render();
+                return;
+            }
+
+            const seq = ++loadRequestId;
+            const collected = [];
+
+            if (user.role === "mentor") {
+                const queueData = await fetchJsonSafe("api/mentor/queue");
+                if (seq !== loadRequestId) return;
+
+                (queueData?.students || []).forEach(student => {
+                    if (Number(student.pendingLearningAlerts) > 0) {
+                        collected.push({
+                            id: `mentor-alert-${student.studentId}-${student.pendingLearningAlerts}`,
+                            toneClass: "is-warn",
+                            icon: "!",
+                            title: `${student.studentName || "Sinh viên"} có cảnh báo học tập`,
+                            desc: `Có ${student.pendingLearningAlerts} cảnh báo kiểm tra kiến thức cần xem xét.`,
+                            time: student.createdAt,
+                            href: "pages/mentor-dashboard.html"
+                        });
+                    }
+                    if (student.roadmapId && !student.pendingProposal) {
+                        collected.push({
+                            id: `mentor-queue-${student.studentId}-${student.roadmapId}`,
+                            toneClass: "is-blue",
+                            icon: "◉",
+                            title: `Lộ trình của ${student.studentName || "sinh viên"}`,
+                            desc: `Phiên bản v${student.version || 1} — mở không gian Mentor để xem phân tích và phản hồi.`,
+                            time: student.createdAt,
+                            href: "pages/mentor-dashboard.html"
+                        });
+                    }
+                });
+            } else {
+                const [
+                    roadmapsRes,
+                    progressRes,
+                    submissionsRes,
+                    gpaRes,
+                    forecastRes
+                ] = await Promise.all([
+                    fetchJsonSafe("api/advising/roadmaps"),
+                    fetchJsonSafe("api/progress/roadmap"),
+                    fetchJsonSafe("api/progress/submissions"),
+                    fetchJsonSafe("api/learning/gpa"),
+                    fetchJsonSafe("api/forecasts/latest")
+                ]);
+                if (seq !== loadRequestId) return;
+
+                (roadmapsRes?.roadmaps || [])
+                    .filter(item => item.status === "offered")
+                    .forEach(offer => {
+                        collected.push({
+                            id: `v2-offer-${offer.id}`,
+                            toneClass: "is-blue",
+                            icon: "★",
+                            title: "Cố vấn gửi đề xuất Lộ trình V2",
+                            desc: offer.mentorNote ||
+                                "Lộ trình cập nhật mới đang chờ bạn xem và xác nhận.",
+                            time: offer.createdAt,
+                            href: "pages/progress.html"
+                        });
+                    });
+
+                const activeRoadmap = progressRes?.roadmap;
+                if (activeRoadmap?.goalAssessment) {
+                    const assess = activeRoadmap.goalAssessment;
+                    collected.push({
+                        id: `goal-assess-${assess.roadmapId}-${assess.updatedAt || ""}`,
+                        toneClass: "is-warn",
+                        icon: "!",
+                        title: "Đánh giá mục tiêu từ cố vấn",
+                        desc: assess.rationale ||
+                            assess.recommendation ||
+                            "Cố vấn đã gửi nhận xét về mục tiêu GPA của bạn.",
+                        time: assess.updatedAt,
+                        href: "pages/progress.html"
+                    });
+                }
+
+                (submissionsRes?.submissions || [])
+                    .filter(sub => sub.status === "reviewed" || sub.mentorFeedback)
+                    .slice(0, 3)
+                    .forEach(sub => {
+                        collected.push({
+                            id: `sub-review-${sub.id}-${sub.reviewedAt || ""}`,
+                            toneClass: "is-green",
+                            icon: "✓",
+                            title: `Phản hồi bài nộp: ${sub.taskTitle || "Nhiệm vụ"}`,
+                            desc: sub.mentorFeedback ||
+                                (sub.score != null
+                                    ? `Điểm đánh giá: ${sub.score}/10.`
+                                    : "Cố vấn đã xem và phản hồi bài làm của bạn."),
+                            time: sub.reviewedAt || sub.submittedAt,
+                            href: "pages/progress.html"
+                        });
+                    });
+
+                const failedCount = Number(gpaRes?.record?.result?.failed || 0);
+                if (failedCount > 0) {
+                    collected.push({
+                        id: `gpa-failed-${failedCount}-${gpaRes?.record?.updatedAt || ""}`,
+                        toneClass: "is-warn",
+                        icon: "!",
+                        title: `Có ${failedCount} môn chưa đạt trong bảng GPA`,
+                        desc: "Mở Dự phóng GPA để lên kế hoạch gỡ điểm và cải thiện tích lũy.",
+                        time: gpaRes?.record?.updatedAt,
+                        href: "pages/gpa-projection.html"
+                    });
+                }
+
+                const forecast = forecastRes?.forecast;
+                if (
+                    forecast &&
+                    Number(forecast.targetGPA) > Number(forecast.forecastGPA) + 0.05
+                ) {
+                    collected.push({
+                        id: `forecast-gap-${forecast.forecastId || ""}`,
+                        toneClass: "is-warn",
+                        icon: "!",
+                        title: "GPA dự kiến chưa chạm mục tiêu",
+                        desc: `Dự kiến ${Number(forecast.forecastGPA).toFixed(2)} / mục tiêu ${Number(forecast.targetGPA).toFixed(2)}. Điều chỉnh kế hoạch kỳ tới.`,
+                        time: forecast.savedAt,
+                        href: "pages/gpa-projection.html"
+                    });
+                }
+
+                if (Array.isArray(activeRoadmap?.weeks)) {
+                    let nextPair = null;
+                    for (const week of activeRoadmap.weeks) {
+                        const pending = (week.tasks || []).find(t => !t.done);
+                        if (pending) {
+                            nextPair = { week, task: pending };
+                            break;
+                        }
+                    }
+                    if (nextPair) {
+                        collected.push({
+                            id: `next-task-${activeRoadmap.roadmapId || "active"}-${nextPair.task.id}`,
+                            toneClass: "is-blue",
+                            icon: "▶",
+                            title: "Nhiệm vụ tiếp theo đang chờ",
+                            desc: `${nextPair.week.title || "Lộ trình"}: ${nextPair.task.title || nextPair.task.text || ""}`,
+                            time: progressRes?.updatedAt,
+                            href: `pages/progress-detail.html?phase=${encodeURIComponent(nextPair.week.id)}&task=${encodeURIComponent(nextPair.task.id)}`
+                        });
+                    }
+                }
+            }
+
+            currentItems = collected;
+            render();
+        }
+
+        toggle.addEventListener("click", function () {
+            const willOpen = menu.hidden;
+
+            if (willOpen) {
+                const accMenu = navRoot.querySelector(".et-topbar-account-menu");
+                const accToggle = navRoot.querySelector(".et-topbar-account-toggle");
+                if (accMenu && !accMenu.hidden) {
+                    accMenu.hidden = true;
+                    accToggle?.setAttribute("aria-expanded", "false");
+                }
+            }
+
+            menu.hidden = !willOpen;
+            toggle.setAttribute("aria-expanded", String(willOpen));
+
+            if (willOpen) {
+                render();
+                loadNotifications();
+            }
+        });
+
+        tabsGroup?.addEventListener("click", function (event) {
+            const btn = event.target.closest("[data-notif-filter]");
+            if (!btn) return;
+            currentFilter = btn.dataset.notifFilter || "all";
+            render();
+        });
+
+        markAllBtn?.addEventListener("click", function () {
+            const user = window.EduTrackAuth?.getUser?.();
+            if (!user) return;
+            const readSet = getReadSet(user);
+            currentItems.forEach(item => readSet.add(item.id));
+            saveReadSet(user, readSet);
+            render();
+        });
+
+        listEl.addEventListener("click", function (event) {
+            const itemLink = event.target.closest(".et-notif-item");
+            if (itemLink) {
+                const user = window.EduTrackAuth?.getUser?.();
+                const notifId = itemLink.dataset.notifId;
+                if (user && notifId) {
+                    const readSet = getReadSet(user);
+                    readSet.add(notifId);
+                    saveReadSet(user, readSet);
+                    render();
+                }
+                closeMenu();
+                return;
+            }
+            if (event.target.closest(".et-notif-login-btn")) {
+                closeMenu();
+            }
+        });
+
+        document.addEventListener("click", function (event) {
+            if (!wrapper.contains(event.target)) {
+                closeMenu();
+            }
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && !menu.hidden) {
+                closeMenu();
+                toggle.focus();
+            }
+        });
+
+        window.addEventListener("et:close-notifications", closeMenu);
+        window.addEventListener("et:auth-changed", function () {
+            closeMenu();
+            loadNotifications();
+        });
+        document.addEventListener("edutrack:page-loaded", function () {
+            loadNotifications();
+        });
+
+        closeMenu();
+        loadNotifications();
+    }
+
+
+    /* ==========================================
        12. BỘ LỌC MÔN HỌC
     ========================================== */
 
@@ -1541,24 +2126,64 @@ function updateBreadcrumb() {
    TẢI FONT AWESOME DÙNG CHUNG
 ========================================== */
 
+let fontAwesomePromise = null;
+
 function loadFontAwesome() {
+    if (fontAwesomePromise) return fontAwesomePromise;
+
     const cssURL =
         "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css";
+    const fontURL =
+        "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/webfonts/fa-solid-900.woff2";
 
-    // Kiểm tra xem Font Awesome đã được tải chưa
-    const existing = document.querySelector(
-        'link[data-et-fontawesome]'
-    );
+    if (!document.querySelector('link[data-et-fontawesome-preconnect]')) {
+        const preconnect = document.createElement("link");
+        preconnect.rel = "preconnect";
+        preconnect.href = "https://cdnjs.cloudflare.com";
+        preconnect.crossOrigin = "anonymous";
+        preconnect.dataset.etFontawesomePreconnect = "true";
+        document.head.appendChild(preconnect);
+    }
 
-    if (existing) return;
+    if (!document.querySelector('link[data-et-fontawesome-preload]')) {
+        const preload = document.createElement("link");
+        preload.rel = "preload";
+        preload.as = "font";
+        preload.type = "font/woff2";
+        preload.crossOrigin = "anonymous";
+        preload.href = fontURL;
+        preload.dataset.etFontawesomePreload = "true";
+        document.head.appendChild(preload);
+    }
 
-    const link = document.createElement("link");
+    let link = document.querySelector("link[data-et-fontawesome]");
+    const cssLoaded = new Promise(resolve => {
+        if (link && link.sheet) {
+            resolve();
+            return;
+        }
+        if (!link) {
+            link = document.createElement("link");
+            link.rel = "stylesheet";
+            link.href = cssURL;
+            link.dataset.etFontawesome = "true";
+            document.head.appendChild(link);
+        }
+        link.addEventListener("load", resolve, { once: true });
+        link.addEventListener("error", resolve, { once: true });
+    });
 
-    link.rel = "stylesheet";
-    link.href = cssURL;
-    link.dataset.etFontawesome = "true";
+    const fontsLoaded = cssLoaded.then(() => {
+        if (!document.fonts?.load) return undefined;
+        return Promise.allSettled([
+            document.fonts.load('900 1em "Font Awesome 5 Free"'),
+            document.fonts.load('400 1em "Font Awesome 5 Free"')
+        ]);
+    });
 
-    document.head.appendChild(link);
+    const timeout = new Promise(resolve => setTimeout(resolve, 1200));
+    fontAwesomePromise = Promise.race([fontsLoaded, timeout]);
+    return fontAwesomePromise;
 }
 
     /* ==========================================

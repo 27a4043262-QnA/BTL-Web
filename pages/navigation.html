@@ -1,5 +1,13 @@
 <header class="et-topbar">
 
+    <!-- Nút mở Sidebar trên mobile -->
+    <button class="et-topbar-menu-btn"
+            type="button"
+            aria-label="Mở rộng menu"
+            aria-expanded="false">
+        <i class="fas fa-bars" aria-hidden="true"></i>
+    </button>
+
     <!-- Logo EduTrack -->
     <a class="et-topbar-brand"
         data-et-href="index.html"
@@ -16,12 +24,60 @@
     </nav>
 
     <!-- Thông báo -->
-    <button class="et-notification-btn"
-            type="button"
-            aria-label="Thông báo"
-            title="Thông báo">
-        <i class="far fa-bell" aria-hidden="true"></i>
-    </button>
+    <div class="et-topbar-notifications">
+        <button class="et-notification-btn"
+                type="button"
+                aria-label="Thông báo"
+                aria-haspopup="true"
+                aria-controls="et-notification-menu"
+                aria-expanded="false"
+                title="Thông báo">
+            <i class="far fa-bell" aria-hidden="true"></i>
+            <span class="et-notif-badge" data-et-notif-badge hidden></span>
+        </button>
+
+        <div id="et-notification-menu"
+             class="et-topbar-notif-menu"
+             role="dialog"
+             aria-label="Danh sách thông báo"
+             hidden>
+            <div class="et-notif-header">
+                <div class="et-notif-header-top">
+                    <div class="et-notif-title-group">
+                        <strong>Thông báo</strong>
+                        <span class="et-notif-count-pill" data-et-notif-count hidden></span>
+                    </div>
+                    <button type="button"
+                            class="et-notif-mark-all"
+                            data-et-notif-mark-all
+                            hidden>
+                        Đánh dấu đã đọc hết
+                    </button>
+                </div>
+
+                <div class="et-notif-tabs"
+                     role="group"
+                     aria-label="Lọc thông báo"
+                     data-et-notif-tabs
+                     hidden>
+                    <button type="button"
+                            class="et-notif-tab"
+                            data-notif-filter="all"
+                            aria-pressed="true">
+                        Tất cả
+                    </button>
+                    <button type="button"
+                            class="et-notif-tab"
+                            data-notif-filter="unread"
+                            aria-pressed="false">
+                        Chưa đọc
+                    </button>
+                </div>
+            </div>
+
+            <div class="et-notif-list" data-et-notif-list></div>
+        </div>
+    </div>
 
 
 <!-- =======================================
@@ -41,8 +97,15 @@
 
         <i class="fas fa-user-circle"
            aria-hidden="true"></i>
+
+        <!-- Badge chữ cái đầu dùng cho mobile -->
+        <span
+            class="et-account-avatar-badge"
+            data-et-user-initials
+            aria-hidden="true">
+        </span>
         
-        <!-- Họ tên đầy đủ -->
+        <!-- Họ tên đầy đủ (desktop) -->
         <span
             class="et-account-user-name"
             data-et-user-name>
@@ -78,6 +141,18 @@
 
         <!-- Đã đăng nhập -->
         <div class="et-account-user" hidden>
+            <div class="et-account-menu-header">
+                <strong class="et-account-menu-name" data-et-user-name></strong>
+                <span class="et-account-menu-email" data-et-user-email></span>
+            </div>
+
+            <a
+                data-et-href="pages/profile.html"
+                href="profile.html">
+                <i class="fas fa-user" aria-hidden="true"></i>
+                Thông tin cá nhân
+            </a>
+
             <button
                 class="et-logout-btn"
                 type="button">
@@ -114,7 +189,7 @@
     <!-- Các mục chính -->
     <nav class="et-sidebar-nav" aria-label="Điều hướng chính">
 
-        <div class="et-sidebar-group">
+        <div class="et-sidebar-group" data-et-role="student">
 
             <span class="et-sidebar-heading">DANH MỤC</span>
 
@@ -176,6 +251,7 @@
 
             <!-- Tính GPA -->
             <a class="et-sidebar-btn"
+               data-et-role="student"
                data-et-href="pages/gpa-calculator.html"
                data-et-page="gpa"
                href="gpa-calculator.html"
@@ -187,6 +263,7 @@
 
             <!-- Dự phóng GPA -->
             <a class="et-sidebar-btn"
+               data-et-role="student"
                data-et-href="pages/gpa-projection.html"
                data-et-page="projection"
                href="#"
@@ -222,7 +299,7 @@
         <!-- Quản lý cá nhân -->
         <div class="et-sidebar-group">
 
-            <span class="et-sidebar-heading">QUẢN LÝ CÁ NHÂN</span>
+            <span class="et-sidebar-heading" data-et-role-heading>QUẢN LÝ CÁ NHÂN</span>
 
             <a class="et-sidebar-btn"
                data-et-href="pages/profile.html"
@@ -235,6 +312,18 @@
             </a>
 
             <a class="et-sidebar-btn"
+               data-et-role="mentor"
+               data-et-href="pages/mentor-dashboard.html"
+               data-et-page="mentor"
+               href="mentor-dashboard.html"
+               title="Quản lý sinh viên">
+
+                <i class="fas fa-user-graduate" aria-hidden="true"></i>
+                <span class="et-sidebar-text">Quản lý sinh viên</span>
+            </a>
+
+            <a class="et-sidebar-btn"
+               data-et-role="student"
                data-et-href="pages/progress.html"
                data-et-page="progress"
                href="progress.html"
@@ -246,7 +335,7 @@
         </div>
 
         <!-- Pháp lý -->
-        <div class="et-sidebar-group">
+        <div class="et-sidebar-group" data-et-role="student">
 
             <span class="et-sidebar-heading">HỖ TRỢ & PHÁP LÝ</span>
 

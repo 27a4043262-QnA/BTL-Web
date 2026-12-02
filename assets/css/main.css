@@ -448,13 +448,13 @@ footer :focus-visible {
 
     height: 60px;
 
-    padding: 0 10px;
+    padding: 0 16px;
 
     display: flex;
 
     align-items: center;
 
-    gap: 22px;
+    gap: 16px;
 
     background: linear-gradient(
 
@@ -466,17 +466,40 @@ footer :focus-visible {
 
     );
 
+    box-shadow: 0 2px 10px rgba(15, 35, 70, 0.16);
+
     color: #fff;
 
     z-index: 1200;
 
 }
 
+/* Nút mở menu trên mobile (ẩn ở desktop) */
+.et-topbar-menu-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.et-topbar-menu-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
 /* Logo EduTrack trên Header */
 .et-topbar-logo {
     display: block;
-    width: 50px;
-    height: 50px;
+    width: 36px;
+    height: 36px;
     object-fit: contain;
     flex-shrink: 0;
 }
@@ -489,11 +512,11 @@ footer :focus-visible {
 
     flex-shrink: 0;
 
-    gap: 6px;
+    gap: 8px;
 
     color: white;
 
-    font-size: 18px;
+    font-size: 17px;
 
     font-weight: 700;
 
@@ -520,7 +543,7 @@ footer :focus-visible {
 
     align-items: center;
 
-    gap: 10px;
+    gap: 8px;
 
     flex: 1;
 
@@ -532,7 +555,7 @@ footer :focus-visible {
 
     white-space: nowrap;
 
-    font-size: 17px;
+    font-size: 14px;
 
 }
 
@@ -574,20 +597,298 @@ footer :focus-visible {
 
 /* Thông báo */
 
-.et-notification-btn {
+.et-topbar-notifications {
+    position: relative;
+    flex-shrink: 0;
+}
 
+.et-notification-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
 
-    padding: 8px;
+    width: 38px;
+    height: 38px;
+    padding: 0;
 
     border: none;
-
-    background: transparent;
-
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.10);
     color: #fff;
+    font-size: 17px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
 
+.et-notification-btn:hover,
+.et-notification-btn[aria-expanded="true"] {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.et-notif-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #ef4444;
+    border: 2px solid var(--primary-color);
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 14px;
+    text-align: center;
+    pointer-events: none;
+}
+
+.et-notif-badge[hidden],
+.et-topbar-notif-menu[hidden],
+.et-notif-header [hidden] {
+    display: none !important;
+}
+
+.et-topbar-notif-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 376px;
+    background: var(--white-color);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+    color: var(--text-color);
+    overflow: hidden;
+    z-index: 1300;
+}
+
+.et-notif-header {
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--border-color);
+    display: grid;
+    gap: 10px;
+}
+
+.et-notif-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.et-notif-title-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.et-notif-title-group strong {
+    color: var(--text-dark);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.et-notif-count-pill {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--background-alt);
+    color: var(--primary-color);
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.et-notif-mark-all {
+    border: 0;
+    background: transparent;
+    padding: 4px 7px;
+    border-radius: 6px;
+    color: var(--primary-color);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.et-notif-mark-all:hover:not(:disabled) {
+    background: var(--background-alt);
+}
+
+.et-notif-mark-all:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.et-notif-tabs {
+    display: inline-flex;
+    gap: 6px;
+}
+
+.et-notif-tab {
+    border: 0;
+    background: #f1f5f9;
+    color: var(--text-color);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.et-notif-tab[aria-pressed="true"] {
+    background: var(--primary-color);
+    color: var(--white-color);
+}
+
+.et-notif-list {
+    max-height: 360px;
+    overflow-y: auto;
+    display: grid;
+}
+
+.et-notif-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 13px 16px;
+    background: var(--white-color);
+    border-bottom: 1px solid #f1f5f9;
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 0.15s ease;
+}
+
+.et-notif-item:last-child {
+    border-bottom: 0;
+}
+
+.et-notif-item.is-unread {
+    background: #f4f8fe;
+}
+
+.et-notif-item:hover {
+    background: #eaf1fb;
+    text-decoration: none;
+}
+
+.et-notif-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.et-notif-icon.is-blue {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.et-notif-icon.is-green {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+.et-notif-icon.is-warn {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.et-notif-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.et-notif-item-title {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--text-dark);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.et-notif-item-desc {
+    display: block;
+    color: var(--text-color);
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.et-notif-item-time {
+    display: inline-block;
+    margin-top: 5px;
+    color: var(--text-light);
+    font-size: 11.5px;
+    font-weight: 500;
+}
+
+.et-notif-unread-dot {
+    flex: 0 0 8px;
+    width: 8px;
+    height: 8px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: #2563eb;
+}
+
+.et-notif-empty {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 32px 22px;
+    text-align: center;
+}
+
+.et-notif-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: var(--text-light);
     font-size: 18px;
+}
 
+.et-notif-empty strong {
+    color: var(--text-dark);
+    font-size: 14.5px;
+}
+
+.et-notif-empty p {
+    margin: 0;
+    max-width: 260px;
+    color: var(--text-light);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.et-notif-login-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 6px;
+    padding: 8px 16px;
+    border-radius: 9px;
+    background: var(--primary-color);
+    color: var(--white-color);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.et-notif-login-btn:hover {
+    background: var(--primary-dark);
+    color: var(--white-color);
+    text-decoration: none;
 }
 /* ==========================================
 
@@ -1036,14 +1337,14 @@ body.et-has-navigation.et-nav-expanded {
     justify-content: center;
     gap: 8px;
 
-    min-width: 42px;
-    height: 42px;
-    padding: 5px 9px;
+    min-width: 38px;
+    height: 38px;
+    padding: 4px 12px 4px 5px;
 
     border: none;
-    border-radius: 8px;
+    border-radius: 999px;
 
-    background: transparent;
+    background: rgba(255, 255, 255, 0.10);
     color: #ffffff;
 
     cursor: pointer;
@@ -1052,15 +1353,24 @@ body.et-has-navigation.et-nav-expanded {
 
 .et-topbar-account-toggle:hover,
 .et-topbar-account-toggle[aria-expanded="true"] {
-    background: rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.20);
 }
 
 .et-topbar-account-toggle .fa-user-circle {
-    font-size: 25px;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.et-topbar-account.et-is-logged-in .et-topbar-account-toggle .fa-user-circle {
+    display: none;
+}
+
+.et-topbar-account.et-is-logged-in .et-account-avatar-badge {
+    display: inline-flex;
 }
 
 .et-account-arrow {
-    font-size: 10px;
+    font-size: 11px;
     transition: transform 0.2s ease;
 }
 
@@ -1069,16 +1379,37 @@ body.et-has-navigation.et-nav-expanded {
     transform: rotate(180deg);
 }
 
+/* Badge chữ cái đầu (hiển thị khi đã đăng nhập ở cả desktop & mobile) */
+.et-account-avatar-badge {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #194f90;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.2px;
+}
+
 /* Họ tên đầy đủ */
 .et-account-user-name {
     color: #FFFFFF;
-    font-size: 18px;
+    font-size: 14px;
     font-weight: 500;
     white-space: nowrap;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .et-topbar-account-toggle .fa-chevron-down {
-    font-size: 12px;
-    margin-left: 5px;
+    font-size: 11px;
+    margin-left: 0;
+    flex-shrink: 0;
     transition: transform 0.2s ease;
 }
 
@@ -1104,6 +1435,34 @@ body.et-has-navigation.et-nav-expanded {
 
 .et-topbar-account-menu[hidden] {
     display: none !important;
+}
+
+.et-account-menu-header {
+    padding: 8px 12px 10px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.et-account-menu-name {
+    display: block;
+    color: var(--text-dark);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.et-account-menu-email {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-light);
+    font-size: 12px;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* 5. Link và nút trong menu */
@@ -1184,26 +1543,62 @@ body.et-has-navigation.et-nav-expanded {
 @media (max-width: 767px) {
 
     .et-topbar {
+        height: 56px;
+        padding: 0 12px;
         gap: 8px;
+    }
+
+    .et-topbar-menu-btn {
+        display: inline-flex;
+        background: rgba(255, 255, 255, 0.10);
+    }
+
+    .et-topbar-menu-btn:hover {
+        background: rgba(255, 255, 255, 0.20);
+    }
+
+    .et-topbar-logo {
+        width: 30px;
+        height: 30px;
+    }
+
+    .et-topbar-account {
+        min-width: 0;
+        max-width: none;
     }
 
     .et-topbar-account-toggle {
         min-width: 36px;
-        height: 38px;
-        padding: 5px;
-        gap: 4px;
+        height: 36px;
+        padding: 4px 8px 4px 5px;
+        gap: 5px;
     }
 
     .et-topbar-account-toggle .fa-user-circle {
-        font-size: 22px;
+        font-size: 20px;
     }
 
-    .et-account-arrow {
-        font-size: 9px;
+    .et-account-avatar-badge {
+        width: 26px;
+        height: 26px;
+    }
+
+    .et-account-user-name {
+        display: none;
     }
 
     .et-topbar-account-menu {
-        width: min(218px, calc(100vw - 24px));
+        width: min(232px, calc(100vw - 24px));
+    }
+
+    .et-topbar-notif-menu {
+        position: fixed;
+        top: 62px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+        max-width: 396px;
+        margin-left: auto;
     }
 }
 
@@ -1294,11 +1689,11 @@ body.et-has-navigation.et-nav-expanded {
 
     :root {
 
-        --et-header-height: 55px;
+        --et-header-height: 56px;
 
-        --et-sidebar-collapsed: 48px;
+        --et-sidebar-collapsed: 0px;
 
-        --et-sidebar-expanded: min(250px, 85vw);
+        --et-sidebar-expanded: min(260px, 82vw);
 
     }
 
@@ -1306,30 +1701,70 @@ body.et-has-navigation.et-nav-expanded {
 
         padding: 0 12px;
 
-        gap: 10px;
+        gap: 8px;
 
     }
     .et-topbar-brand {
 
-        font-size: 14px;
+        margin-right: auto;
+
+        font-size: 15px;
+
+        gap: 7px;
 
     }
 
     .et-topbar-brand i {
 
-        font-size: 21px;
+        font-size: 20px;
 
     }
 
     .et-topbar-history {
 
-        font-size: 13px;
+        display: none;
+
+    }
+
+    .et-notification-btn {
+
+        width: 36px;
+
+        height: 36px;
+
+    }
+
+    /* Ẩn hoàn toàn Sidebar khỏi màn hình khi thu gọn trên mobile */
+
+    .et-sidebar {
+
+        top: 56px;
+
+        width: min(260px, 82vw);
+
+        transform: translateX(-100%);
+
+        transition: transform 0.25s ease;
+
+    }
+
+    .et-sidebar.et-expanded {
+
+        width: min(260px, 82vw);
+
+        transform: translateX(0);
+
+    }
+
+    .et-sidebar .et-menu-toggle {
+
+        display: none;
 
     }
 
     .et-sidebar-btn {
 
-        padding: 10px 9px;
+        padding: 10px 13px;
 
         gap: 15px;
 
@@ -1347,13 +1782,18 @@ body.et-has-navigation.et-nav-expanded {
 
     }
 
-    /* Không đẩy nội dung trên mobile */
+    /* Không đẩy nội dung trên mobile (cả khi đóng và khi mở drawer) */
+
+    body.et-has-navigation,
 
     body.et-has-navigation.et-nav-expanded {
 
-        padding-left: 58px;
+        padding-top: 56px;
+
+        padding-left: 0;
 
     }
+
     /* Sidebar mở phủ trên nội dung */
 
     .et-sidebar-overlay.et-show {
@@ -1362,7 +1802,7 @@ body.et-has-navigation.et-nav-expanded {
 
         position: fixed;
 
-        top: 60px;
+        top: 56px;
 
         left: 0;
 
@@ -1392,4 +1832,198 @@ body.et-has-navigation.et-nav-expanded {
 
     }
 
+}
+
+/* =====================================================
+   ĐỊNH DẠNG MARKDOWN & TOÁN HỌC TRONG TIN NHẮN CHATBOT
+   ===================================================== */
+
+.et-chat-rich {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.et-chat-rich > *:first-child {
+    margin-top: 0;
+}
+
+.et-chat-rich > *:last-child {
+    margin-bottom: 0;
+}
+
+.et-chat-rich .et-chat-p {
+    margin: 0 0 8px;
+}
+
+.et-chat-rich .et-chat-heading {
+    margin: 10px 0 6px;
+    color: var(--text-dark);
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.et-chat-rich .et-chat-heading-1,
+.et-chat-rich .et-chat-heading-2 {
+    font-size: 1.08em;
+}
+
+.et-chat-rich .et-chat-heading-3,
+.et-chat-rich .et-chat-heading-4,
+.et-chat-rich .et-chat-heading-5,
+.et-chat-rich .et-chat-heading-6 {
+    font-size: 1em;
+}
+
+.et-chat-rich .et-chat-list {
+    margin: 6px 0 8px;
+    padding-left: 20px;
+}
+
+.et-chat-rich .et-chat-list li {
+    margin: 3px 0;
+}
+
+.et-chat-rich .et-chat-hr {
+    margin: 10px 0;
+    border: 0;
+    border-top: 1px solid var(--border-color);
+}
+
+.et-chat-rich .et-chat-quote {
+    margin: 8px 0;
+    padding: 6px 10px;
+    color: var(--text-color);
+    background: var(--background-color);
+    border-left: 3px solid var(--primary-color);
+    border-radius: 0 6px 6px 0;
+}
+
+.et-chat-rich .et-chat-code {
+    padding: 1px 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.92em;
+    color: var(--primary-dark);
+    background: #eef4fb;
+    border-radius: 4px;
+}
+
+.et-chat-rich .et-chat-pre {
+    margin: 8px 0;
+    padding: 8px 10px;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.9em;
+    line-height: 1.5;
+    color: #1e293b;
+    background: #f1f5f9;
+    border: 1px solid #dbe4f0;
+    border-radius: 8px;
+    white-space: pre-wrap;
+}
+
+.et-chat-rich .et-chat-math {
+    display: inline-block;
+    padding: 1px 5px;
+    font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+    font-size: 1.03em;
+    color: var(--primary-dark);
+    background: #f3f7fc;
+    border-radius: 4px;
+}
+
+.et-chat-rich .et-chat-math-block {
+    margin: 8px 0;
+    padding: 8px 12px;
+    overflow-x: auto;
+    font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+    font-size: 1.06em;
+    text-align: center;
+    color: var(--primary-dark);
+    background: #f3f7fc;
+    border: 1px solid #dbe7f5;
+    border-radius: 8px;
+}
+
+.et-chat-rich .et-chat-table-wrap {
+    margin: 8px 0;
+    overflow-x: auto;
+}
+
+.et-chat-rich .et-chat-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94em;
+}
+
+.et-chat-rich .et-chat-table th,
+.et-chat-rich .et-chat-table td {
+    padding: 5px 8px;
+    border: 1px solid var(--border-color);
+    text-align: left;
+    vertical-align: top;
+}
+
+.et-chat-rich .et-chat-table th {
+    font-weight: 700;
+    background: #f3f7fc;
+    color: var(--text-dark);
+}
+
+.et-chat-rich .et-chat-link {
+    color: var(--primary-color);
+    text-decoration: underline;
+}
+
+/* =====================================================
+   Ô NHẬP MẬT KHẨU CÓ NÚT MẮT HIỆN / ẨN
+   ===================================================== */
+
+.et-password-field {
+    position: relative;
+    display: block;
+    width: 100%;
+}
+
+.et-password-field.et-has-toggle > input.et-password-input {
+    padding-right: 42px;
+}
+
+.et-password-field.et-has-toggle > input.et-password-input::-ms-reveal,
+.et-password-field.et-has-toggle > input.et-password-input::-ms-clear {
+    display: none;
+}
+
+.et-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-light);
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.et-password-toggle:hover {
+    color: var(--primary-color);
+    background: var(--background-alt);
+}
+
+.et-password-toggle:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 1px;
+}
+
+/* Icon Google trên nút đăng nhập / đăng ký */
+.et-google-icon {
+    display: block;
+    flex-shrink: 0;
 }
