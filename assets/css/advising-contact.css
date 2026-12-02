@@ -87,7 +87,10 @@
 .et-deep-summary span { padding:var(--spacing-2) var(--spacing-3); border:1px solid var(--border-color); border-radius:var(--radius-small); background:var(--background-alt); }
 .et-deep-status { padding:var(--spacing-3); border-radius:var(--radius-medium); border:1px solid var(--border-color); background:var(--background-alt); margin-bottom:var(--spacing-3); }
 .et-deep-status.is-approved { border-color:var(--success-color); background:var(--success-bg); }
-.et-deep-status.is-pending { border-color:var(--warning-color); background:var(--warning-bg); }
+.et-deep-status.is-pending { display:flex; align-items:center; gap:18px; border-color:var(--warning-color); background:var(--warning-bg); }
+.et-deep-status-message { flex:1 1 auto; min-width:0; }
+.et-deep-status-actions { display:flex; flex:0 0 auto; align-items:center; justify-content:flex-end; gap:10px; margin-left:8px; }
+.et-deep-status-actions .et-deep-btn { flex:0 0 auto; white-space:nowrap; }
 .et-deep-status.is-revision { border-color:var(--danger-color); background:var(--danger-bg); }
 .et-deep-week { border:1px solid var(--border-color); border-radius:var(--radius-medium); margin-bottom:var(--spacing-3); overflow:hidden; }
 .et-deep-week > summary { list-style:none; cursor:pointer; display:flex; flex-wrap:wrap; gap:var(--spacing-2); align-items:center; justify-content:space-between; padding:var(--spacing-3); background:var(--background-color); color:var(--primary-color); font-weight:700; }
@@ -126,6 +129,8 @@
   .et-deep-edit-row button { grid-column:1/-1; }
   .et-deep-actions .et-deep-btn { flex:1 1 100%; }
   .et-deep-assistant-input { flex-direction:column; align-items:stretch; }
+  .et-deep-status.is-pending { align-items:stretch; flex-direction:column; gap:12px; }
+  .et-deep-status-actions { align-self:flex-end; margin-left:0; }
 }
 @media (min-width:768px) and (max-width:1199px) { .et-deep-course-choices { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (prefers-reduced-motion: reduce) { .et-deep-page * { scroll-behavior:auto !important; transition:none !important; } }
@@ -192,3 +197,12 @@
 .et-deep-roadmap-settings h3 { margin:0 0 6px; }
 .et-deep-roadmap-settings p { margin:0 0 14px; color:var(--text-secondary,#53657a); }
 @media(max-width:600px) { .et-deep-quiz-meta-bar { align-items:flex-start; flex-direction:column; } .et-deep-question { padding:15px; } }
+
+.et-progress-dialog[open] { position:fixed !important; inset:auto !important; top:50% !important; left:50% !important; right:auto !important; bottom:auto !important; transform:translate(-50%,-50%) !important; width:min(540px,calc(100vw - 32px)); max-width:none; max-height:calc(100vh - 32px); margin:0 !important; padding:0; overflow:auto; border:0; border-radius:20px; color:#203247; background:transparent; box-shadow:0 24px 70px rgba(15,35,58,.28); }
+.et-progress-dialog::backdrop { background:rgba(15,31,50,.55); backdrop-filter:blur(3px); }
+.et-progress-dialog-card { padding:30px; border:1px solid #e1e8f0; border-radius:20px; background:#fff; }
+.et-progress-dialog-icon { display:grid; place-items:center; width:48px; height:48px; margin-bottom:14px; border-radius:15px; background:#eaf2fb; color:#315b89; font-size:26px; }
+.et-progress-dialog h2 { margin:0 0 10px; color:#254f7c; font-size:23px; }
+.et-progress-dialog p { margin:0; color:#56677a; line-height:1.65; }
+.et-progress-dialog-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; margin-top:24px; }
+@media(max-width:560px) { .et-progress-dialog-card { padding:22px; } .et-progress-dialog-actions { flex-direction:column-reverse; } .et-progress-dialog-actions button { width:100%; } }

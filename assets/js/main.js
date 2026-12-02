@@ -180,7 +180,10 @@
         fixNavigationLinks();
         initSidebar();
         initAccount();
+<<<<<<< HEAD
         initNotifications();
+=======
+>>>>>>> 3796efc28aba65c59cb5cf890ed130f2a892f07d
         updateRoleNavigation();
         window.addEventListener("et:auth-changed", updateRoleNavigation);
 

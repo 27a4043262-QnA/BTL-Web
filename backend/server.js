@@ -1,4 +1,3 @@
-
 "use strict";
 
 require("dotenv").config();
@@ -33,6 +32,39 @@ const root = path.resolve(__dirname, "..");
 const courseDetailsPath = path.join(root, "assets", "data", "course-details.json");
 const advisingQuestionBankPath = path.join(__dirname, "advising-question-bank.json");
 const advisingQuestionBank = JSON.parse(fs.readFileSync(advisingQuestionBankPath, "utf8"));
+const advisingResourceMapPath = path.join(__dirname, "advising-resource-map.json");
+const advisingResourceMap = fs.existsSync(advisingResourceMapPath)
+    ? JSON.parse(fs.readFileSync(advisingResourceMapPath, "utf8"))
+    : {};
+const courseDetails = JSON.parse(fs.readFileSync(courseDetailsPath, "utf8"));
+
+function buildLearningResourceIndex() {
+    const index = new Map();
+    const available = url => Boolean(url && fs.existsSync(path.join(root, url.replace(/^\//, ""))));
+    for (const course of Array.isArray(courseDetails) ? courseDetails : []) {
+        if (!course?.id || !Array.isArray(course.chapters)) continue;
+        course.chapters.forEach((chapter, chapterIndex) => {
+            (Array.isArray(chapter.lessons) ? chapter.lessons : []).forEach((lesson, lessonIndex) => {
+                const key = `${course.id}-C${String(chapterIndex + 1).padStart(2, "0")}-B${String(lessonIndex + 1).padStart(2, "0")}`;
+                const videoUrl = lesson.video?.localUrl;
+                const safePdf = value => /^\.\.\/assets\/materials\/[A-Za-z0-9_-]+\.pdf$/.test(value || "") ? value : "";
+                index.set(key, {
+                    key, courseCode: course.id,
+                    chapterTitle: String(chapter.title || ""), lessonTitle: String(lesson.title || ""),
+                    resources: [
+                        /^\.\.\/assets\/videos\/[A-Za-z0-9_-]+\.mp4$/.test(videoUrl || "") ? { title: `${lesson.title} · Video`, kind: "video", url: videoUrl.replace(/^\.\./, "") } : null,
+                        safePdf(lesson.theoryPdf) ? { title: `${lesson.title} · Lý thuyết (PDF)`, kind: "pdf", url: safePdf(lesson.theoryPdf).replace(/^\.\./, "") } : null,
+                        safePdf(lesson.exercisePdf) ? { title: `${lesson.title} · Bài tập (PDF)`, kind: "pdf", url: safePdf(lesson.exercisePdf).replace(/^\.\./, "") } : null,
+                        safePdf(lesson.answerPdf) ? { title: `${lesson.title} · Đáp án (PDF)`, kind: "pdf", url: safePdf(lesson.answerPdf).replace(/^\.\./, "") } : null
+                    ].filter(item => item && available(item.url))
+                });
+            });
+        });
+    }
+    return index;
+}
+
+const learningResourceIndex = buildLearningResourceIndex();
 
 const dataDir = path.join(__dirname, "data");
 
@@ -245,6 +277,141 @@ db.exec(`
 
     CREATE INDEX IF NOT EXISTS idx_roadmaps_student_created
     ON advising_roadmaps(student_id, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS mentor_goal_assessments (
+        roadmap_id TEXT PRIMARY KEY,
+        student_id INTEGER NOT NULL,
+        mentor_id INTEGER NOT NULL,
+        feasibility TEXT NOT NULL CHECK(feasibility IN ('on_track', 'at_risk', 'unlikely')),
+        recommendation TEXT NOT NULL CHECK(recommendation IN ('adjust_future', 'lower_target')),
+        rationale TEXT NOT NULL,
+        proposed_target_gpa REAL,
+        updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+        dismissed_at TEXT,
+        FOREIGN KEY (roadmap_id) REFERENCES advising_roadmaps(id) ON DELETE CASCADE,
+        FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
+        FOREIGN KEY (mentor_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS mentor_learning_resources (
+        id TEXT PRIMARY KEY,
+        mentor_id INTEGER NOT NULL,
+        course_code TEXT NOT NULL,
+        topic_name TEXT NOT NULL,
+        title TEXT NOT NULL,
+        kind TEXT NOT NULL CHECK(kind IN ('pdf', 'video', 'link')),
+        url TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        FOREIGN KEY (mentor_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_mentor_resources_course_topic
+    ON mentor_learning_resources(course_code, topic_name);
+
+    CREATE TABLE IF NOT EXISTS progress_task_submissions (
+        id TEXT PRIMARY KEY,
+        user_id INTEGER NOT NULL,
+        roadmap_id TEXT NOT NULL,
+        task_id TEXT NOT NULL,
+        task_title TEXT NOT NULL,
+        course_code TEXT NOT NULL DEFAULT '',
+        topic_name TEXT NOT NULL DEFAULT '',
+        response_text TEXT NOT NULL DEFAULT '',
+        artifact_url TEXT NOT NULL DEFAULT '',
+        file_data BLOB,
+        file_name TEXT NOT NULL DEFAULT '',
+        file_mime TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'submitted' CHECK(status IN ('submitted', 'accepted', 'revision_requested')),
+        score INTEGER,
+        mentor_feedback TEXT NOT NULL DEFAULT '',
+        submitted_at TEXT NOT NULL DEFAULT (datetime('now')),
+        reviewed_at TEXT,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS idx_progress_submissions_student_task
+        ON progress_task_submissions(user_id, roadmap_id, task_id, submitted_at DESC);
+
+    CREATE TABLE IF NOT EXISTS progress_learning_quizzes (
+        id TEXT PRIMARY KEY,
+        course_code TEXT NOT NULL,
+        topic_key TEXT NOT NULL,
+        topic_name TEXT NOT NULL,
+        questions_json TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        UNIQUE(course_code, topic_key)
+    );
+    CREATE TABLE IF NOT EXISTS progress_learning_attempts (
+        id TEXT PRIMARY KEY,
+        quiz_id TEXT NOT NULL,
+        user_id INTEGER NOT NULL,
+        roadmap_id TEXT NOT NULL,
+        task_id TEXT NOT NULL,
+        score INTEGER NOT NULL,
+        correct_count INTEGER NOT NULL,
+        total_count INTEGER NOT NULL,
+        answers_json TEXT NOT NULL,
+        weak_areas_json TEXT NOT NULL DEFAULT '[]',
+        alert_status TEXT NOT NULL DEFAULT 'not_required' CHECK(alert_status IN ('not_required', 'pending', 'reviewed')),
+        mentor_note TEXT NOT NULL DEFAULT '',
+        submitted_at TEXT NOT NULL DEFAULT (datetime('now')),
+        reviewed_at TEXT,
+        FOREIGN KEY (quiz_id) REFERENCES progress_learning_quizzes(id) ON DELETE CASCADE,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS idx_progress_learning_attempts_student
+        ON progress_learning_attempts(user_id, roadmap_id, task_id, submitted_at DESC);
+`);
+
+const goalAssessmentColumns = new Set(db.prepare("PRAGMA table_info(mentor_goal_assessments)").all().map(column => column.name));
+if (!goalAssessmentColumns.has("dismissed_at")) {
+    db.exec("ALTER TABLE mentor_goal_assessments ADD COLUMN dismissed_at TEXT");
+}
+
+// Add task-level targeting to existing mentor resources without deleting legacy rows.
+const mentorResourceColumns = new Set(db.prepare("PRAGMA table_info(mentor_learning_resources)").all().map(column => column.name));
+for (const [column, definition] of [
+    ["student_id", "INTEGER NOT NULL DEFAULT 0"],
+    ["roadmap_id", "TEXT NOT NULL DEFAULT ''"],
+    ["task_id", "TEXT NOT NULL DEFAULT ''"],
+    ["task_title", "TEXT NOT NULL DEFAULT ''"],
+    ["stage_title", "TEXT NOT NULL DEFAULT ''"]
+]) {
+    if (!mentorResourceColumns.has(column)) {
+        db.exec(`ALTER TABLE mentor_learning_resources ADD COLUMN ${column} ${definition}`);
+    }
+}
+db.exec(`CREATE INDEX IF NOT EXISTS idx_mentor_resources_task_scope
+    ON mentor_learning_resources(student_id, roadmap_id, task_id)`);
+
+// =====================================
+// BẢNG LƯU CẢM NHẬN CỦA SINH VIÊN
+// =====================================
+
+db.exec(`
+    CREATE TABLE IF NOT EXISTS experience_comments (
+
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+        user_id INTEGER NOT NULL,
+
+        content TEXT NOT NULL
+            CHECK(length(trim(content)) BETWEEN 1 AND 500),
+
+        created_at TEXT NOT NULL
+            DEFAULT (datetime('now')),
+
+        updated_at TEXT,
+
+        FOREIGN KEY (user_id)
+            REFERENCES users(id)
+            ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_experience_comments_created
+    ON experience_comments(created_at DESC, id DESC);
+
+    CREATE INDEX IF NOT EXISTS idx_experience_comments_user
+    ON experience_comments(user_id);
 `);
 
 // =====================================
@@ -1714,6 +1881,10 @@ function sanitizeRoadmap(input) {
                 duration, priority: String(task.priority || "Học tập").slice(0, 40),
                 day: String(task.day || "").slice(0, 40),
                 resource: String(task.resource || "").slice(0, 240),
+                courseCode: String(task.courseCode || "").trim().toUpperCase().slice(0, 40),
+                topicName: String(task.topicName || "").trim().slice(0, 120),
+                resourceKeys: [...new Set((Array.isArray(task.resourceKeys) ? task.resourceKeys : [])
+                    .filter(key => typeof key === "string" && /^[A-Z0-9_-]+-C\d{2}-B\d{2}$/.test(key)))].slice(0, 8),
                 done: false, completedAt: null
             });
         }
@@ -1747,9 +1918,19 @@ function buildFallbackRoadmap(data) {
         focusCourses.forEach((course, courseIndex) => {
             const topics = [...(course.topics || [])].sort((a, b) => Number(a.score) - Number(b.score));
             const weakTopics = topics.filter(topic => Number(topic.score) < 70);
-            const topic = weakTopics.length
+            const completed = new Set((data.completedTopics || []).map(item => `${item.courseCode}::${normalizeAdvisingCourse(item.topicName)}`));
+            const uncompletedWeakTopics = weakTopics.filter(topic => !completed.has(`${course.courseId}::${normalizeAdvisingCourse(topic.name)}`));
+            const candidates = uncompletedWeakTopics.length ? uncompletedWeakTopics : topics.filter(topic => !completed.has(`${course.courseId}::${normalizeAdvisingCourse(topic.name)}`));
+            const topicInfo = candidates.length
+                ? candidates[weekIndex % candidates.length]
+                : (weakTopics.length
+                    ? weakTopics[weekIndex % weakTopics.length]
+                    : topics[weekIndex % Math.max(topics.length, 1)]);
+            const topic = topicInfo?.name
+                || (weakTopics.length
                 ? weakTopics[weekIndex % weakTopics.length].name
-                : (topics[weekIndex % Math.max(topics.length, 1)]?.name || "kiến thức trọng tâm");
+                : (topics[weekIndex % Math.max(topics.length, 1)]?.name || "kiến thức trọng tâm"));
+            const revisitingCompletedTopic = completed.has(`${course.courseId}::${normalizeAdvisingCourse(topic)}`);
             let remaining = allocations[courseIndex];
             let part = 1;
             while (remaining >= 15) {
@@ -1762,11 +1943,14 @@ function buildFallbackRoadmap(data) {
                 tasks.push({
                     id: `fallback-w${weekIndex + 1}-c${courseIndex + 1}-p${part}`,
                     day: `Buổi ${tasks.length + 1}`,
-                    title: `${course.name}: ${topic}${part > 1 ? ` (phần ${part})` : ""}`,
+                    title: `${course.name}: ${topic}${revisitingCompletedTopic ? " · bài vận dụng nâng cao" : ""}${part > 1 ? ` (phần ${part})` : ""}`,
                     detail: `${activity}. Mục tiêu: cải thiện chủ đề đang đạt ${Math.round(Number(weakTopics[weekIndex % Math.max(weakTopics.length, 1)]?.score ?? course.testScore))}% trong bài chẩn đoán.`,
                     duration,
                     priority: courseIndex === 0 ? "Ưu tiên cao" : courseIndex === 1 ? "Ưu tiên" : "Duy trì",
-                    resource: "Slide/giáo trình môn học và bộ bài tập do giảng viên cung cấp"
+                    resource: "Tài liệu theo môn và chủ đề trong kho học liệu.",
+                    courseCode: course.courseId,
+                    topicName: topic,
+                    resourceKeys: topicInfo?.resourceKeys || []
                 });
                 remaining -= duration;
                 part += 1;
@@ -1788,6 +1972,346 @@ function buildFallbackRoadmap(data) {
 
 const normalizeAdvisingCourse = value => String(value || "").normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+function advisingWords(value) {
+    return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[đĐ]/g, "d").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/).filter(Boolean);
+}
+
+function safeLearningUrl(value) {
+    const raw = String(value || "").trim();
+    if (/^\/assets\/mentor-materials\/[0-9a-f-]{36}\.(pdf|mp4|webm)$/i.test(raw)) return raw;
+    if (/^\/assets\/(?:materials\/[A-Za-z0-9_-]+\.pdf|videos\/[A-Za-z0-9_-]+\.mp4)$/i.test(raw)) return raw;
+    try {
+        const parsed = new URL(raw);
+        return ["http:", "https:"].includes(parsed.protocol) && !parsed.username && !parsed.password ? parsed.href : "";
+    } catch (_) { return ""; }
+}
+
+function resourceKeysForTopic(courseCode, topicName) {
+    const code = String(courseCode || "").trim().toUpperCase();
+    const normalizedTopic = normalizeAdvisingCourse(topicName);
+    const explicit = Object.entries(advisingResourceMap[code] || {}).find(([name]) =>
+        normalizeAdvisingCourse(name) === normalizedTopic
+    );
+    if (explicit) return explicit[1].filter(key => learningResourceIndex.has(key));
+
+    const course = courseDetails.find(item => String(item?.id || "").toUpperCase() === code);
+    if (!course || !normalizedTopic) return [];
+    const topicWords = new Set(advisingWords(topicName).filter(word => word.length > 2));
+    const score = value => {
+        const words = new Set(advisingWords(value).filter(word => word.length > 2));
+        const overlap = [...topicWords].filter(word => words.has(word)).length;
+        return topicWords.size ? overlap / topicWords.size : 0;
+    };
+    const lessonMatches = [];
+    course.chapters.forEach((chapter, chapterIndex) => {
+        (chapter.lessons || []).forEach((lesson, lessonIndex) => {
+            const match = score(`${chapter.title} ${lesson.title}`);
+            if (match >= 0.34) lessonMatches.push({ chapterIndex, lessonIndex, score: match });
+        });
+    });
+    if (lessonMatches.length) return lessonMatches.sort((a, b) => b.score - a.score).slice(0, 3).map(item =>
+        `${code}-C${String(item.chapterIndex + 1).padStart(2, "0")}-B${String(item.lessonIndex + 1).padStart(2, "0")}`
+    ).filter(key => learningResourceIndex.has(key));
+
+    let bestChapter = null;
+    course.chapters.forEach((chapter, chapterIndex) => {
+        const match = score(chapter.title);
+        if (!bestChapter || match > bestChapter.score) bestChapter = { chapter, chapterIndex, score: match };
+    });
+    if (bestChapter?.score >= 0.5) return (bestChapter.chapter.lessons || []).map((_, lessonIndex) =>
+        `${code}-C${String(bestChapter.chapterIndex + 1).padStart(2, "0")}-B${String(lessonIndex + 1).padStart(2, "0")}`
+    ).filter(key => learningResourceIndex.has(key));
+    // Môn đã có trong kho nhưng tên chủ đề của lộ trình không khớp hoàn toàn:
+    // vẫn dùng bộ tài liệu nhập môn của chính môn đó thay vì hiện khung trống.
+    const firstChapter = course.chapters[0];
+    return (firstChapter?.lessons || []).slice(0, 3).map((_, lessonIndex) =>
+        `${code}-C01-B${String(lessonIndex + 1).padStart(2, "0")}`
+    ).filter(key => learningResourceIndex.has(key));
+}
+
+function hasAvailableCatalogResources(courseCode, topicName) {
+    return resourceKeysForTopic(courseCode, topicName).some(key =>
+        (learningResourceIndex.get(key)?.resources || []).length > 0
+    );
+}
+
+function attachRoadmapResources(roadmap, diagnosticCourses = [], context = {}) {
+    if (!roadmap || !Array.isArray(roadmap.weeks)) return roadmap;
+    const courseMap = new Map(diagnosticCourses.map(course => [String(course.courseId || "").toUpperCase(), course]));
+    const catalogCourses = courseDetails.filter(course => course?.id && Array.isArray(course.chapters)).map(course => ({
+        courseId: course.id, courseName: course.name,
+        topics: course.chapters.map(chapter => ({ name: chapter.title, percentage: 100 }))
+    }));
+    const weakestScore = course => Math.min(...(course.topics || []).map(topic => Number(topic.percentage ?? 100)), 100);
+    const courseChoices = diagnosticCourses.length
+        ? [...diagnosticCourses].sort((a, b) => weakestScore(a) - weakestScore(b))
+        : catalogCourses;
+    let inferredTaskIndex = 0;
+    for (const week of roadmap.weeks) for (const task of week.tasks) {
+        if (/^(hướng dẫn thực hiện nhiệm vụ|nhiệm vụ học tập|học tập theo lộ trình)$/i.test(String(task.topicName || "").trim())) task.topicName = "";
+        let code = String(task.courseCode || "").trim().toUpperCase();
+        let course = courseMap.get(code);
+        if (!course) {
+            const haystack = normalizeAdvisingCourse(`${task.title} ${task.topicName}`);
+            course = diagnosticCourses.find(item => haystack.includes(normalizeAdvisingCourse(item.courseId))
+                || haystack.includes(normalizeAdvisingCourse(item.courseName)));
+            code = String(course?.courseId || "").toUpperCase();
+        }
+        if (!course && code) course = courseChoices.find(item => String(item.courseId).toUpperCase() === code);
+        if (!course && !code) {
+            const haystack = normalizeAdvisingCourse(`${task.title} ${task.topicName}`);
+            course = courseChoices.find(item => haystack.includes(normalizeAdvisingCourse(item.courseId))
+                || haystack.includes(normalizeAdvisingCourse(item.courseName)));
+            if (!course && courseChoices.length) course = courseChoices[inferredTaskIndex % courseChoices.length];
+            code = String(course?.courseId || "").toUpperCase();
+        }
+        task.courseCode = code;
+        let diagnosticTopic = course?.topics?.find(topic =>
+            normalizeAdvisingCourse(topic.name) === normalizeAdvisingCourse(task.topicName)
+        );
+        if (!diagnosticTopic && course?.topics?.length) {
+            const titleWords = new Set(advisingWords(`${task.topicName} ${task.title}`).filter(word => word.length > 2));
+            diagnosticTopic = course.topics.map(topic => {
+                const words = new Set(advisingWords(topic.name).filter(word => word.length > 2));
+                return { ...topic, match: words.size ? [...words].filter(word => titleWords.has(word)).length / words.size : 0 };
+            }).sort((a, b) => b.match - a.match)[0];
+            if (diagnosticTopic?.match < 0.5) diagnosticTopic = null;
+        }
+        if (!diagnosticTopic && !task.topicName && course?.topics?.length) {
+            const rankedTopics = [...course.topics].sort((a, b) => Number(a.percentage ?? 100) - Number(b.percentage ?? 100));
+            diagnosticTopic = rankedTopics[inferredTaskIndex % rankedTopics.length];
+        }
+        if (diagnosticTopic) task.topicName = diagnosticTopic.name;
+        if (!task.topicName && code) task.topicName = courseDetails.find(item => String(item.id).toUpperCase() === code)?.chapters?.[0]?.title || "Kiến thức nền tảng";
+        const keys = diagnosticTopic?.resourceKeys?.length ? diagnosticTopic.resourceKeys
+            : resourceKeysForTopic(code, task.topicName || task.title);
+        task.resourceKeys = [...new Set(keys)].filter(key => learningResourceIndex.get(key)?.courseCode === code);
+        const catalog = task.resourceKeys.flatMap(key => learningResourceIndex.get(key)?.resources || [])
+            .map(item => ({ ...item, source: "catalog" }));
+        const legacyMentor = db.prepare(`SELECT id, title, kind, url, topic_name AS topicName,
+                task_title AS taskTitle, stage_title AS stageTitle
+            FROM mentor_learning_resources WHERE course_code = ? AND student_id = 0 AND task_id = ''`).all(code)
+            .filter(item => normalizeAdvisingCourse(item.topicName) === normalizeAdvisingCourse(task.topicName));
+        const scopedMentor = context.studentId
+            ? db.prepare(`SELECT id, title, kind, url, topic_name AS topicName, roadmap_id AS roadmapId,
+                    task_id AS taskId, task_title AS taskTitle, stage_title AS stageTitle
+                FROM mentor_learning_resources WHERE course_code = ? AND student_id = ?`).all(code, Number(context.studentId))
+                .filter(item => {
+                    const exactTask = context.roadmapId && String(item.roadmapId) === String(context.roadmapId)
+                        && String(item.taskId) === String(task.id);
+                    const sameTask = normalizeAdvisingCourse(item.topicName) === normalizeAdvisingCourse(task.topicName)
+                        && normalizeAdvisingCourse(item.taskTitle) === normalizeAdvisingCourse(task.title);
+                    return exactTask || sameTask;
+                })
+            : [];
+        const mentor = [...legacyMentor, ...scopedMentor]
+            .map(item => ({ key: item.id, title: item.title, kind: item.kind, url: safeLearningUrl(item.url), source: "mentor",
+                taskTitle: item.taskTitle || "", stageTitle: item.stageTitle || "" }))
+            .filter(item => item.url);
+        task.resources = [...mentor, ...catalog];
+        inferredTaskIndex += 1;
+    }
+    return roadmap;
+}
+
+function diagnosticCoursesForForecast(userId, forecastId) {
+    if (!forecastId) return [];
+    const rows = db.prepare("SELECT course_key, result_json FROM advising_test_results WHERE user_id = ? AND forecast_id = ?")
+        .all(userId, forecastId);
+    const resultMap = new Map(rows.map(row => [String(row.course_key).toUpperCase(), JSON.parse(row.result_json)]));
+    const forecastRow = db.prepare("SELECT forecast_json FROM student_forecasts WHERE id = ? AND user_id = ?").get(forecastId, userId);
+    let forecast = null;
+    try { forecast = forecastRow ? JSON.parse(forecastRow.forecast_json) : null; } catch (_) {}
+    const selectedCourses = Array.isArray(forecast?.courses) ? forecast.courses : [];
+    const courseCodes = new Set([...selectedCourses.map(course => String(course.code || course.courseId || "").toUpperCase()), ...resultMap.keys()]);
+    return [...courseCodes].filter(Boolean).map(courseCode => {
+        const result = resultMap.get(courseCode) || {};
+        const catalogCourse = courseDetails.find(item => String(item.id).toUpperCase() === courseCode);
+        const selectedCourse = selectedCourses.find(item => String(item.code || item.courseId || "").toUpperCase() === courseCode);
+        return {
+            courseId: courseCode,
+            courseName: result.course?.name || selectedCourse?.name || catalogCourse?.name || courseCode,
+            topics: (result.topics || catalogCourse?.chapters?.map(chapter => ({ name: chapter.title, percentage: 100 })) || [])
+                .map(topic => ({ ...topic, resourceKeys: resourceKeysForTopic(courseCode, topic.name) }))
+        };
+    });
+}
+
+function preserveRoadmapTaskContext(roadmap, parentRoadmap, context = {}) {
+    if (!roadmap || !parentRoadmap) return roadmap;
+    const parentTasks = new Map((parentRoadmap.weeks || []).flatMap(week =>
+        (week.tasks || []).map(task => [String(task.id), task])
+    ));
+    for (const week of roadmap.weeks || []) for (const task of week.tasks || []) {
+        const prior = parentTasks.get(String(task.id));
+        if (!prior) continue;
+        if (!task.courseCode) task.courseCode = prior.courseCode || "";
+        if (!task.topicName) task.topicName = prior.topicName || "";
+        if (!task.resourceKeys?.length) task.resourceKeys = prior.resourceKeys || [];
+    }
+    return attachRoadmapResources(roadmap, [], context);
+}
+
+function completedTaskIdsForRoadmap(studentId, roadmapId) {
+    const progressRow = db.prepare("SELECT roadmap_json FROM student_progress WHERE user_id = ?").get(studentId);
+    let progress = null;
+    try { progress = progressRow ? JSON.parse(progressRow.roadmap_json) : null; } catch (_) {}
+    if (!progress || String(progress.roadmapId) !== String(roadmapId)) return [];
+    return (progress.weeks || []).flatMap(week => (week.tasks || [])
+        .filter(task => task.done === true).map(task => String(task.id)));
+}
+
+function preserveCompletedTasksForV2(roadmap, studentId, parentRoadmapId, parentRoadmap) {
+    if (!roadmap?.weeks?.length || !parentRoadmap?.weeks?.length) return roadmap;
+    const doneIds = new Set(completedTaskIdsForRoadmap(studentId, parentRoadmapId));
+    if (!doneIds.size) return roadmap;
+
+    const next = JSON.parse(JSON.stringify(roadmap));
+    const usedCompleted = new Set();
+    parentRoadmap.weeks.forEach((parentWeek, weekIndex) => {
+        const completedTasks = (parentWeek.tasks || []).filter(task => doneIds.has(String(task.id)));
+        if (!completedTasks.length) return;
+        const originalTasks = parentWeek.tasks || [];
+        const weekIsComplete = originalTasks.length > 0 && originalTasks.every(task => doneIds.has(String(task.id)));
+        if (weekIsComplete) {
+            next.weeks[weekIndex] = JSON.parse(JSON.stringify(parentWeek));
+            completedTasks.forEach(task => usedCompleted.add(String(task.id)));
+            return;
+        }
+
+        const targetWeek = next.weeks[weekIndex] || { title: parentWeek.title, subtitle: parentWeek.subtitle, tasks: [] };
+        const proposedTasks = (targetWeek.tasks || []).filter(task => !doneIds.has(String(task.id)));
+        completedTasks.forEach(completedTask => {
+            const originalIndex = originalTasks.findIndex(task => String(task.id) === String(completedTask.id));
+            proposedTasks.splice(Math.min(Math.max(originalIndex, 0), proposedTasks.length), 0,
+                JSON.parse(JSON.stringify(completedTask)));
+            usedCompleted.add(String(completedTask.id));
+        });
+        targetWeek.tasks = proposedTasks;
+        next.weeks[weekIndex] = targetWeek;
+    });
+
+    // A completed task cannot be moved to another week or duplicated by a V2 draft.
+    next.weeks.forEach((week, weekIndex) => {
+        if (!week) return;
+        week.tasks = (week.tasks || []).filter(task => !doneIds.has(String(task.id)) ||
+            (weekIndex < parentRoadmap.weeks.length && (parentRoadmap.weeks[weekIndex].tasks || [])
+                .some(original => String(original.id) === String(task.id))));
+    });
+    return next;
+}
+
+function completedTopicsForUser(userId) {
+    const row = db.prepare("SELECT roadmap_json FROM student_progress WHERE user_id = ?").get(userId);
+    if (!row) return [];
+    let progress;
+    try { progress = JSON.parse(row.roadmap_json); } catch (_) { return []; }
+    const doneIds = new Set((progress.weeks || []).flatMap(week =>
+        (week.tasks || []).filter(task => task.done).map(task => String(task.id))
+    ));
+    const completed = new Map();
+    const source = progress.roadmapId
+        ? db.prepare("SELECT roadmap_json FROM advising_roadmaps WHERE id = ? AND student_id = ?").get(progress.roadmapId, userId)
+        : null;
+    if (source) {
+        try {
+            const roadmap = JSON.parse(source.roadmap_json);
+            for (const week of roadmap.weeks || []) for (const task of week.tasks || []) {
+                if (!doneIds.has(String(task.id)) || !task.courseCode || !task.topicName) continue;
+                const key = `${task.courseCode}::${normalizeAdvisingCourse(task.topicName)}`;
+                completed.set(key, { courseCode: task.courseCode, topicName: task.topicName });
+            }
+        } catch (_) {}
+    }
+    for (const stage of progress.completedHistory || []) for (const task of stage.tasks || []) {
+        if (!task.courseCode || !task.topicName) continue;
+        const key = `${task.courseCode}::${normalizeAdvisingCourse(task.topicName)}`;
+        completed.set(key, { courseCode: task.courseCode, topicName: task.topicName });
+    }
+    return [...completed.values()];
+}
+
+function buildProgressSnapshot(userId, roadmapId, canonicalRoadmap) {
+    const savedRow = db.prepare("SELECT roadmap_json FROM student_progress WHERE user_id = ?").get(userId);
+    let previous = null;
+    try { previous = savedRow ? JSON.parse(savedRow.roadmap_json) : null; } catch (_) {}
+    const sourceRow = previous?.roadmapId
+        ? db.prepare("SELECT roadmap_json FROM advising_roadmaps WHERE id = ? AND student_id = ?").get(previous.roadmapId, userId)
+        : null;
+    let previousCanonical = null;
+    try { previousCanonical = sourceRow ? sanitizeRoadmap(JSON.parse(sourceRow.roadmap_json)) : null; } catch (_) {}
+    const previousSourceTasks = new Map((previousCanonical?.weeks || []).flatMap(week => week.tasks.map(task => [String(task.id), task])));
+    const signature = task => [String(task.courseCode || "").toUpperCase(), normalizeAdvisingCourse(task.topicName), normalizeAdvisingCourse(task.title || task.text)].join("::");
+    const previousDone = new Map((previous?.weeks || []).flatMap(week =>
+        (week.tasks || []).filter(task => task.done).map(task => {
+            const sourceTask = previousSourceTasks.get(String(task.id)) || task;
+            return [signature(sourceTask), task];
+        })
+    ));
+    const newSignatures = new Set(canonicalRoadmap.weeks.flatMap(week => week.tasks.map(signature)));
+    const history = Array.isArray(previous?.completedHistory) ? previous.completedHistory : [];
+    if (previous && Array.isArray(previous.weeks)) {
+        const sourceWeeks = previousCanonical?.weeks || [];
+        previous.weeks.forEach((oldWeek, index) => {
+            const canonicalWeek = sourceWeeks[index] || {};
+            const completedTasks = (oldWeek.tasks || []).filter(task => {
+                if (!task.done) return false;
+                const sourceTask = (canonicalWeek.tasks || []).find(item => String(item.id) === String(task.id)) || task;
+                return !newSignatures.has(signature(sourceTask));
+            }).map(task => {
+                const sourceTask = (canonicalWeek.tasks || []).find(item => String(item.id) === String(task.id)) || {};
+                return {
+                    id: String(task.id), text: String(task.text || sourceTask.title || "Nhiệm vụ đã hoàn thành"),
+                    courseCode: sourceTask.courseCode || task.courseCode || "",
+                    topicName: sourceTask.topicName || task.topicName || "",
+                    completedAt: task.completedAt || null
+                };
+            });
+            if (!completedTasks.length) return;
+            const historyId = `${previous.roadmapId || "legacy"}:stage:${index + 1}`;
+            if (history.some(item => item.id === historyId)) return;
+            history.push({
+                id: historyId,
+                title: String(canonicalWeek.title || oldWeek.title || `Giai đoạn ${index + 1}`),
+                subtitle: String(canonicalWeek.subtitle || oldWeek.subtitle || "Lộ trình trước"),
+                fullyCompleted: (oldWeek.tasks || []).length > 0 && (oldWeek.tasks || []).every(task => task.done),
+                tasks: completedTasks
+            });
+        });
+    }
+    const snapshot = {
+        version: 2,
+        roadmapId,
+        title: canonicalRoadmap.title,
+        goal: canonicalRoadmap.goal,
+        completedHistory: history.slice(-60),
+        weeks: canonicalRoadmap.weeks.map(week => ({
+            title: week.title, subtitle: week.subtitle, duration: "7 ngày",
+            tasks: week.tasks.map(task => {
+                const progress = previousDone.get(signature(task));
+                const wasDone = Boolean(progress);
+                return {
+                    id: task.id, text: task.title, done: wasDone,
+                    completedAt: wasDone ? (progress.completedAt || new Date().toISOString()) : null,
+                    courseCode: task.courseCode || "", topicName: task.topicName || "",
+                    resourceKeys: task.resourceKeys || [], resources: task.resources || []
+                };
+            })
+        }))
+    };
+    return snapshot;
+}
+
+function saveProgressSnapshot(userId, roadmapId, canonicalRoadmap) {
+    const snapshot = buildProgressSnapshot(userId, roadmapId, canonicalRoadmap);
+    db.prepare(`INSERT INTO student_progress (user_id, roadmap_json, updated_at)
+        VALUES (?, ?, datetime('now'))
+        ON CONFLICT(user_id) DO UPDATE SET roadmap_json = excluded.roadmap_json, updated_at = datetime('now')`)
+        .run(userId, JSON.stringify(snapshot));
+    return snapshot;
+}
 
 async function makeQuestionBank(course) {
     const code = String(course.code || "").trim().toUpperCase();
@@ -1991,12 +2515,16 @@ app.post("/api/advising/roadmaps/generate", sameOrigin, limiter, requireAdvising
             predictedScore: Math.round(Number(forecast.courses[index].targetScore) * 10),
             testScore: Math.round(result.earned / result.possible * 100),
             scoreGap: Math.round(result.earned / result.possible * 100) - Math.round(Number(forecast.courses[index].targetScore) * 10),
-            topics: result.topics.map(topic => ({ name: topic.name, score: topic.percentage, priority: topic.percentage < 70 ? "high" : "normal" }))
+            topics: result.topics.map(topic => ({
+                name: topic.name, score: topic.percentage, priority: topic.percentage < 70 ? "high" : "normal",
+                resourceKeys: resourceKeysForTopic(course.key, topic.name)
+            }))
         };
     });
+    const completedTopics = completedTopicsForUser(req.user.id);
     const promptData = {
         currentGPA: forecast.currentGPA, targetGPA: forecast.targetGPA, forecastGPA: forecast.forecastGPA,
-        hoursPerWeek, weeks, learningStyle, courses: analysis
+        hoursPerWeek, weeks, learningStyle, courses: analysis, completedTopics
     };
     const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
@@ -2008,7 +2536,7 @@ app.post("/api/advising/roadmaps/generate", sameOrigin, limiter, requireAdvising
                 method: "POST",
                 headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
                 body: JSON.stringify({
-                    systemInstruction: { parts: [{ text: "Bạn là cố vấn học tập. Dựa đúng vào JSON đầu vào để tạo kế hoạch học tập cá nhân hóa bằng tiếng Việt. Không tự nhận là mentor đã duyệt. Không bịa URL; nếu không biết tài liệu cụ thể, nêu loại tài liệu cần tìm. Trả đúng số tuần. Mỗi tuần phải có tasks là mảng không rỗng, mỗi duration là số nguyên phút từ 15 đến 240. Tổng thời lượng không vượt hoursPerWeek * 60. Chỉ trả JSON hợp lệ theo cấu trúc: {title:string,goal:string,weeks:[{title:string,subtitle:string,checkpoint:string,tasks:[{day:string,title:string,detail:string,duration:number,priority:string,resource:string}]}]}." }] },
+                    systemInstruction: { parts: [{ text: "Bạn là cố vấn học tập. Dựa vào JSON đầu vào để cá nhân hóa môn ưu tiên, nội dung nhiệm vụ, thời lượng và lịch học. Chỉ chọn courseCode và topicName đúng từ courses[].topics; ưu tiên điểm thấp. Nếu completedTopics có môn/chủ đề, xem đó là kiến thức đã học: không xếp lại nhiệm vụ nhập môn giống hệt; chỉ quay lại khi điểm chẩn đoán hiện tại cho thấy cần ôn, và khi đó hãy giao bài vận dụng/nâng cao. Không tự bịa tài liệu/URL. resourceKeys chỉ lấy từ danh sách của chủ đề đã chọn, nếu không có thì để []. Trả đúng số tuần; mỗi tuần có tasks không rỗng; duration 15-240 phút; tổng mỗi tuần không vượt hoursPerWeek*60. Giữ nguyên id khi tạo lại hoặc điều chỉnh một nhiệm vụ đã có. Chỉ trả JSON {title,goal,weeks:[{title,subtitle,checkpoint,tasks:[{id,day,title,detail,duration,priority,resource,courseCode,topicName,resourceKeys}]}]}." }] },
                     contents: [{ role: "user", parts: [{ text: JSON.stringify(promptData) }] }],
                     generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 5000 }
                 }),
@@ -2035,6 +2563,7 @@ app.post("/api/advising/roadmaps/generate", sameOrigin, limiter, requireAdvising
         if (!roadmap || roadmap.weeks.length !== weeks) {
             return res.status(500).json({ message: "Không thể tạo lộ trình từ dữ liệu hiện có. Hãy kiểm tra số giờ và số tuần." });
         }
+        roadmap = attachRoadmapResources(roadmap, analysis);
         const existing = db.prepare("SELECT id FROM advising_roadmaps WHERE student_id = ? AND forecast_id = ? ORDER BY version DESC LIMIT 1")
             .get(req.user.id, forecastId);
         const pending = db.prepare("SELECT 1 FROM advising_roadmaps WHERE student_id = ? AND forecast_id = ? AND status = 'offered'")
@@ -2113,13 +2642,142 @@ app.post("/api/advising/roadmaps/:id/decision", sameOrigin, requireAdvisingUser,
     const tx = db.transaction(() => {
         db.prepare("UPDATE advising_roadmaps SET status = ? WHERE id = ?")
             .run(decision === "accept" ? "accepted" : "rejected", proposal.id);
+        if (decision === "accept") {
+            const assessment = db.prepare(`SELECT recommendation, proposed_target_gpa AS proposedTargetGpa
+                FROM mentor_goal_assessments WHERE roadmap_id = ?`).get(proposal.id);
+            if (assessment?.recommendation === "lower_target" && Number.isFinite(Number(assessment.proposedTargetGpa))) {
+                const forecast = db.prepare("SELECT forecast_json FROM student_forecasts WHERE id = ? AND user_id = ?")
+                    .get(proposal.forecast_id, req.user.id);
+                if (forecast) {
+                    const data = JSON.parse(forecast.forecast_json);
+                    data.targetGPA = Number(assessment.proposedTargetGpa);
+                    db.prepare("UPDATE student_forecasts SET forecast_json = ? WHERE id = ? AND user_id = ?")
+                        .run(JSON.stringify(data), proposal.forecast_id, req.user.id);
+                }
+            }
+        }
         if (decision === "accept" && proposal.parent_id) {
             db.prepare("UPDATE advising_roadmaps SET status = 'archived' WHERE id = ? AND student_id = ?")
                 .run(proposal.parent_id, req.user.id);
         }
     });
     tx();
-    return res.json({ decision, roadmapId: proposal.id });
+    if (decision === "accept") {
+        const canonical = attachRoadmapResources(sanitizeRoadmap(JSON.parse(proposal.roadmap_json)), [],
+            { studentId: req.user.id, roadmapId: proposal.id });
+        if (!canonical) return res.status(500).json({ message: "V2 đã được chấp nhận nhưng không thể tạo bản Tiến độ." });
+        saveProgressSnapshot(req.user.id, proposal.id, canonical);
+    }
+    return res.json({ decision, roadmapId: proposal.id, progressUpdated: decision === "accept" });
+});
+
+function mentorTopicAssignment(mentorId, studentId, courseCode, topicName, taskId = "") {
+    const assigned = db.prepare("SELECT 1 FROM mentor_assignments WHERE student_id = ? AND mentor_id = ?")
+        .get(studentId, mentorId);
+    if (!assigned) return { error: "Sinh viên này chưa được phân công cho bạn.", status: 404 };
+    const row = db.prepare(`SELECT id, roadmap_json FROM advising_roadmaps
+        WHERE student_id = ? AND status IN ('active', 'accepted') ORDER BY version DESC LIMIT 1`).get(studentId);
+    const roadmap = row ? sanitizeRoadmap(JSON.parse(row.roadmap_json)) : null;
+    if (roadmap && !courseCode && !topicName && !taskId) return { roadmap, roadmapId: row.id };
+    const task = roadmap?.weeks.flatMap(week => (week.tasks || []).map(item => ({ ...item, stageTitle: week.title || week.name || week.label || "Giai đoạn học tập" })))
+        .find(item => String(item.id) === String(taskId)
+            && String(item.courseCode || "").toUpperCase() === courseCode
+            && normalizeAdvisingCourse(item.topicName) === normalizeAdvisingCourse(topicName));
+    if (task && completedTaskIdsForRoadmap(studentId, row.id).includes(String(task.id))) {
+        return { error: "Nhiệm vụ này đã hoàn thành. Tài liệu chỉ có thể gắn vào nhiệm vụ chưa hoàn thành.", status: 409 };
+    }
+    return task ? { roadmap, roadmapId: row.id, task } : { error: "Nhiệm vụ này không còn nằm trong lộ trình đang áp dụng.", status: 400 };
+}
+
+app.get("/api/mentor/students/:studentId/resources", requireMentor, function (req, res) {
+    const studentId = Number(req.params.studentId);
+    const assignment = mentorTopicAssignment(req.user.id, studentId, "", "");
+    if (assignment.error && assignment.status === 404) return res.status(404).json({ message: assignment.error });
+    const tasks = (assignment.roadmap?.weeks || []).flatMap(week => (week.tasks || []).map(task => ({
+        taskId: String(task.id), taskTitle: task.title || "", stageTitle: week.title || week.name || week.label || "Giai đoạn học tập",
+        courseCode: String(task.courseCode || "").toUpperCase(), topicName: task.topicName || ""
+    })));
+    const pairs = new Set(tasks.map(task => `${task.courseCode}::${normalizeAdvisingCourse(task.topicName)}`));
+    const scopedIds = new Set(tasks.map(task => task.taskId));
+    const resources = db.prepare(`SELECT id, course_code AS courseCode, topic_name AS topicName,
+        title, kind, url, student_id AS studentId, roadmap_id AS roadmapId, task_id AS taskId,
+        task_title AS taskTitle, stage_title AS stageTitle, created_at AS createdAt
+        FROM mentor_learning_resources ORDER BY created_at DESC`).all()
+        .filter(item => item.studentId === studentId && item.roadmapId === assignment.roadmapId && scopedIds.has(item.taskId)
+            || item.studentId === 0 && pairs.has(`${item.courseCode.toUpperCase()}::${normalizeAdvisingCourse(item.topicName)}`))
+        .map(item => ({ ...item, url: safeLearningUrl(item.url) }));
+    return res.json({ resources });
+});
+
+app.post("/api/mentor/students/:studentId/resources", sameOrigin, requireMentor, function (req, res) {
+    const studentId = Number(req.params.studentId);
+    const courseCode = String(req.body?.courseCode || "").trim().toUpperCase().slice(0, 40);
+    const topicName = String(req.body?.topicName || "").trim().slice(0, 120);
+    const taskId = String(req.body?.taskId || "").trim().slice(0, 100);
+    const title = String(req.body?.title || "").trim().slice(0, 160);
+    const kind = String(req.body?.kind || "").trim().toLowerCase();
+    const url = safeLearningUrl(req.body?.url);
+    if (!courseCode || !topicName || !taskId || title.length < 2 || !["pdf", "video", "link"].includes(kind) || !url) {
+        return res.status(400).json({ message: "Nhập tên, loại tài liệu và URL http/https hợp lệ." });
+    }
+    const assignment = mentorTopicAssignment(req.user.id, studentId, courseCode, topicName, taskId);
+    if (assignment.error) return res.status(assignment.status).json({ message: assignment.error });
+    const id = crypto.randomUUID();
+    db.prepare(`INSERT INTO mentor_learning_resources
+        (id, mentor_id, course_code, topic_name, title, kind, url, student_id, roadmap_id, task_id, task_title, stage_title)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .run(id, req.user.id, courseCode, topicName, title, kind, url, studentId, assignment.roadmapId, taskId,
+            assignment.task.title || "", assignment.task.stageTitle || "");
+    return res.status(201).json({ resource: { id, courseCode, topicName, taskId, taskTitle: assignment.task.title || "",
+        stageTitle: assignment.task.stageTitle || "", title, kind, url } });
+});
+
+app.post("/api/mentor/students/:studentId/resources/upload", sameOrigin, requireMentor,
+    express.raw({ type: ["application/pdf", "video/mp4", "video/webm"], limit: "100mb" }),
+    function (req, res) {
+        const studentId = Number(req.params.studentId);
+        const courseCode = String(req.query.courseCode || "").trim().toUpperCase().slice(0, 40);
+        const topicName = String(req.query.topicName || "").trim().slice(0, 120);
+        const taskId = String(req.query.taskId || "").trim().slice(0, 100);
+        const title = String(req.query.title || "").trim().slice(0, 160);
+        const mime = String(req.headers["content-type"] || "").split(";")[0].toLowerCase();
+        const extension = { "application/pdf": "pdf", "video/mp4": "mp4", "video/webm": "webm" }[mime];
+        if (!extension || !Buffer.isBuffer(req.body) || !req.body.length || title.length < 2) {
+            return res.status(400).json({ message: "Chỉ tải được file PDF, MP4 hoặc WebM hợp lệ (tối đa 100 MB)." });
+        }
+        const assignment = mentorTopicAssignment(req.user.id, studentId, courseCode, topicName, taskId);
+        if (assignment.error) return res.status(assignment.status).json({ message: assignment.error });
+        if (!taskId) return res.status(400).json({ message: "Chọn đúng giai đoạn và nhiệm vụ trước khi thêm tài liệu." });
+        const id = crypto.randomUUID();
+        const filename = `${id}.${extension}`;
+        const uploadDir = path.join(root, "assets", "mentor-materials");
+        const url = `/assets/mentor-materials/${filename}`;
+        fs.mkdirSync(uploadDir, { recursive: true });
+        try {
+            fs.writeFileSync(path.join(uploadDir, filename), req.body, { flag: "wx" });
+            db.prepare(`INSERT INTO mentor_learning_resources
+                (id, mentor_id, course_code, topic_name, title, kind, url, student_id, roadmap_id, task_id, task_title, stage_title)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+                .run(id, req.user.id, courseCode, topicName, title, extension === "pdf" ? "pdf" : "video", url,
+                    studentId, assignment.roadmapId, taskId, assignment.task.title || "", assignment.task.stageTitle || "");
+        } catch (error) {
+            try { fs.unlinkSync(path.join(uploadDir, filename)); } catch (_) {}
+            console.error("Mentor learning resource save failed:", error.name || "Error");
+            return res.status(500).json({ message: "Không lưu được tài liệu trên máy chủ." });
+        }
+        return res.status(201).json({ resource: { id, courseCode, topicName, taskId, taskTitle: assignment.task.title || "",
+            stageTitle: assignment.task.stageTitle || "", title, kind: extension === "pdf" ? "pdf" : "video", url } });
+    }
+);
+
+app.delete("/api/mentor/resources/:id", sameOrigin, requireMentor, function (req, res) {
+    const resource = db.prepare("SELECT url FROM mentor_learning_resources WHERE id = ? AND mentor_id = ?")
+        .get(req.params.id, req.user.id);
+    if (!resource) return res.status(404).json({ message: "Không tìm thấy tài liệu hoặc bạn không có quyền gỡ." });
+    db.prepare("DELETE FROM mentor_learning_resources WHERE id = ? AND mentor_id = ?").run(req.params.id, req.user.id);
+    const uploaded = resource.url.match(/^\/assets\/mentor-materials\/([0-9a-f-]{36}\.(?:pdf|mp4|webm))$/i);
+    if (uploaded) try { fs.unlinkSync(path.join(root, "assets", "mentor-materials", uploaded[1])); } catch (_) {}
+    return res.json({ deleted: true });
 });
 
 app.get("/api/mentor/queue", requireMentor, function (req, res) {
@@ -2129,14 +2787,19 @@ app.get("/api/mentor/queue", requireMentor, function (req, res) {
             AND pending.forecast_id = r.forecast_id AND pending.status = 'offered') AS pendingProposal,
         r.roadmap_json AS roadmap, r.created_at AS createdAt
         FROM mentor_assignments a JOIN users u ON u.id = a.student_id
-        JOIN advising_roadmaps r ON r.student_id = u.id
-        WHERE a.mentor_id = ? AND r.status IN ('active', 'accepted') AND r.id = (
+        LEFT JOIN advising_roadmaps r ON r.id = (
             SELECT id FROM advising_roadmaps r2 WHERE r2.student_id = u.id
                 AND r2.status IN ('active', 'accepted')
             ORDER BY r2.version DESC LIMIT 1
-        ) ORDER BY r.created_at DESC`).all(req.user.id);
+        )
+        WHERE a.mentor_id = ? ORDER BY r.created_at DESC, u.fullname COLLATE NOCASE`).all(req.user.id);
     res.set("Cache-Control", "no-store");
-    return res.json({ students: rows.map(row => ({ ...row, roadmap: JSON.parse(row.roadmap) })) });
+    return res.json({ students: rows.map(row => {
+        const progressRow = db.prepare("SELECT roadmap_json FROM student_progress WHERE user_id = ?").get(row.studentId);
+        let progressRoadmapId = ""; try { progressRoadmapId = progressRow ? JSON.parse(progressRow.roadmap_json).roadmapId : ""; } catch (_) {}
+        const pendingLearningAlerts = progressRoadmapId ? latestLearningAlerts(row.studentId, progressRoadmapId).length : 0;
+        return { ...row, pendingLearningAlerts, roadmap: row.roadmap ? JSON.parse(row.roadmap) : null };
+    }) });
 });
 
 app.get("/api/mentor/students/:studentId/analysis", requireMentor, function (req, res) {
@@ -2153,11 +2816,65 @@ app.get("/api/mentor/students/:studentId/analysis", requireMentor, function (req
         WHERE user_id = ? AND forecast_id = ?`).all(studentId, forecast.id) : [];
     const roadmaps = db.prepare(`SELECT id, version, status, roadmap_json, mentor_note, created_at
         FROM advising_roadmaps WHERE student_id = ? ORDER BY version`).all(studentId);
+    const progressRow = db.prepare("SELECT roadmap_json FROM student_progress WHERE user_id = ?").get(studentId);
+    let progress = null; try { progress = progressRow ? JSON.parse(progressRow.roadmap_json) : null; } catch (_) {}
+    const analysis = Object.fromEntries(results.map(row => [row.course_key, JSON.parse(row.result_json)]));
+    const diagnosticCourses = Object.entries(analysis).map(([courseId, result]) => ({
+        courseId, courseName: result.course?.name || courseId,
+        topics: (result.topics || []).map(topic => ({ ...topic, resourceKeys: resourceKeysForTopic(courseId, topic.name) }))
+    }));
     return res.json({
         forecast: forecast ? JSON.parse(forecast.forecast_json) : null,
-        analysis: Object.fromEntries(results.map(row => [row.course_key, JSON.parse(row.result_json)])),
-        roadmaps: roadmaps.map(row => ({ ...row, roadmap: JSON.parse(row.roadmap_json) }))
+        analysis,
+        roadmaps: roadmaps.map(row => {
+            const roadmap = attachRoadmapResources(sanitizeRoadmap(JSON.parse(row.roadmap_json)),
+                diagnosticCourses.length ? diagnosticCourses : (forecast ? JSON.parse(forecast.forecast_json).courses : []).map(course => ({ courseId: course.code, courseName: course.name, topics: [] })),
+                { studentId, roadmapId: row.id });
+            const doneIds = new Set(String(progress?.roadmapId) === String(row.id) ? completedTaskIdsForRoadmap(studentId, row.id) : []);
+            for (const week of roadmap?.weeks || []) for (const task of week.tasks || []) task.done = doneIds.has(String(task.id));
+            const goalAssessment = db.prepare(`SELECT feasibility, recommendation, rationale,
+                proposed_target_gpa AS proposedTargetGpa, updated_at AS updatedAt
+                FROM mentor_goal_assessments WHERE roadmap_id = ?`).get(row.id) || null;
+            return { ...row, completedTaskIds: [...doneIds], goalAssessment, roadmap };
+        })
     });
+});
+
+app.post("/api/mentor/roadmaps/:id/goal-assessment", sameOrigin, requireMentor, function (req, res) {
+    const roadmap = db.prepare(`SELECT r.id, r.student_id AS studentId, r.forecast_id AS forecastId
+        FROM advising_roadmaps r JOIN mentor_assignments a ON a.student_id = r.student_id
+        WHERE r.id = ? AND a.mentor_id = ? AND r.status IN ('active', 'accepted')`)
+        .get(req.params.id, req.user.id);
+    if (!roadmap) return res.status(404).json({ message: "Không tìm thấy lộ trình đang áp dụng được phân công." });
+    const feasibility = String(req.body?.feasibility || "");
+    const recommendation = String(req.body?.recommendation || "");
+    const rationale = String(req.body?.rationale || "").trim().slice(0, 2000);
+    const target = req.body?.proposedTargetGpa === "" || req.body?.proposedTargetGpa == null
+        ? null : Number(req.body.proposedTargetGpa);
+    if (!["on_track", "at_risk", "unlikely"].includes(feasibility)
+        || !["adjust_future", "lower_target"].includes(recommendation)
+        || rationale.length < 8) {
+        return res.status(400).json({ message: "Chọn mức khả thi, hướng xử lý và ghi lý do tối thiểu 8 ký tự." });
+    }
+    if (recommendation === "lower_target") {
+        const forecast = db.prepare("SELECT forecast_json FROM student_forecasts WHERE id = ? AND user_id = ?")
+            .get(roadmap.forecastId, roadmap.studentId);
+        const current = forecast ? JSON.parse(forecast.forecast_json) : null;
+        if (!Number.isFinite(target) || target < Number(current?.currentGPA || 0) || target >= Number(current?.targetGPA || 0) || target > 4) {
+            return res.status(400).json({ message: "Mục tiêu đề xuất phải thấp hơn mục tiêu hiện tại và không thấp hơn GPA hiện tại." });
+        }
+    } else if (target !== null) {
+        return res.status(400).json({ message: "Chỉ nhập GPA đề xuất khi chọn hướng hạ mục tiêu." });
+    }
+    db.prepare(`INSERT INTO mentor_goal_assessments
+        (roadmap_id, student_id, mentor_id, feasibility, recommendation, rationale, proposed_target_gpa, updated_at, dismissed_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), NULL)
+        ON CONFLICT(roadmap_id) DO UPDATE SET mentor_id = excluded.mentor_id,
+            feasibility = excluded.feasibility, recommendation = excluded.recommendation,
+            rationale = excluded.rationale, proposed_target_gpa = excluded.proposed_target_gpa,
+            updated_at = datetime('now'), dismissed_at = NULL`)
+        .run(roadmap.id, roadmap.studentId, req.user.id, feasibility, recommendation, rationale, target);
+    return res.json({ saved: true, assessment: { feasibility, recommendation, rationale, proposedTargetGpa: target } });
 });
 
 app.post("/api/mentor/roadmaps/:id/suggest-v2", sameOrigin, limiter, requireMentor, async function (req, res) {
@@ -2169,6 +2886,9 @@ app.post("/api/mentor/roadmaps/:id/suggest-v2", sameOrigin, limiter, requireMent
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) return res.status(503).json({ message: "Backend chưa được cấu hình Gemini." });
     const note = String(req.body?.note || "").trim().slice(0, 2000);
+    const goalAssessment = db.prepare(`SELECT feasibility, recommendation, rationale,
+        proposed_target_gpa AS proposedTargetGpa, dismissed_at AS dismissedAt
+        FROM mentor_goal_assessments WHERE roadmap_id = ?`).get(parent.id) || null;
     const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     try {
@@ -2176,8 +2896,9 @@ app.post("/api/mentor/roadmaps/:id/suggest-v2", sameOrigin, limiter, requireMent
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
             body: JSON.stringify({
-                systemInstruction: { parts: [{ text: "Bạn là trợ lý cho mentor. Đề xuất phiên bản V2 dựa trên V1 và ghi chú mentor. Giữ nguyên các dữ kiện kiểm tra, không bịa điểm số hoặc tài liệu URL. Chia đúng số tuần V1, tôn trọng giờ/tuần ghi trong kế hoạch. Chỉ trả JSON hợp lệ có dạng {title,goal,weeks:[{title,subtitle,checkpoint,tasks:[{day,title,detail,duration,priority,resource}]}]}." }] },
-                contents: [{ role: "user", parts: [{ text: JSON.stringify({ v1: JSON.parse(parent.roadmap_json), mentorNote: note }) }] }],
+                systemInstruction: { parts: [{ text: "Bạn là trợ lý cho mentor. Đề xuất phiên bản V2 dựa trên V1, nhận xét và đánh giá tính khả thi của mục tiêu do mentor cung cấp. Nếu mentor đề nghị hạ mục tiêu GPA, cập nhật trường goal để nêu rõ mục tiêu đề xuất; sinh viên chỉ áp dụng khi chấp nhận V2. Nhiệm vụ đã hoàn thành hoặc thuộc tuần đã hoàn thành là bất biến: giữ nguyên tuần, nhiệm vụ, nội dung, mã môn, chủ đề và tài liệu; chỉ điều chỉnh nhiệm vụ chưa hoàn thành. Giữ nguyên id của nhiệm vụ chưa hoàn thành nếu vẫn giữ nguyên; nếu thay đổi hẳn nhiệm vụ, tạo id mới. Giữ đúng courseCode và topicName của nhiệm vụ nếu vẫn dạy cùng chủ đề; nếu đổi chủ đề, chọn code/topicName phù hợp từ lộ trình V1. Giữ nguyên các dữ kiện kiểm tra, không bịa điểm số hoặc tài liệu URL. Chia đúng số tuần V1, tôn trọng giờ/tuần ghi trong kế hoạch. Chỉ trả JSON hợp lệ có dạng {title,goal,weeks:[{title,subtitle,checkpoint,tasks:[{id,courseCode,topicName,day,title,detail,duration,priority,resource}]}]}." }] },
+                contents: [{ role: "user", parts: [{ text: JSON.stringify({ v1: JSON.parse(parent.roadmap_json), mentorNote: note,
+                    goalAssessment, completedTaskIds: completedTaskIdsForRoadmap(parent.student_id, parent.id) }) }] }],
                 generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 5000 }
             }),
             signal: AbortSignal.timeout(60000)
@@ -2186,8 +2907,12 @@ app.post("/api/mentor/roadmaps/:id/suggest-v2", sameOrigin, limiter, requireMent
         const payload = await upstream.json();
         const raw = payload?.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
         if (!raw) return res.status(502).json({ message: "Gemini chưa trả về V2." });
-        const roadmap = sanitizeRoadmap(JSON.parse(raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "")));
-        if (!roadmap || roadmap.weeks.length !== JSON.parse(parent.roadmap_json).weeks.length) return res.status(502).json({ message: "V2 chưa đúng cấu trúc hoặc số tuần của V1." });
+        const parentRoadmap = JSON.parse(parent.roadmap_json);
+        let roadmap = preserveRoadmapTaskContext(sanitizeRoadmap(JSON.parse(raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, ""))),
+            parentRoadmap, { studentId: parent.student_id, roadmapId: parent.id });
+        if (!roadmap || roadmap.weeks.length !== parentRoadmap.weeks.length) return res.status(502).json({ message: "V2 chưa đúng cấu trúc hoặc số tuần của V1." });
+        roadmap = preserveCompletedTasksForV2(roadmap, parent.student_id, parent.id, parentRoadmap);
+        roadmap = attachRoadmapResources(roadmap, [], { studentId: parent.student_id, roadmapId: parent.id });
         return res.json({ roadmap });
     } catch (error) {
         console.error("Mentor V2 suggestion failed:", error.name || "Error");
@@ -2204,9 +2929,19 @@ app.post("/api/mentor/roadmaps/:id/proposal", sameOrigin, requireMentor, functio
     const pending = db.prepare("SELECT 1 FROM advising_roadmaps WHERE student_id = ? AND forecast_id = ? AND status = 'offered'")
         .get(parent.student_id, parent.forecast_id);
     if (pending) return res.status(409).json({ message: "Đã có đề xuất đang chờ sinh viên phản hồi." });
-    const roadmap = sanitizeRoadmap(req.body?.roadmap);
+    const parentRoadmap = JSON.parse(parent.roadmap_json);
+    let roadmap = preserveRoadmapTaskContext(sanitizeRoadmap(req.body?.roadmap), parentRoadmap,
+        { studentId: parent.student_id, roadmapId: parent.id });
     const note = String(req.body?.note || "").trim().slice(0, 2000);
     if (!roadmap || note.length < 5) return res.status(400).json({ message: "Cần lộ trình hợp lệ và nhận xét mentor tối thiểu 5 ký tự." });
+    if (roadmap.weeks.length !== parentRoadmap.weeks.length) return res.status(400).json({ message: "V2 cần giữ nguyên số tuần để bảo vệ phần đã hoàn thành." });
+    roadmap = preserveCompletedTasksForV2(roadmap, parent.student_id, parent.id, parentRoadmap);
+    roadmap = attachRoadmapResources(roadmap, [], { studentId: parent.student_id, roadmapId: parent.id });
+    const goalAssessment = db.prepare(`SELECT feasibility, recommendation, rationale,
+        proposed_target_gpa AS proposedTargetGpa FROM mentor_goal_assessments WHERE roadmap_id = ?`).get(parent.id) || null;
+    if (goalAssessment?.recommendation === "lower_target") {
+        roadmap.goal = `Mục tiêu GPA đề xuất: ${Number(goalAssessment.proposedTargetGpa).toFixed(2)}/4. ${roadmap.goal || ""}`.trim();
+    }
     const version = db.prepare("SELECT COALESCE(MAX(version), 0) + 1 AS version FROM advising_roadmaps WHERE student_id = ? AND forecast_id = ?")
         .get(parent.student_id, parent.forecast_id).version;
     const id = crypto.randomUUID();
@@ -2214,6 +2949,13 @@ app.post("/api/mentor/roadmaps/:id/proposal", sameOrigin, requireMentor, functio
         (id, student_id, forecast_id, version, parent_id, status, roadmap_json, mentor_id, mentor_note)
         VALUES (?, ?, ?, ?, ?, 'offered', ?, ?, ?)`)
         .run(id, parent.student_id, parent.forecast_id, version, parent.id, JSON.stringify(roadmap), req.user.id, note);
+    if (goalAssessment) {
+        db.prepare(`INSERT INTO mentor_goal_assessments
+            (roadmap_id, student_id, mentor_id, feasibility, recommendation, rationale, proposed_target_gpa, dismissed_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+            .run(id, parent.student_id, req.user.id, goalAssessment.feasibility, goalAssessment.recommendation,
+                goalAssessment.rationale, goalAssessment.proposedTargetGpa, goalAssessment.dismissedAt);
+    }
     return res.status(201).json({ roadmapId: id, version, status: "offered" });
 });
 
@@ -2298,41 +3040,422 @@ app.put("/api/advising/session", sameOrigin, requireAdvisingUser, function (req,
 app.get("/api/progress/roadmap", requireAdvisingUser, function (req, res) {
     const row = db.prepare("SELECT roadmap_json, updated_at FROM student_progress WHERE user_id = ?")
         .get(req.user.id);
+    let roadmap = row ? JSON.parse(row.roadmap_json) : null;
+    if (roadmap?.roadmapId) {
+        const acceptedChild = db.prepare(`SELECT id, roadmap_json FROM advising_roadmaps
+            WHERE student_id = ? AND parent_id = ? AND status = 'accepted' ORDER BY version DESC LIMIT 1`)
+            .get(req.user.id, roadmap.roadmapId);
+        if (acceptedChild) {
+            const canonical = attachRoadmapResources(sanitizeRoadmap(JSON.parse(acceptedChild.roadmap_json)), [],
+                { studentId: req.user.id, roadmapId: acceptedChild.id });
+            if (canonical) roadmap = saveProgressSnapshot(req.user.id, acceptedChild.id, canonical);
+        }
+        const source = db.prepare(`SELECT roadmap_json, forecast_id AS forecastId FROM advising_roadmaps
+            WHERE id = ? AND student_id = ?`).get(roadmap.roadmapId, req.user.id);
+        const goalAssessment = db.prepare(`SELECT feasibility, recommendation, rationale,
+            roadmap_id AS roadmapId, proposed_target_gpa AS proposedTargetGpa, updated_at AS updatedAt
+            FROM mentor_goal_assessments WHERE roadmap_id = ? AND dismissed_at IS NULL`).get(roadmap.roadmapId)
+            || db.prepare(`SELECT a.roadmap_id AS roadmapId, a.feasibility, a.recommendation, a.rationale,
+                a.proposed_target_gpa AS proposedTargetGpa, a.updated_at AS updatedAt
+                FROM mentor_goal_assessments a JOIN advising_roadmaps r ON r.id = a.roadmap_id
+                WHERE r.student_id = ? AND r.status IN ('accepted', 'active') AND a.dismissed_at IS NULL
+                ORDER BY r.version DESC LIMIT 1`).get(req.user.id) || null;
+        roadmap.goalAssessment = goalAssessment;
+        const diagnostics = source ? diagnosticCoursesForForecast(req.user.id, source.forecastId) : [];
+        const canonical = source ? attachRoadmapResources(sanitizeRoadmap(JSON.parse(source.roadmap_json)), diagnostics,
+            { studentId: req.user.id, roadmapId: source.id }) : null;
+        if (canonical && Array.isArray(roadmap.weeks)) {
+            const progressById = new Map(roadmap.weeks.flatMap(week =>
+                (week.tasks || []).map(task => [String(task.id), task])
+            ));
+            const canonicalTasks = new Map(canonical.weeks.flatMap(week => week.tasks.map(task => [String(task.id), task])));
+            const taskSignature = task => [String(task.courseCode || "").toUpperCase(),
+                normalizeAdvisingCourse(task.topicName), normalizeAdvisingCourse(task.title || task.text)].join("::");
+            const canonicalTasksBySignature = new Map(canonical.weeks.flatMap(week => week.tasks.map(task => [taskSignature(task), task])));
+            roadmap.weeks = roadmap.weeks.map(week => ({
+                ...week,
+                tasks: (week.tasks || []).map(task => {
+                    const current = canonicalTasks.get(String(task.id)) || canonicalTasksBySignature.get(taskSignature(task));
+                    const saved = progressById.get(String(task.id));
+                    return current ? {
+                        ...task, courseCode: current.courseCode, topicName: current.topicName,
+                        resourceKeys: current.resourceKeys, resources: current.resources,
+                        done: Boolean(saved?.done)
+                    } : task;
+                })
+            }));
+        }
+    }
     res.set("Cache-Control", "no-store");
-    return res.json({ roadmap: row ? JSON.parse(row.roadmap_json) : null, updatedAt: row?.updated_at || null });
+    return res.json({ roadmap, updatedAt: db.prepare("SELECT updated_at FROM student_progress WHERE user_id = ?").get(req.user.id)?.updated_at || row?.updated_at || null });
+});
+
+app.post("/api/progress/roadmap/:roadmapId/goal-assessment/dismiss", sameOrigin, requireAdvisingUser, function (req, res) {
+    const result = db.prepare(`UPDATE mentor_goal_assessments SET dismissed_at = datetime('now')
+        WHERE roadmap_id = ? AND student_id = ?`).run(String(req.params.roadmapId || ""), req.user.id);
+    if (!result.changes) return res.status(404).json({ message: "Không tìm thấy cảnh báo của lộ trình này." });
+    return res.json({ dismissed: true });
 });
 
 app.put("/api/progress/roadmap", sameOrigin, requireAdvisingUser, function (req, res) {
     const roadmapId = String(req.body?.roadmapId || "");
-    const source = db.prepare(`SELECT roadmap_json FROM advising_roadmaps
+    const source = db.prepare(`SELECT roadmap_json, forecast_id AS forecastId FROM advising_roadmaps
         WHERE id = ? AND student_id = ? AND status IN ('active', 'accepted')`).get(roadmapId, req.user.id);
     if (!source) return res.status(403).json({ message: "Chỉ lộ trình V1 hoặc V2 đang áp dụng mới được đồng bộ tiến độ." });
-    const canonical = JSON.parse(source.roadmap_json);
+    const diagnostics = diagnosticCoursesForForecast(req.user.id, source.forecastId);
+    const canonical = attachRoadmapResources(sanitizeRoadmap(JSON.parse(source.roadmap_json)), diagnostics,
+        { studentId: req.user.id, roadmapId: source.id });
     const progressInput = req.body?.progress;
     if (!progressInput || !Array.isArray(progressInput.weeks)) {
         return res.status(400).json({ message: "Dữ liệu tiến độ không hợp lệ." });
     }
-    const progressById = new Map(progressInput.weeks.flatMap(week =>
-        (Array.isArray(week.tasks) ? week.tasks : []).map(task => [String(task.id), task])
-    ));
-    const roadmap = {
-        version: 1,
-        roadmapId,
-        title: canonical.title,
-        weeks: canonical.weeks.map(week => ({
-            title: week.title, subtitle: week.subtitle, duration: "7 ngày",
-            tasks: week.tasks.map(task => {
-                const progress = progressById.get(task.id);
-                const done = Boolean(progress?.done);
-                return { id: task.id, text: task.title, done, completedAt: done ? (progress.completedAt || new Date().toISOString()) : null };
-            })
-        }))
-    };
-    db.prepare(`INSERT INTO student_progress (user_id, roadmap_json, updated_at)
-        VALUES (?, ?, datetime('now'))
-        ON CONFLICT(user_id) DO UPDATE SET roadmap_json = excluded.roadmap_json, updated_at = datetime('now')`)
-        .run(req.user.id, JSON.stringify(roadmap));
-    return res.json({ saved: true });
+    const roadmap = saveProgressSnapshot(req.user.id, roadmapId, canonical);
+    if (req.body?.replace !== true) {
+        const submitted = new Map(progressInput.weeks.flatMap(week => Array.isArray(week?.tasks)
+            ? week.tasks.filter(task => task && typeof task.id === "string").map(task => [task.id, task]) : []));
+        for (const week of roadmap.weeks) for (const task of week.tasks) {
+            const saved = submitted.get(task.id);
+            if (!saved) continue;
+            task.done = saved.done === true;
+            task.completedAt = task.done ? (String(saved.completedAt || "").slice(0, 40) || new Date().toISOString()) : null;
+        }
+    }
+    db.prepare("UPDATE student_progress SET roadmap_json = ?, updated_at = datetime('now') WHERE user_id = ?")
+        .run(JSON.stringify(roadmap), req.user.id);
+    return res.json({ saved: true, preservedHistory: roadmap.completedHistory.length });
+});
+
+function currentProgressTask(userId, taskId) {
+    const row = db.prepare("SELECT roadmap_json FROM student_progress WHERE user_id = ?").get(userId);
+    if (!row) return null;
+    try {
+        const progress = JSON.parse(row.roadmap_json);
+        const task = (progress.weeks || []).flatMap(week => week.tasks || []).find(item => String(item.id) === String(taskId));
+        if (!task) return null;
+        const sourceRow = progress.roadmapId ? db.prepare("SELECT roadmap_json, forecast_id AS forecastId FROM advising_roadmaps WHERE id = ? AND student_id = ?").get(progress.roadmapId, userId) : null;
+        let canonicalTask = null;
+        try {
+            const diagnostics = sourceRow ? diagnosticCoursesForForecast(userId, sourceRow.forecastId) : [];
+            const canonical = sourceRow ? attachRoadmapResources(sanitizeRoadmap(JSON.parse(sourceRow.roadmap_json)), diagnostics,
+                { studentId: userId, roadmapId: progress.roadmapId }) : null;
+            canonicalTask = canonical?.weeks.flatMap(week => week.tasks).find(item => String(item.id) === String(taskId)) || null;
+        } catch (_) {}
+        return { roadmapId: progress.roadmapId, task: {
+            ...task, courseCode: task.courseCode || canonicalTask?.courseCode || "",
+            topicName: task.topicName || canonicalTask?.topicName || ""
+        } };
+    } catch (_) { return null; }
+}
+
+function safeProgressQuiz(input) {
+    const questions = input?.questions;
+    if (!Array.isArray(questions) || questions.length !== 5) return null;
+    const normalized = questions.map((question, index) => ({
+        id: String(question?.id || `q${index + 1}`).slice(0, 40),
+        skill: String(question?.skill || "Kiến thức trọng tâm").trim().slice(0, 80),
+        prompt: String(question?.prompt || "").trim().slice(0, 500),
+        options: Array.isArray(question?.options) ? question.options.map(value => String(value).trim().slice(0, 240)) : [],
+        answerIndex: Number(question?.answerIndex),
+        explanation: String(question?.explanation || "").trim().slice(0, 500)
+    }));
+    if (normalized.some(question => !question.prompt || question.options.length !== 4 || question.options.some(option => !option)
+        || !Number.isInteger(question.answerIndex) || question.answerIndex < 0 || question.answerIndex > 3 || !question.explanation)) return null;
+    if (new Set(normalized.map(question => question.id)).size !== normalized.length) return null;
+    return { questions: normalized };
+}
+
+async function ensureProgressQuiz(task) {
+    const courseCode = String(task.courseCode || "").trim().toUpperCase().slice(0, 40);
+    const topicName = String(task.topicName || task.text || "").trim().slice(0, 120);
+    const topicKey = normalizeAdvisingCourse(topicName);
+    if (!topicKey) throw new Error("Nhiệm vụ chưa có mã chủ đề để tạo bài kiểm tra.");
+    const cached = courseCode ? db.prepare("SELECT id, questions_json FROM progress_learning_quizzes WHERE course_code = ? AND topic_key = ?").get(courseCode, topicKey) : null;
+    if (cached) return { quizId: cached.id, questions: JSON.parse(cached.questions_json).questions };
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) throw new Error("Backend chưa được cấu hình GEMINI_API_KEY để tạo bài kiểm tra.");
+    const course = courseDetails.find(item => String(item.id).toUpperCase() === courseCode);
+    const keys = resourceKeysForTopic(courseCode, topicName);
+    const lessons = keys.map(key => learningResourceIndex.get(key)).filter(Boolean).map(item => `${item.chapterTitle} · ${item.lessonTitle}`);
+    const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const upstream = await fetch(endpoint, {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify({
+            systemInstruction: { parts: [{ text: "Bạn soạn bài tự kiểm tra sau khi học một chủ đề đại học. Viết chính xác, tiếng Việt, 5 câu trắc nghiệm 4 lựa chọn, một đáp án đúng mỗi câu, không dùng câu mơ hồ. Câu hỏi phải kiểm tra kiến thức/vận dụng vừa học; không hỏi thông tin ngoài chủ đề. Trả lời duy nhất JSON {questions:[{id,skill,prompt,options:[a,b,c,d],answerIndex,explanation}]}. Đáp án và giải thích được chấm ở backend, không ghi gợi ý lộ đáp án vào prompt/options." }] },
+            contents: [{ role: "user", parts: [{ text: JSON.stringify({ courseCode, courseName: course?.name || task.text, topicName, lessonTitles: lessons, taskTitle: task.text, taskDetail: task.detail || "", instruction: "Tạo bài luyện tập chẩn đoán ngắn, dùng được sau khi xem tài liệu." }) }] }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.15, maxOutputTokens: 4500 }
+        }),
+        signal: AbortSignal.timeout(60000)
+    });
+    if (!upstream.ok) throw new Error(`Gemini chưa tạo được bài tự kiểm tra (HTTP ${upstream.status}).`);
+    const payload = await upstream.json();
+    const raw = payload?.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
+    if (!raw) throw new Error("Gemini chưa trả bài tự kiểm tra.");
+    const quiz = safeProgressQuiz(JSON.parse(raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "")));
+    if (!quiz) throw new Error("Bài Gemini tạo chưa đủ 5 câu hoặc sai cấu trúc. Thử tạo lại sau.");
+    const quizId = crypto.randomUUID();
+    db.prepare(`INSERT INTO progress_learning_quizzes (id, course_code, topic_key, topic_name, questions_json)
+        VALUES (?, ?, ?, ?, ?) ON CONFLICT(course_code, topic_key) DO NOTHING`)
+        .run(quizId, courseCode, topicKey, topicName, JSON.stringify(quiz));
+    const saved = db.prepare("SELECT id, questions_json FROM progress_learning_quizzes WHERE course_code = ? AND topic_key = ?").get(courseCode, topicKey);
+    return { quizId: saved.id, questions: JSON.parse(saved.questions_json).questions };
+}
+
+app.get("/api/progress/tasks/:taskId/check", requireAdvisingUser, async function (req, res) {
+    const current = currentProgressTask(req.user.id, req.params.taskId);
+    if (!current) return res.status(404).json({ message: "Nhiệm vụ không thuộc lộ trình đang áp dụng." });
+    try {
+        const quiz = await ensureProgressQuiz(current.task);
+        return res.json({ quizId: quiz.quizId, taskId: String(req.params.taskId),
+            questions: quiz.questions.map(({ id, skill, prompt, options }) => ({ id, skill, prompt, options })) });
+    } catch (error) {
+        console.error("Progress learning quiz generation failed:", error.message || error.name || "Error");
+        return res.status(502).json({ message: error.message || "Không thể tạo bài kiểm tra." });
+    }
+});
+
+app.post("/api/progress/tasks/:taskId/check", sameOrigin, requireAdvisingUser, function (req, res) {
+    const current = currentProgressTask(req.user.id, req.params.taskId);
+    if (!current) return res.status(404).json({ message: "Nhiệm vụ không thuộc lộ trình đang áp dụng." });
+    const quiz = db.prepare("SELECT id, course_code AS courseCode, topic_key AS topicKey, questions_json FROM progress_learning_quizzes WHERE id = ?").get(String(req.body?.quizId || ""));
+    if (!quiz) return res.status(404).json({ message: "Không tìm thấy bài kiểm tra. Hãy tải lại câu hỏi." });
+    const currentCourse = String(current.task.courseCode || "").toUpperCase();
+    const currentTopic = normalizeAdvisingCourse(current.task.topicName || current.task.text);
+    if (quiz.courseCode !== currentCourse || quiz.topicKey !== currentTopic) return res.status(403).json({ message: "Bài kiểm tra này không thuộc môn/chủ đề của nhiệm vụ." });
+    const questions = JSON.parse(quiz.questions_json).questions;
+    const answers = req.body?.answers;
+    if (!answers || typeof answers !== "object" || Array.isArray(answers)
+        || questions.some(question => !Number.isInteger(answers[question.id]) || answers[question.id] < 0 || answers[question.id] > 3)) {
+        return res.status(400).json({ message: "Hãy chọn đáp án cho đủ 5 câu." });
+    }
+    const correct = questions.filter(question => answers[question.id] === question.answerIndex);
+    const score = Math.round(correct.length / questions.length * 100);
+    const weakAreas = [...new Set(questions.filter(question => answers[question.id] !== question.answerIndex).map(question => question.skill))];
+    const attemptId = crypto.randomUUID();
+    db.prepare(`INSERT INTO progress_learning_attempts
+        (id, quiz_id, user_id, roadmap_id, task_id, score, correct_count, total_count, answers_json, weak_areas_json, alert_status)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .run(attemptId, quiz.id, req.user.id, current.roadmapId, String(req.params.taskId), score, correct.length,
+            questions.length, JSON.stringify(answers), JSON.stringify(weakAreas), score < 70 ? "pending" : "not_required");
+    return res.json({ attemptId, score, correctCount: correct.length, totalCount: questions.length,
+        mentorAlert: score < 70, weakAreas,
+        review: questions.map(question => ({ id: question.id, skill: question.skill, prompt: question.prompt,
+            options: question.options, selectedIndex: answers[question.id], correctIndex: question.answerIndex,
+            explanation: question.explanation })) });
+});
+
+app.get("/api/progress/learning-attempts", requireAdvisingUser, function (req, res) {
+    const row = db.prepare("SELECT roadmap_json FROM student_progress WHERE user_id = ?").get(req.user.id);
+    let roadmapId = ""; try { roadmapId = row ? JSON.parse(row.roadmap_json).roadmapId : ""; } catch (_) {}
+    if (!roadmapId) return res.json({ attempts: [] });
+    const rows = db.prepare(`SELECT a.id, a.task_id AS taskId, a.score, a.correct_count AS correctCount,
+        a.total_count AS totalCount, a.answers_json AS answers, a.weak_areas_json AS weakAreas,
+        a.alert_status AS alertStatus, a.submitted_at AS submittedAt, q.questions_json AS quiz
+        FROM progress_learning_attempts a JOIN progress_learning_quizzes q ON q.id = a.quiz_id
+        WHERE a.user_id = ? AND a.roadmap_id = ? ORDER BY a.submitted_at DESC, a.rowid DESC`).all(req.user.id, roadmapId);
+    const latest = new Map();
+    rows.forEach(row => { if (!latest.has(row.taskId)) {
+        const questions = JSON.parse(row.quiz).questions; const answers = JSON.parse(row.answers);
+        latest.set(row.taskId, { id: row.id, taskId: row.taskId, score: row.score, correctCount: row.correctCount,
+            totalCount: row.totalCount, weakAreas: JSON.parse(row.weakAreas), alertStatus: row.alertStatus,
+            submittedAt: row.submittedAt, review: questions.map(question => ({ id: question.id, skill: question.skill,
+                prompt: question.prompt, options: question.options, selectedIndex: answers[question.id],
+                correctIndex: question.answerIndex, explanation: question.explanation })) });
+    } });
+    return res.json({ attempts: [...latest.values()] });
+});
+
+function latestLearningAlerts(userId, roadmapId) {
+    const rows = db.prepare(`SELECT a.id, a.task_id AS taskId, a.score, a.correct_count AS correctCount,
+        a.total_count AS totalCount, a.weak_areas_json AS weakAreas, a.submitted_at AS submittedAt,
+        a.alert_status AS alertStatus, q.course_code AS courseCode, q.topic_name AS topicName
+        FROM progress_learning_attempts a JOIN progress_learning_quizzes q ON q.id = a.quiz_id
+        WHERE a.user_id = ? AND a.roadmap_id = ? ORDER BY a.submitted_at DESC, a.rowid DESC`).all(userId, roadmapId);
+    const latest = new Map();
+    rows.forEach(row => { if (!latest.has(row.taskId)) latest.set(row.taskId, row); });
+    const progressRow = db.prepare("SELECT roadmap_json FROM student_progress WHERE user_id = ?").get(userId);
+    let taskMap = new Map();
+    try {
+        const progress = progressRow ? JSON.parse(progressRow.roadmap_json) : null;
+        if (progress?.roadmapId === roadmapId) taskMap = new Map((progress.weeks || []).flatMap(week => (week.tasks || []).map(task => [String(task.id), task])));
+    } catch (_) {}
+    return [...latest.values()].filter(row => row.alertStatus === "pending" && row.score < 70).map(row => ({
+        ...row, weakAreas: JSON.parse(row.weakAreas), taskTitle: taskMap.get(String(row.taskId))?.text || row.topicName
+    }));
+}
+
+app.get("/api/mentor/students/:studentId/learning-alerts", requireMentor, function (req, res) {
+    const studentId = Number(req.params.studentId);
+    const assigned = db.prepare("SELECT 1 FROM mentor_assignments WHERE student_id = ? AND mentor_id = ?").get(studentId, req.user.id);
+    if (!assigned) return res.status(404).json({ message: "Sinh viên này chưa được phân công cho bạn." });
+    const row = db.prepare("SELECT roadmap_json FROM student_progress WHERE user_id = ?").get(studentId);
+    let roadmapId = ""; try { roadmapId = row ? JSON.parse(row.roadmap_json).roadmapId : ""; } catch (_) {}
+    return res.json({ alerts: roadmapId ? latestLearningAlerts(studentId, roadmapId) : [] });
+});
+
+app.post("/api/mentor/learning-alerts/:id/review", sameOrigin, requireMentor, function (req, res) {
+    const attempt = db.prepare("SELECT user_id AS userId, roadmap_id AS roadmapId FROM progress_learning_attempts WHERE id = ? AND alert_status = 'pending'").get(req.params.id);
+    if (!attempt) return res.status(404).json({ message: "Cảnh báo không còn chờ xử lý." });
+    const assigned = db.prepare("SELECT 1 FROM mentor_assignments WHERE student_id = ? AND mentor_id = ?").get(attempt.userId, req.user.id);
+    if (!assigned) return res.status(403).json({ message: "Bạn không được phân công hướng dẫn sinh viên này." });
+    const note = String(req.body?.note || "").trim().slice(0, 2000);
+    db.prepare("UPDATE progress_learning_attempts SET alert_status = 'reviewed', mentor_note = ?, reviewed_at = datetime('now') WHERE id = ?")
+        .run(note, req.params.id);
+    return res.json({ reviewed: true });
+});
+
+function safeSubmissionArtifactUrl(value) {
+    const raw = String(value || "").trim();
+    if (!raw) return "";
+    try {
+        const url = new URL(raw);
+        return ["http:", "https:"].includes(url.protocol) && !url.username && !url.password ? url.href : "";
+    } catch (_) { return ""; }
+}
+
+function makeProgressSubmission(userId, taskId, body, fileMeta = null) {
+    const current = currentProgressTask(userId, taskId);
+    if (!current) return { error: "Nhiệm vụ không thuộc lộ trình Tiến độ đang áp dụng.", status: 404 };
+    const responseText = String(body.responseText || "").trim().slice(0, 5000);
+    const artifactUrl = safeSubmissionArtifactUrl(body.artifactUrl);
+    if (!responseText && !artifactUrl && !fileMeta) return { error: "Hãy ghi kết quả/nhận xét hoặc đính kèm đường dẫn hay tệp bài làm.", status: 400 };
+    if (body.artifactUrl && !artifactUrl) return { error: "Đường dẫn bài làm phải là liên kết http/https hợp lệ.", status: 400 };
+    const id = fileMeta?.id || crypto.randomUUID();
+    const mentorAssignment = db.prepare("SELECT mentor_id FROM mentor_assignments WHERE student_id = ?").get(userId);
+    const fileData = fileMeta ? fileMeta.data : null;
+    const fileName = fileMeta ? fileMeta.name : "";
+    const fileMime = fileMeta ? fileMeta.mime : "";
+    db.prepare(`INSERT INTO progress_task_submissions
+        (id, user_id, roadmap_id, task_id, task_title, course_code, topic_name, response_text, artifact_url, file_data, file_name, file_mime)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .run(id, userId, current.roadmapId, String(taskId), String(current.task.text || "Nhiệm vụ").slice(0, 180),
+            String(current.task.courseCode || "").slice(0, 40), String(current.task.topicName || "").slice(0, 120),
+            responseText, artifactUrl, fileData, fileName, fileMime);
+    return { submission: {
+        id, taskId: String(taskId), taskTitle: String(current.task.text || "Nhiệm vụ"),
+        courseCode: current.task.courseCode || "", topicName: current.task.topicName || "",
+        responseText, artifactUrl, fileName, status: "submitted", score: null, mentorFeedback: "", submittedAt: new Date().toISOString(),
+        mentorAssigned: Boolean(mentorAssignment)
+    } };
+}
+
+app.get("/api/progress/submissions", requireAdvisingUser, function (req, res) {
+    const mentorAssigned = Boolean(db.prepare("SELECT 1 FROM mentor_assignments WHERE student_id = ?").get(req.user.id));
+    const progress = db.prepare("SELECT roadmap_json FROM student_progress WHERE user_id = ?").get(req.user.id);
+    const roadmapId = progress ? (() => { try { return JSON.parse(progress.roadmap_json).roadmapId; } catch (_) { return ""; } })() : "";
+    if (!roadmapId) return res.json({ submissions: [], mentorAssigned });
+    const rows = db.prepare(`SELECT id, task_id AS taskId, task_title AS taskTitle, course_code AS courseCode,
+        topic_name AS topicName, response_text AS responseText, artifact_url AS artifactUrl, file_name AS fileName,
+        file_mime AS fileMime, status, score, mentor_feedback AS mentorFeedback, submitted_at AS submittedAt,
+        reviewed_at AS reviewedAt FROM progress_task_submissions WHERE user_id = ? AND roadmap_id = ?
+        ORDER BY submitted_at DESC, rowid DESC`).all(req.user.id, roadmapId);
+    const latest = new Map();
+    rows.forEach(row => { if (!latest.has(row.taskId)) latest.set(row.taskId, {
+        ...row, fileUrl: row.fileName ? `/api/progress/submissions/${encodeURIComponent(row.id)}/file` : ""
+    }); });
+    return res.json({ submissions: [...latest.values()], mentorAssigned });
+});
+
+app.post("/api/progress/tasks/:taskId/submissions", sameOrigin, requireAdvisingUser, function (req, res) {
+    const result = makeProgressSubmission(req.user.id, req.params.taskId, req.body || {});
+    if (result.error) return res.status(result.status).json({ message: result.error });
+    return res.status(201).json(result);
+});
+
+app.post("/api/progress/tasks/:taskId/submissions/file", sameOrigin, requireAdvisingUser,
+    express.raw({ type: ["application/pdf", "image/png", "image/jpeg", "text/plain"], limit: "10mb" }),
+    function (req, res) {
+        const mime = String(req.headers["content-type"] || "").split(";")[0].toLowerCase();
+        const extension = { "application/pdf": "pdf", "image/png": "png", "image/jpeg": "jpg", "text/plain": "txt" }[mime];
+        if (!extension || !Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ message: "Chỉ nhận PDF, ảnh PNG/JPG hoặc tệp TXT tối đa 10 MB." });
+        const filenameInput = String(req.query.fileName || "bai-lam").split(/[\\/]/).pop();
+        const fileName = filenameInput.replace(/[^\p{L}\p{N}._ -]/gu, "_").slice(0, 120) || `bai-lam.${extension}`;
+        const id = crypto.randomUUID();
+        const result = makeProgressSubmission(req.user.id, req.params.taskId, req.query, { id, data: req.body, name: fileName, mime });
+        if (result.error) return res.status(result.status).json({ message: result.error });
+        result.submission.fileUrl = `/api/progress/submissions/${encodeURIComponent(id)}/file`;
+        return res.status(201).json(result);
+    }
+);
+
+app.get("/api/progress/submissions/:id/file", requireAdvisingUser, function (req, res) {
+    const submission = db.prepare("SELECT user_id AS userId, file_data AS fileData, file_name AS fileName, file_mime AS fileMime FROM progress_task_submissions WHERE id = ?").get(req.params.id);
+    if (!submission || !submission.fileData) return res.status(404).json({ message: "Không tìm thấy tệp bài làm." });
+    if (submission.userId !== req.user.id) {
+        const assigned = req.user.role === "mentor" && db.prepare("SELECT 1 FROM mentor_assignments WHERE student_id = ? AND mentor_id = ?").get(submission.userId, req.user.id);
+        if (!assigned) return res.status(403).json({ message: "Bạn không có quyền xem tệp này." });
+    }
+    res.set("Cache-Control", "private, no-store");
+    res.set("X-Content-Type-Options", "nosniff");
+    res.type(submission.fileMime || "application/octet-stream");
+    res.set("Content-Disposition", `inline; filename*=UTF-8''${encodeURIComponent(submission.fileName || "bai-lam")}`);
+    return res.send(submission.fileData);
+});
+
+app.get("/api/mentor/students/:studentId/submissions", requireMentor, function (req, res) {
+    const studentId = Number(req.params.studentId);
+    const assigned = db.prepare("SELECT 1 FROM mentor_assignments WHERE student_id = ? AND mentor_id = ?").get(studentId, req.user.id);
+    if (!assigned) return res.status(404).json({ message: "Sinh viên này chưa được phân công cho bạn." });
+    const progress = db.prepare("SELECT roadmap_json FROM student_progress WHERE user_id = ?").get(studentId);
+    let roadmapId = ""; try { roadmapId = progress ? JSON.parse(progress.roadmap_json).roadmapId : ""; } catch (_) {}
+    if (!roadmapId) return res.json({ submissions: [] });
+    const rows = db.prepare(`SELECT id, task_id AS taskId, task_title AS taskTitle, course_code AS courseCode,
+        topic_name AS topicName, response_text AS responseText, artifact_url AS artifactUrl, file_name AS fileName,
+        status, score, mentor_feedback AS mentorFeedback, submitted_at AS submittedAt, reviewed_at AS reviewedAt
+        FROM progress_task_submissions WHERE user_id = ? AND roadmap_id = ? ORDER BY submitted_at DESC, rowid DESC`).all(studentId, roadmapId);
+    const latest = new Map();
+    rows.forEach(row => { if (!latest.has(row.taskId)) latest.set(row.taskId, {
+        ...row, fileUrl: row.fileName ? `/api/progress/submissions/${encodeURIComponent(row.id)}/file` : ""
+    }); });
+    return res.json({ submissions: [...latest.values()] });
+});
+
+app.post("/api/mentor/submissions/:id/review", sameOrigin, requireMentor, function (req, res) {
+    const submission = db.prepare("SELECT * FROM progress_task_submissions WHERE id = ?").get(req.params.id);
+    if (!submission) return res.status(404).json({ message: "Không tìm thấy bài nộp." });
+    const assigned = db.prepare("SELECT 1 FROM mentor_assignments WHERE student_id = ? AND mentor_id = ?").get(submission.user_id, req.user.id);
+    if (!assigned) return res.status(403).json({ message: "Bạn không được phân công hướng dẫn sinh viên này." });
+    const currentProgressRow = db.prepare("SELECT roadmap_json FROM student_progress WHERE user_id = ?").get(submission.user_id);
+    let currentRoadmapId = "";
+    try { currentRoadmapId = currentProgressRow ? JSON.parse(currentProgressRow.roadmap_json).roadmapId : ""; } catch (_) {}
+    if (currentRoadmapId !== submission.roadmap_id) return res.status(409).json({ message: "Bài nộp thuộc lộ trình cũ. Hãy tải lại hàng đợi bài nộp hiện tại." });
+    const decision = String(req.body?.decision || "");
+    const score = Number(req.body?.score);
+    const feedback = String(req.body?.feedback || "").trim().slice(0, 2000);
+    if (!["accepted", "revision_requested"].includes(decision) || !Number.isInteger(score) || score < 1 || score > 5 || feedback.length < 3) {
+        return res.status(400).json({ message: "Chọn kết quả, đánh giá 1–5 và ghi nhận xét ít nhất 3 ký tự." });
+    }
+    const tx = db.transaction(() => {
+        db.prepare(`UPDATE progress_task_submissions SET status = ?, score = ?, mentor_feedback = ?, reviewed_at = datetime('now') WHERE id = ?`)
+            .run(decision, score, feedback, submission.id);
+        if (decision === "accepted") {
+            const row = db.prepare("SELECT roadmap_json FROM student_progress WHERE user_id = ?").get(submission.user_id);
+            if (row) {
+                const progress = JSON.parse(row.roadmap_json);
+                if (progress.roadmapId === submission.roadmap_id) {
+                    for (const week of progress.weeks || []) for (const task of week.tasks || []) if (String(task.id) === submission.task_id) {
+                        task.done = true; task.completedAt = new Date().toISOString();
+                    }
+                    db.prepare("UPDATE student_progress SET roadmap_json = ?, updated_at = datetime('now') WHERE user_id = ?")
+                        .run(JSON.stringify(progress), submission.user_id);
+                }
+            }
+        } else if (decision === "revision_requested") {
+            const row = db.prepare("SELECT roadmap_json FROM student_progress WHERE user_id = ?").get(submission.user_id);
+            if (row) {
+                const progress = JSON.parse(row.roadmap_json);
+                if (progress.roadmapId === submission.roadmap_id) {
+                    for (const week of progress.weeks || []) for (const task of week.tasks || []) if (String(task.id) === submission.task_id) {
+                        task.done = false; task.completedAt = null;
+                    }
+                    db.prepare("UPDATE student_progress SET roadmap_json = ?, updated_at = datetime('now') WHERE user_id = ?")
+                        .run(JSON.stringify(progress), submission.user_id);
+                }
+            }
+        }
+    });
+    tx();
+    return res.json({ reviewed: true, status: decision, score });
 });
 
 app.get("/api/advising/chat/history", requireAdvisingUser, function (req, res) {

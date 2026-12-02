@@ -97,9 +97,21 @@
             const bubble = document.createElement("div");
             bubble.className = "et-advising-bubble";
 
-            const text = document.createElement("p");
-            text.className = "et-advising-bubble-text";
-            text.textContent = message.text; // Không dùng innerHTML cho văn bản nhập vào.
+            const formatter = window.EduTrackChatFormatter;
+            const useRichFormat =
+                message.role === "assistant" &&
+                Boolean(formatter?.renderFormattedText);
+
+            const text = document.createElement(useRichFormat ? "div" : "p");
+            text.className = useRichFormat
+                ? "et-advising-bubble-text et-chat-rich"
+                : "et-advising-bubble-text";
+
+            if (useRichFormat) {
+                formatter.renderFormattedText(text, message.text);
+            } else {
+                text.textContent = message.text; // Không dùng innerHTML cho văn bản nhập vào.
+            }
             bubble.appendChild(text);
 
             if (message.role === "assistant" && (message.link || message.action)) {

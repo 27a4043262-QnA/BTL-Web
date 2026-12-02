@@ -54,43 +54,43 @@ main {
 }
 
 /* ==========================================
-   KHỐI 3: BỘ LỌC VÀ TÌM KIẾM
+   KHỐI 3: BỘ LỌC VÀ TÌM KIẾM (2 HÀNG CÂN ĐỐI)
    ========================================== */
-
-/*
-   Grid gồm 2 cột và 2 hàng:
-
-   Hàng 1: Lọc nhóm môn | Tìm kiếm
-   Hàng 2:               | Tín chỉ + Sắp xếp
-*/
 
 .filter-bar {
     display: grid;
+    gap: 14px;
+    margin-bottom: 20px;
+}
 
-    grid-template-columns: minmax(0, 1fr) 400px;
+.filter-bar-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: var(--white-color);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
 
-    grid-template-areas:
-        "filters search"
-        ".       extra";
-
-    column-gap: 20px;
-    row-gap: 8px;
-
-    align-items: start;
-    margin-bottom: 24px;
+.filter-bar-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
 }
 
 /* ==========================================
-   3.1. BỘ LỌC NHÓM MÔN - BÊN TRÁI
+   3.1. BỘ LỌC NHÓM MÔN - HÀNG 2 BÊN TRÁI
    ========================================== */
 
 .filter-buttons {
-    grid-area: filters;
-
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     flex-wrap: wrap;
-
     gap: 8px;
     margin: 0;
     padding: 0;
@@ -102,36 +102,39 @@ main {
     align-items: center;
     justify-content: center;
 
-    height: 44px;
-    min-height: 44px;
-    padding: 0 18px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 16px;
 
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: 10px;
 
     background: var(--white-color);
     color: var(--text-color);
 
-    font-size: var(--font-size-base);
+    font-size: var(--font-size-small);
+    font-weight: 500;
     line-height: 1.2;
     white-space: nowrap;
 
     cursor: pointer;
 
     transition: background-color 0.15s ease,
+                border-color 0.15s ease,
                 color 0.15s ease;
 }
 
 /* Khi di chuột vào nút */
 .filter-btn:hover {
-    background: #f3f4f6;
+    background: #f1f5f9;
 }
 
 /* Nút đang được chọn */
 .filter-btn[aria-pressed="true"] {
-    background: #273e71;
+    background: var(--primary-color);
     color: #ffffff;
-    border-color: #2f4574;
+    border-color: var(--primary-color);
+    font-weight: 600;
 }
 
 /* Nút bị vô hiệu hóa */
@@ -141,21 +144,28 @@ main {
 }
 
 /* ==========================================
-   3.2. Ô TÌM KIẾM - HÀNG 1 BÊN PHẢI
+   3.2. Ô TÌM KIẾM - HÀNG 1 BÊN TRÁI
    ========================================== */
 
 .search-form {
-    grid-area: search;
-
+    position: relative;
     display: flex;
-    align-items: stretch;
-
-    width: 100%;
+    align-items: center;
+    flex: 1 1 260px;
     min-width: 0;
-    max-width: none;
-
     margin: 0;
     padding: 0;
+}
+
+.search-icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: var(--text-light);
+    pointer-events: none;
 }
 
 /* Label của ô tìm kiếm */
@@ -171,44 +181,39 @@ main {
     box-sizing: border-box;
 
     width: 100%;
-    height: 44px;
-    min-height: 44px;
+    height: 42px;
+    min-height: 42px;
 
     margin: 0;
-    padding: 8px 14px;
+    padding: 8px 14px 8px 38px;
 
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: 10px;
 
     background: var(--white-color);
-    color: var(--text-color);
+    color: var(--text-dark);
 
-    font-size: var(--font-size-base);
+    font-size: var(--font-size-small);
 }
 
 /* Khi focus vào ô tìm kiếm */
 .search-form input[type="search"]:focus {
-    outline: 2px solid var(--primary-color);
-    outline-offset: 1px;
-    border-color: #2f4574;
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px var(--background-alt);
 }
 
 /* ==========================================
-   3.3. LỌC TÍN CHỈ VÀ SẮP XẾP
-   HÀNG 2 - GÓC PHẢI
+   3.3. LỌC TÍN CHỈ VÀ SẮP XẾP - HÀNG 1 BÊN PHẢI
    ========================================== */
 
 .course-extra-filters {
-    grid-area: extra;
-
     display: flex;
     justify-content: flex-end;
     align-items: center;
     flex-wrap: nowrap;
-
+    flex: 0 0 auto;
     gap: 8px;
-
-    width: 100%;
     margin: 0;
     padding: 0;
 }
@@ -217,11 +222,9 @@ main {
 .course-select-group {
     display: flex;
     flex-direction: column;
-
-    width: 145px;
+    width: 150px;
     min-width: 0;
-    flex: 0 1 145px;
-
+    flex: 0 0 auto;
     margin: 0;
     padding: 0;
 }
@@ -234,29 +237,49 @@ main {
     margin: 0;
 }
 
-/* Dropdown tín chỉ và sắp xếp */
+/* Dropdown tín chỉ */
 .course-select-group .form-control {
     box-sizing: border-box;
+    display: inline-block;
 
     width: 100%;
-    height: 34px;
-    min-height: 34px;
+    height: 42px;
+    min-height: 42px;
 
-    padding: 4px 8px;
+    padding: 0 32px 0 12px;
 
     border: 1px solid var(--border-color);
-    border-radius: 6px;
+    border-radius: 10px;
 
     background-color: var(--white-color);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%234b5563' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 13px 13px;
     color: var(--text-color);
 
-    font-size: 12px;
+    font-size: var(--font-size-small);
+    font-weight: 500;
+    line-height: 40px;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    cursor: pointer;
+}
+
+.course-select-group .form-control::-ms-expand {
+    display: none;
+}
+
+.course-select-group .form-control::picker-icon {
+    display: none;
 }
 
 /* Khi focus vào dropdown */
 .course-select-group .form-control:focus {
+    outline: none;
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 2px rgba(47, 82, 127, 0.12);
+    box-shadow: 0 0 0 3px var(--background-alt);
 }
 
 /* ==========================================
@@ -267,19 +290,20 @@ main {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 6px;
 
     width: 100%;
-    height: 34px;
-    padding: 4px 6px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0 12px;
 
     border: 1px solid var(--border-color);
-    border-radius: 6px;
+    border-radius: 10px;
 
     background: var(--white-color);
     color: var(--text-color);
 
-    font-size: 12px;
+    font-size: var(--font-size-small);
     font-weight: 600;
 
     cursor: pointer;
@@ -288,9 +312,9 @@ main {
 }
 /* Thu nhỏ riêng nút sắp xếp */
 .course-extra-filters .course-select-group:last-child {
-    width: 90px;
-    min-width: 90px;
-    flex: 0 0 90px;
+    width: 94px;
+    min-width: 94px;
+    flex: 0 0 94px;
 }
 
 /* Biểu tượng mũi tên */
@@ -392,9 +416,11 @@ main {
 
 /* Số lượng môn học */
 .course-result-count {
+    margin: 0;
     color: var(--text-light);
-    font-size: var(--font-size-base);
-    margin-bottom: 16px;
+    font-size: var(--font-size-small);
+    font-weight: 500;
+    white-space: nowrap;
 }
 
 /* Không tìm thấy kết quả */
@@ -670,27 +696,8 @@ main {
 */
 @media (max-width: 1099.98px) {
 
-    .filter-bar {
-        grid-template-columns: minmax(0, 1fr);
-
-        grid-template-areas:
-            "filters"
-            "search"
-            "extra";
-
-        row-gap: 12px;
-    }
-
     .search-form {
-        width: 100%;
-        max-width: 400px;
-        justify-self: end;
-    }
-
-    .course-extra-filters {
-        width: 100%;
-        max-width: 400px;
-        justify-self: end;
+        flex: 1 1 220px;
     }
 }
 
@@ -702,7 +709,7 @@ main {
     }
 
     .filter-bar {
-        row-gap: 12px;
+        gap: 12px;
     }
 
     .filter-buttons {
@@ -710,6 +717,7 @@ main {
     }
 
     .search-form {
+        flex: 1 1 100%;
         width: 100%;
         max-width: none;
     }
@@ -719,15 +727,16 @@ main {
     }
 
     .course-extra-filters {
+        flex: 1 1 100%;
         width: 100%;
         max-width: none;
         justify-content: flex-end;
     }
 
     .course-select-group {
-        width: 145px;
+        width: auto;
         min-width: 0;
-        flex: 0 1 145px;
+        flex: 1 1 auto;
     }
 
     .course-retry-btn {

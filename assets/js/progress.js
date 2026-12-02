@@ -14,13 +14,21 @@
    - Hỗ trợ lộ trình từ trang Tư vấn
    ===================================================== */
 
-document.addEventListener("DOMContentLoaded", async () => {
+let progressActiveRoute = "";
+let progressInitSerial = 0;
+let progressLearningAttempts = new Map();
+
+async function initProgressPage() {
 
     const main = document.querySelector(
         "[data-progress-page]"
     );
 
-    if (!main) return;
+    if (!main) { progressActiveRoute = ""; return; }
+    const routeKey = `${location.pathname}?${location.search}`;
+    if (progressActiveRoute === routeKey) return;
+    progressActiveRoute = routeKey;
+    const initSerial = ++progressInitSerial;
 
     const PAGE = main.dataset.progressPage;
 
@@ -46,6 +54,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (!response.ok) return;
 
             const payload = await response.json();
+            if (initSerial !== progressInitSerial || !main.isConnected) return;
             const proposals = Array.isArray(payload.roadmaps)
                 ? payload.roadmaps.filter(item => item.status === "offered")
                 : [];
@@ -959,7 +968,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     function writeStorage(key, value) {
         if (key === DEMO_KEY) { demoMemory = value; return true; }
         if (key !== SYNC_KEY || !value?.roadmapId) return false;
-        syncedMemory = value;
+        syncedMemory = { ...value, goalAssessment: value.goalAssessment || syncedMemory?.goalAssessment || null };
         fetch("/api/progress/roadmap", {
             method: "PUT", credentials: "same-origin",
             headers: { "Content-Type": "application/json" },
@@ -1009,7 +1018,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (
             !saved ||
-            saved.version !== 1 ||
+            ![1, 2].includes(saved.version) ||
             !Array.isArray(saved.weeks) ||
             saved.weeks.length === 0
         ) {
@@ -1040,7 +1049,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                     .map(task => ({
                         id: task.id,
                         text: task.text,
-                        done: task.done === true
+                        done: task.done === true,
+                        courseCode: String(task.courseCode || ""),
+                        topicName: String(task.topicName || ""),
+                        resources: Array.isArray(task.resources) ? task.resources.filter(resource =>
+                            resource && typeof resource.title === "string" &&
+                            typeof resource.url === "string" &&
+                            (/^https?:\/\//i.test(resource.url) || /^\/assets\/(?:mentor-materials\/[0-9a-f-]{36}\.(?:pdf|mp4|webm)|materials\/[A-Za-z0-9_-]+\.pdf|videos\/[A-Za-z0-9_-]+\.mp4)$/i.test(resource.url))
+                        ).map(resource => ({ title: resource.title, kind: resource.kind, url: resource.url })) : []
                     }))
                 : []
         }));
@@ -1054,9 +1070,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         return {
             source: "synced",
             roadmapId: saved.roadmapId,
+            goalAssessment: saved.goalAssessment && typeof saved.goalAssessment === "object" ? saved.goalAssessment : null,
             title: String(
                 saved.title || "Lộ trình từ trang Tư vấn"
             ),
+            completedHistory: Array.isArray(saved.completedHistory) ? saved.completedHistory : [],
             stages
         };
     }
@@ -1066,25 +1084,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             return null;
         }
 
-        if (viewMode !== "demo") {
-            const synced = readSyncedRoadmap();
-
-            if (synced) {
-                return synced;
-            }
-        }
-
-        const stored = readStorage(DEMO_KEY);
-
-        const data = isValidDemo(stored)
-            ? stored
-            : cloneDemo();
-
-        return {
-            source: "demo",
-            title: data.title,
-            stages: data.stages
-        };
+        return readSyncedRoadmap();
     }
 
     /* =====================================================
@@ -1314,7 +1314,42 @@ document.addEventListener("DOMContentLoaded", async () => {
     let initializedLearningFromUrl = false;
 
     function getTaskKey(stageId, taskId) {
-        return `stageId::{taskId}`;
+        return `${stageId}::${taskId}`;
+    }
+
+    function createTaskResourceSection(task, lesson) {
+        const resources = Array.isArray(task.resources) ? task.resources : [];
+        const resourceSection = createElement("section", "ep-topic-resources");
+        resourceSection.appendChild(createElement("h4", "ep-learning-section-title", "Tài liệu cho chủ đề này"));
+        if (resources.length) {
+            const resourceList = createElement("ul", "ep-topic-resource-list");
+            resources.forEach(resource => {
+                const item = createElement("li", "ep-topic-resource");
+                item.appendChild(createElement("strong", "", resource.title));
+                if (resource.kind === "video" && /\.(mp4|webm)(?:$|\?)/i.test(resource.url)) {
+                    const video = document.createElement("video");
+                    video.controls = true; video.preload = "metadata"; video.src = resource.url;
+                    video.setAttribute("aria-label", resource.title);
+                    item.appendChild(video);
+                } else if (resource.kind === "pdf" && /\.pdf(?:$|\?)/i.test(resource.url)) {
+                    const preview = createElement("details", "ep-topic-pdf-preview");
+                    const summary = createElement("summary", "", `Xem PDF · ${resource.title}`);
+                    const frame = document.createElement("iframe"); frame.src = resource.url; frame.title = resource.title; frame.loading = "lazy";
+                    const link = createElement("a", "ep-topic-resource-link", "Mở PDF ở tab mới ↗");
+                    link.href = resource.url; link.target = "_blank"; link.rel = "noopener noreferrer";
+                    preview.append(summary, frame, link); item.appendChild(preview);
+                } else {
+                    const link = createElement("a", "ep-topic-resource-link", `Mở tài liệu · ${resource.title} ↗`);
+                    link.href = resource.url; link.target = "_blank"; link.rel = "noopener noreferrer";
+                    item.appendChild(link);
+                }
+                resourceList.appendChild(item);
+            });
+            resourceSection.appendChild(resourceList);
+        } else {
+            resourceSection.appendChild(createElement("p", "ep-resource-empty", `Chưa có tệp gắn với “${task.topicName || lesson.title}”.`));
+        }
+        return resourceSection;
     }
 
     function createLearningPanel(
@@ -1322,7 +1357,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         lesson,
         panelId,
         answerId,
-        expanded
+        expanded,
+        source
     ) {
         const panel = createElement(
             "section",
@@ -1349,20 +1385,28 @@ document.addEventListener("DOMContentLoaded", async () => {
             createElement(
                 "h3",
                 "",
-                lesson.title
+                source === "synced"
+                    ? (task.topicName || `${task.courseCode || ""} · ${task.text}`)
+                    : lesson.title
             )
         );
 
         panel.appendChild(heading);
 
-        panel.appendChild(
-            createElement(
-                "p",
-                "ep-learning-intro",
-                lesson.intro
-            )
-        );
+        if (source !== "synced") {
+            panel.appendChild(
+                createElement(
+                    "p",
+                    "ep-learning-intro",
+                    lesson.intro
+                )
+            );
+        } else {
+            // Lộ trình tư vấn dùng học liệu thật theo môn/chủ đề thay cho hướng dẫn mẫu.
+            panel.appendChild(createTaskResourceSection(task, lesson));
+        }
 
+        if (source !== "synced") {
         panel.appendChild(
             createElement(
                 "h4",
@@ -1451,20 +1495,71 @@ document.addEventListener("DOMContentLoaded", async () => {
         practiceBox.appendChild(answer);
 
         panel.appendChild(practiceBox);
+        }
 
-        panel.appendChild(
-            createElement(
-                "p",
-                "ep-learning-note",
-                "Bạn đang học nhiệm vụ: " +
-                task.text +
-                ". Đọc tài liệu và làm bài không tự tích " +
-                "hoàn thành. Chỉ ô checkbox bên cạnh " +
-                "nhiệm vụ mới cập nhật tiến độ."
-            )
-        );
+        if (source === "synced" && task.courseCode && task.topicName) {
+            const checkSection = createElement("section", "ep-learning-check");
+            checkSection.appendChild(createElement("h4", "ep-learning-section-title", "Bài tự kiểm tra sau khi học"));
+            checkSection.appendChild(createElement("p", "ep-learning-check-intro", "Xem video/PDF trước, sau đó làm 5 câu trắc nghiệm. Đáp án được chấm ở máy chủ; dưới 70% sẽ tạo cảnh báo để mentor xem xét."));
+            const priorAttempt = progressLearningAttempts.get(String(task.id));
+            if (priorAttempt) {
+                const score = createElement("div", `ep-learning-check-score ${priorAttempt.score < 70 ? "is-low" : "is-good"}`,
+                    `Kết quả gần nhất: ${priorAttempt.correctCount}/${priorAttempt.totalCount} câu đúng · ${priorAttempt.score}%`);
+                checkSection.appendChild(score);
+                if (priorAttempt.mentorAlert || priorAttempt.alertStatus === "pending") {
+                    checkSection.appendChild(createElement("p", "ep-learning-check-alert", "Điểm dưới ngưỡng. Cảnh báo đã được gửi vào hàng đợi mentor để xem xét nhiệm vụ/lộ trình."));
+                }
+                (priorAttempt.review || []).forEach((item, index) => {
+                    const detail = createElement("details", "ep-learning-check-review");
+                    detail.appendChild(createElement("summary", "", `Câu ${index + 1} · ${item.skill}`));
+                    detail.appendChild(createElement("p", "", item.prompt));
+                    detail.appendChild(createElement("p", "", `Đáp án đúng: ${item.options[item.correctIndex]}`));
+                    detail.appendChild(createElement("p", "", `Bạn chọn: ${item.selectedIndex == null ? "Chưa trả lời" : item.options[item.selectedIndex]}`));
+                    detail.appendChild(createElement("p", "", `Giải thích: ${item.explanation}`));
+                    checkSection.appendChild(detail);
+                });
+            }
+            const start = createElement("button", "ep-button ep-button-primary", priorAttempt ? "Làm lại bài tự kiểm tra" : "Bắt đầu bài tự kiểm tra");
+            start.type = "button"; start.dataset.startLearningCheck = ""; start.dataset.taskId = String(task.id);
+            const status = createElement("p", "ep-learning-check-status"); status.setAttribute("role", "status");
+            const container = createElement("div", "ep-learning-check-container");
+            checkSection.append(start, status, container); panel.appendChild(checkSection);
+        }
+
+        if (source !== "synced") {
+            panel.appendChild(
+                createElement(
+                    "p",
+                    "ep-learning-note",
+                    "Bạn đang học nhiệm vụ: " +
+                    task.text +
+                    ". Đọc tài liệu và làm bài không tự tích " +
+                    "hoàn thành. Chỉ ô checkbox bên cạnh " +
+                    "nhiệm vụ mới cập nhật tiến độ."
+                )
+            );
+        }
 
         return panel;
+    }
+
+    function renderLearningQuiz(container, payload) {
+        const form = createElement("form", "ep-learning-check-form");
+        form.dataset.learningCheckForm = ""; form.dataset.taskId = String(payload.taskId); form.dataset.quizId = payload.quizId;
+        (payload.questions || []).forEach((question, index) => {
+            const fieldset = document.createElement("fieldset"); fieldset.className = "ep-learning-check-question";
+            fieldset.appendChild(createElement("legend", "", `Câu ${index + 1}. ${question.prompt}`));
+            fieldset.appendChild(createElement("p", "ep-learning-check-skill", question.skill));
+            question.options.forEach((option, optionIndex) => {
+                const label = createElement("label", "ep-learning-check-option");
+                const input = document.createElement("input"); input.type = "radio"; input.name = question.id; input.value = String(optionIndex); input.required = true;
+                label.append(input, createElement("span", "", option)); fieldset.appendChild(label);
+            });
+            form.appendChild(fieldset);
+        });
+        const submit = createElement("button", "ep-button ep-button-primary", "Nộp bài và xem đáp án"); submit.type = "submit";
+        const status = createElement("p", "ep-learning-check-status"); status.setAttribute("role", "status");
+        form.append(submit, status); container.replaceChildren(form);
     }
 
     /* =====================================================
@@ -1552,7 +1647,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 action.dataset.taskKey = taskKey;
 
                 const panelId =
-                    `ep-learning-stageIndex-{taskIndex}`;
+                    `ep-learning-${stageIndex}-${taskIndex}`;
 
                 action.setAttribute(
                     "aria-controls",
@@ -1597,10 +1692,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             /* TÀI LIỆU CHỈ CÓ Ở TRANG CHI TIẾT */
             if (isDetail) {
                 const panelId =
-                    `ep-learning-stageIndex-{taskIndex}`;
+                    `ep-learning-${stageIndex}-${taskIndex}`;
 
                 const answerId =
-                    `ep-answer-stageIndex-{taskIndex}`;
+                    `ep-answer-${stageIndex}-${taskIndex}`;
 
                 const lesson = getLesson(
                     task,
@@ -1613,7 +1708,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                         lesson,
                         panelId,
                         answerId,
-                        expanded
+                        expanded,
+                        data.source
                     )
                 );
             }
@@ -1630,6 +1726,44 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const expandedStages = new Set();
     let accordionInitialized = false;
+    let stageFilter = "all";
+
+    function matchesStageFilter(stage) {
+        const stats = getStageStats(stage);
+        if (stageFilter === "pending") {
+            return stats.total === 0 || stats.completed < stats.total;
+        }
+        if (stageFilter === "done") {
+            return stats.total > 0 && stats.completed === stats.total;
+        }
+        return true;
+    }
+
+    function getVisibleDashboardStages(data) {
+        return (data?.stages || []).filter(matchesStageFilter);
+    }
+
+    function updateStageToolbar(visibleStages) {
+        main.querySelectorAll("[data-stage-filter]").forEach(btn => {
+            btn.setAttribute(
+                "aria-pressed",
+                String(btn.dataset.stageFilter === stageFilter)
+            );
+        });
+
+        const toggleAllBtn = byId("ep-toggle-all-stages");
+        if (!toggleAllBtn) return;
+
+        const hasVisible = visibleStages.length > 0;
+        const allOpen = hasVisible &&
+            visibleStages.every(stage => expandedStages.has(stage.id));
+
+        toggleAllBtn.disabled = !hasVisible;
+        toggleAllBtn.setAttribute("aria-expanded", String(allOpen));
+        toggleAllBtn.textContent = allOpen
+            ? "Thu gọn tất cả"
+            : "Mở tất cả";
+    }
 
     function createStageCard(stage, index, data) {
         const stats = getStageStats(stage);
@@ -1685,10 +1819,28 @@ document.addEventListener("DOMContentLoaded", async () => {
             createElement(
                 "p",
                 "ep-stage-counter",
-                `stats.completed/{stats.total} nhiệm vụ · ` +
+                `${stats.completed}/${stats.total} nhiệm vụ`
+            )
+        );
+
+        const progressRow = createElement(
+            "div",
+            "ep-stage-progress-row"
+        );
+        progressRow.appendChild(
+            createProgressBar(
+                stats.percentage,
+                `Tiến độ giai đoạn ${index + 1}`
+            )
+        );
+        progressRow.appendChild(
+            createElement(
+                "span",
+                "ep-stage-percent",
                 `${stats.percentage}%`
             )
         );
+        info.appendChild(progressRow);
 
         summary.appendChild(info);
 
@@ -1714,13 +1866,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         const bottom = createElement(
             "div",
             "ep-stage-bottom"
-        );
-
-        bottom.appendChild(
-            createProgressBar(
-                stats.percentage,
-                `Tiến độ giai đoạn ${index + 1}`
-            )
         );
 
         const body = createElement(
@@ -1768,6 +1913,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             } else {
                 expandedStages.delete(stage.id);
             }
+
+            updateStageToolbar(
+                getVisibleDashboardStages(getProgressData())
+            );
         });
 
         return details;
@@ -1787,19 +1936,26 @@ document.addEventListener("DOMContentLoaded", async () => {
         const sourceBadge = byId("ep-data-source");
 
         if (!data) {
+            main.classList.add("ep-is-empty");
             empty.hidden = false;
             dashboard.hidden = true;
 
             if (sourceBadge) {
-                sourceBadge.textContent =
-                    "Chưa có lộ trình";
+                sourceBadge.hidden = true;
+                sourceBadge.textContent = "";
             }
 
             return;
         }
 
+        main.classList.remove("ep-is-empty");
         empty.hidden = true;
         dashboard.hidden = false;
+        if (sourceBadge) {
+            sourceBadge.hidden = false;
+        }
+
+        renderGoalAssessmentNotice(data);
 
         const stats = getOverallStats(data);
 
@@ -1807,7 +1963,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             `${stats.percentage}%`;
 
         byId("ep-overall-caption").textContent =
-            `stats.completed/{stats.total} nhiệm vụ`;
+            `${stats.completed}/${stats.total} nhiệm vụ`;
 
         byId("ep-completed-count").textContent =
             String(stats.completed);
@@ -1904,10 +2060,48 @@ document.addEventListener("DOMContentLoaded", async () => {
         const stageList = byId("ep-stage-list");
         stageList.replaceChildren();
 
+        const visibleStages = [];
         data.stages.forEach((stage, index) => {
+            if (!matchesStageFilter(stage)) return;
+            visibleStages.push(stage);
             stageList.appendChild(
                 createStageCard(stage, index, data)
             );
+        });
+
+        if (visibleStages.length === 0) {
+            stageList.appendChild(
+                createElement(
+                    "p",
+                    "ep-panel ep-stage-empty-filter",
+                    "Chưa có giai đoạn nào phù hợp với bộ lọc này."
+                )
+            );
+        }
+
+        updateStageToolbar(visibleStages);
+
+        let historySection = byId("ep-completed-history");
+        if (!historySection) {
+            historySection = createElement("section", "ep-panel ep-completed-history");
+            historySection.id = "ep-completed-history";
+            historySection.appendChild(createElement("h2", "", "Đã hoàn thành ở lộ trình trước"));
+            historySection.appendChild(createElement("p", "ep-history-intro", "Các mục dưới đây được giữ để xem lại và không được tính là nhiệm vụ cần làm lại."));
+            historySection.appendChild(createElement("div", "ep-history-list"));
+            dashboard.insertAdjacentElement("afterend", historySection);
+        }
+        const historyItems = Array.isArray(data.completedHistory) ? data.completedHistory : [];
+        historySection.hidden = !isSynced || historyItems.length === 0;
+        const historyList = historySection.querySelector(".ep-history-list");
+        historyList.replaceChildren();
+        historyItems.forEach(stage => {
+            const item = createElement("article", "ep-history-stage");
+            const head = createElement("div", "ep-history-stage-head");
+            head.append(createElement("strong", "", stage.title || "Giai đoạn trước"), createElement("span", "", stage.fullyCompleted ? "Đã hoàn thành" : "Đã làm một phần"));
+            item.appendChild(head);
+            const list = createElement("ul");
+            (stage.tasks || []).forEach(task => list.appendChild(createElement("li", "", `${task.courseCode ? `${task.courseCode} · ` : ""}${task.text || task.topicName || "Nhiệm vụ đã hoàn thành"}`)));
+            item.appendChild(list); historyList.appendChild(item);
         });
     }
 
@@ -1921,9 +2115,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const data = getProgressData();
 
+        renderGoalAssessmentNotice(data);
+
         root.replaceChildren();
 
         if (!data) {
+            main.classList.add("ep-is-empty");
             const empty = createElement(
                 "section",
                 "ep-panel ep-empty-content"
@@ -1937,20 +2134,37 @@ document.addEventListener("DOMContentLoaded", async () => {
                 )
             );
 
+            empty.appendChild(
+                createElement(
+                    "p",
+                    "",
+                    "Hãy tạo lộ trình học tập cá nhân hóa ở trang Tư vấn hoặc tính trước mục tiêu ở trang Dự phóng GPA."
+                )
+            );
+
+            const actions = createElement("div", "ep-empty-actions");
             const link = createElement(
                 "a",
                 "ep-button ep-button-primary",
-                "Đến trang Tư vấn"
+                "Tạo lộ trình cá nhân hóa →"
             );
+            link.href = "advising-contact.html";
 
-            link.href =
-                "advising-contact.html?state=3";
+            const projectionLink = createElement(
+                "a",
+                "ep-button ep-button-secondary",
+                "Tính Dự phóng GPA trước"
+            );
+            projectionLink.href = "gpa-projection.html";
 
-            empty.appendChild(link);
+            actions.append(link, projectionLink);
+            empty.appendChild(actions);
             root.appendChild(empty);
 
             return;
         }
+
+        main.classList.remove("ep-is-empty");
 
         const requestedPhase = params.get("phase");
 
@@ -2169,7 +2383,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             createElement(
                 "p",
                 "ep-side-description",
-                `stats.completed/{stats.total} nhiệm vụ ` +
+                `${stats.completed}/${stats.total} nhiệm vụ ` +
                 "đã hoàn thành"
             )
         );
@@ -2217,16 +2431,108 @@ document.addEventListener("DOMContentLoaded", async () => {
         root.appendChild(layout);
     }
 
+    function renderGoalAssessmentNotice(data) {
+        const notice = byId("ep-goal-assessment");
+        if (!notice) return;
+        const assessment = data?.source === "synced" ? data.goalAssessment : null;
+        if (!assessment) { notice.hidden = true; notice.replaceChildren(); return; }
+        const headings = {
+            on_track: "Mentor đánh giá: đang đi đúng hướng",
+            at_risk: "Cảnh báo từ Mentor: mục tiêu GPA có rủi ro",
+            unlikely: "Cảnh báo từ Mentor: khả năng đạt GPA mục tiêu hiện thấp"
+        };
+        const actions = {
+            adjust_future: "Hướng xử lý: giữ mục tiêu hiện tại và điều chỉnh các nhiệm vụ chưa hoàn thành ở giai đoạn sau.",
+            lower_target: `Hướng xử lý: Mentor đề xuất mục tiêu GPA ${Number(assessment.proposedTargetGpa).toFixed(2)}/4. Mục tiêu chỉ đổi sau khi bạn chấp nhận V2.`
+        };
+        notice.replaceChildren();
+        const title = document.createElement("h2");
+        title.textContent = headings[assessment.feasibility] || "Đánh giá khả năng đạt mục tiêu";
+        const rationale = document.createElement("p");
+        rationale.textContent = assessment.rationale || "Mentor đã cập nhật đánh giá khả năng đạt mục tiêu.";
+        const action = document.createElement("p");
+        action.textContent = actions[assessment.recommendation] || "Xem đề xuất V2 trong Tiến độ để biết nội dung điều chỉnh.";
+        const dismiss = document.createElement("button");
+        dismiss.type = "button";
+        dismiss.className = "ep-goal-assessment-dismiss";
+        dismiss.setAttribute("aria-label", "Ẩn cảnh báo này");
+        dismiss.title = "Ẩn cảnh báo";
+        dismiss.textContent = "×";
+        dismiss.addEventListener("click", async () => {
+            if (!assessment.roadmapId) return;
+            dismiss.disabled = true;
+            try {
+                const response = await fetch(`/api/progress/roadmap/${encodeURIComponent(assessment.roadmapId)}/goal-assessment/dismiss`, {
+                    method: "POST", credentials: "same-origin", cache: "no-store"
+                });
+                const payload = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(payload.message || "Không thể ẩn cảnh báo.");
+                notice.hidden = true;
+                notice.replaceChildren();
+                if (syncedMemory) syncedMemory.goalAssessment = null;
+            } catch (error) {
+                dismiss.disabled = false;
+                const status = byId("ep-live-status");
+                if (status) status.textContent = error.message;
+            }
+        });
+        notice.append(dismiss, title, rationale, action);
+        notice.hidden = false;
+    }
+
     /* =====================================================
        14. CLICK VÀO TÊN NHIỆM VỤ
        CHỈ MỞ / ĐÓNG TÀI LIỆU
        KHÔNG THAY ĐỔI CHECKBOX
        ===================================================== */
 
-    main.addEventListener("click", event => {
+    main.addEventListener("click", async event => {
         const target = event.target;
 
         if (!(target instanceof Element)) {
+            return;
+        }
+
+        const filterPill = target.closest("[data-stage-filter]");
+        if (filterPill) {
+            const nextFilter = filterPill.dataset.stageFilter || "all";
+            if (nextFilter !== stageFilter) {
+                stageFilter = nextFilter;
+                renderDashboard();
+            }
+            return;
+        }
+
+        const toggleAllButton = target.closest("#ep-toggle-all-stages");
+        if (toggleAllButton) {
+            const visibleStages = getVisibleDashboardStages(getProgressData());
+            const allOpen = visibleStages.length > 0 &&
+                visibleStages.every(stage => expandedStages.has(stage.id));
+            visibleStages.forEach(stage => {
+                if (allOpen) {
+                    expandedStages.delete(stage.id);
+                } else {
+                    expandedStages.add(stage.id);
+                }
+            });
+            renderDashboard();
+            return;
+        }
+
+        const startCheck = target.closest("[data-start-learning-check]");
+        if (startCheck) {
+            const section = startCheck.closest(".ep-learning-check");
+            const status = section.querySelector(":scope > .ep-learning-check-status");
+            const container = section.querySelector(".ep-learning-check-container");
+            startCheck.disabled = true; status.textContent = "Đang chuẩn bị 5 câu hỏi theo môn/chủ đề…";
+            try {
+                const response = await fetch(`/api/progress/tasks/${encodeURIComponent(startCheck.dataset.taskId)}/check`, { credentials: "same-origin", cache: "no-store" });
+                const payload = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(payload.message || `Máy chủ trả về HTTP ${response.status}.`);
+                status.textContent = "Bài kiểm tra đã sẵn sàng. Chọn một đáp án cho mỗi câu.";
+                renderLearningQuiz(container, payload);
+            } catch (error) { status.textContent = error.message; }
+            finally { startCheck.disabled = false; }
             return;
         }
 
@@ -2340,7 +2646,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             // Xem đáp án không làm nhiệm vụ hoàn thành.
         }
-    });
+    }, { signal: (window.__edutrackProgressController ||= new AbortController()).signal });
 
     /* =====================================================
        15. CHỈ CHECKBOX MỚI CẬP NHẬT TIẾN ĐỘ
@@ -2407,7 +2713,28 @@ document.addEventListener("DOMContentLoaded", async () => {
                 preventScroll: true
             });
         }
-    });
+    }, { signal: window.__edutrackProgressController.signal });
+
+    main.addEventListener("submit", async event => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.matches("[data-learning-check-form]")) return;
+        event.preventDefault();
+        const submit = form.querySelector('button[type="submit"]');
+        const status = form.querySelector(".ep-learning-check-status");
+        const answers = {};
+        [...form.querySelectorAll("input[type=radio]:checked")].forEach(input => { answers[input.name] = Number(input.value); });
+        submit.disabled = true; status.textContent = "Đang chấm bài ở máy chủ…";
+        try {
+            const response = await fetch(`/api/progress/tasks/${encodeURIComponent(form.dataset.taskId)}/check`, {
+                method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ quizId: form.dataset.quizId, answers })
+            });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(payload.message || `Máy chủ trả về HTTP ${response.status}.`);
+            progressLearningAttempts.set(String(form.dataset.taskId), payload);
+            if (PAGE === "detail") renderDetail();
+        } catch (error) { status.textContent = `${error.message} Bài làm chưa được chấm.`; submit.disabled = false; }
+    }, { signal: window.__edutrackProgressController.signal });
 
     /* =====================================================
        16. KHỞI TẠO
@@ -2417,6 +2744,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const response = await fetch("/api/progress/roadmap", { credentials: "same-origin" });
         if (response.ok) {
             const payload = await response.json();
+            if (initSerial !== progressInitSerial || !main.isConnected) return;
             syncedMemory = payload.roadmap;
         } else if (response.status === 401) {
             const status = byId("ep-live-status");
@@ -2427,8 +2755,31 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (status) status.textContent = "Không thể tải tiến độ từ máy chủ.";
     }
 
+    progressLearningAttempts = new Map();
+    if (syncedMemory?.roadmapId && viewMode !== "demo") {
+        try {
+            const response = await fetch("/api/progress/learning-attempts", { credentials: "same-origin", cache: "no-store" });
+            if (response.ok) {
+                const payload = await response.json();
+                progressLearningAttempts = new Map((payload.attempts || []).map(item => [String(item.taskId), item]));
+            }
+        } catch (_) { progressLearningAttempts = new Map(); }
+    } else {
+        progressLearningAttempts = new Map();
+    }
+
     if (PAGE === "dashboard") {
         renderDashboard();
+        if (params.get("updated") === "1") {
+            const message = document.createElement("div");
+            message.className = "ep-sync-success";
+            message.setAttribute("role", "status");
+            message.textContent = "Lộ trình đã được cập nhật. Tiến độ đã giữ lại các nhiệm vụ bạn hoàn thành.";
+            main.querySelector(".ep-container")?.prepend(message);
+            params.delete("updated");
+            const cleanUrl = `${location.pathname}${params.size ? `?${params}` : ""}${location.hash}`;
+            history.replaceState(history.state, "", cleanUrl);
+        }
     }
 
     if (PAGE === "detail") {
@@ -2438,7 +2789,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Load mentor proposals in the background so existing progress UI is not delayed.
     void renderMentorProposalNotice();
 
+}
+
+function resetProgressRoute() {
+    const controller = window.__edutrackProgressController;
+    if (controller) controller.abort();
+    window.__edutrackProgressController = new AbortController();
+    progressActiveRoute = "";
+}
+
+document.addEventListener("DOMContentLoaded", initProgressPage, { once: true });
+document.addEventListener("edutrack:page-loaded", () => {
+    resetProgressRoute();
+    void initProgressPage();
 });
-
-
-
