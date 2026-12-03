@@ -173,9 +173,18 @@
  <!--Sau dang nhap-->
    <section class="gpa-dashboard et-section" id="gpa-dashboard" aria-labelledby="gpa-dashboard-h2" hidden>
             <div class="et-container">
-                <span class="section-label">Công cụ tính GPA</span>
-                <h2 id="gpa-dashboard-h2">GPA hiện tại của bạn</h2>
-                <p>Theo dõi và quản lý điểm số các môn học của bạn một cách dễ dàng.</p>
+                <div class="et-home-dash-head">
+                    <div>
+                        <p class="eyebrow">Công cụ tính gpa</p>
+                        <h2 id="gpa-dashboard-h2">GPA hiện tại của bạn</h2>
+                        <p class="et-home-dash-sub">Theo dõi bảng điểm đã lưu và tiến độ lộ trình học tập mới nhất.</p>
+                    </div>
+                    <div class="et-home-dash-actions">
+                        <a href="pages/gpa-calculator.html" class="et-dash-btn et-dash-btn-outline">Cập nhật điểm</a>
+                        <a href="pages/gpa-projection.html" class="et-dash-btn et-dash-btn-primary">Dự phóng GPA →</a>
+                    </div>
+                </div>
+
                 <div class="gpa-dashboard-grid">
  
                     <!-- Khối biểu đồ GPA -->
@@ -190,20 +199,20 @@
                         </div>
  
                         <div class="gpa-summary">
-                            <div>
-                                <span>Tổng số tín chỉ</span>
+                            <div class="et-sum-cell">
+                                <span>Tổng tín chỉ</span>
                                 <strong>0</strong>
                             </div>
-                            <div>
-                                <span>Tổng số môn học</span>
+                            <div class="et-sum-cell">
+                                <span>Tổng môn</span>
                                 <strong>0</strong>
                             </div>
-                            <div>
-                                <span>Số môn đạt</span>
+                            <div class="et-sum-cell">
+                                <span>Môn đạt</span>
                                 <strong>0</strong>
                             </div>
-                            <div>
-                                <span>Số môn chưa đạt</span>
+                            <div class="et-sum-cell et-sum-fail">
+                                <span>Chưa đạt</span>
                                 <strong>0</strong>
                             </div>
                         </div>
@@ -213,6 +222,7 @@
                     <div class="course-list-card et-card">
                         <div class="course-list-header">
                             <h3>Danh sách môn học</h3>
+                            <span id="et-home-course-hint" class="et-dash-course-hint"></span>
                         </div>
  
                         <div class="table-wrap">
@@ -227,7 +237,7 @@
                                         <th scope="col">Mã môn</th>
                                         <th scope="col">Tên môn học</th>
                                         <th scope="col">Tín chỉ</th>
-                                        <th scope="col">Điểm tổng kết</th>
+                                        <th scope="col">Tổng kết</th>
                                         <th scope="col">Xếp loại</th>
                                     </tr>
                                 </thead>
@@ -243,6 +253,30 @@
                         </div>
                     </div>
  
+                </div>
+
+                <!-- Thanh tiến độ lộ trình học tập -->
+                <div class="et-home-roadmap-strip" id="et-home-roadmap-strip">
+                    <div class="et-rm-bar-wrap">
+                        <div class="et-rm-meta">
+                            <strong id="et-home-roadmap-label">Đang tải tiến độ lộ trình...</strong>
+                            <strong id="et-home-roadmap-pct" class="et-rm-pct">0%</strong>
+                        </div>
+                        <div class="et-rm-track"
+                             id="et-home-roadmap-track"
+                             role="progressbar"
+                             aria-label="Tiến độ lộ trình học tập"
+                             aria-valuemin="0"
+                             aria-valuemax="100"
+                             aria-valuenow="0">
+                            <span id="et-home-roadmap-fill"></span>
+                        </div>
+                    </div>
+                    <a id="et-home-roadmap-link"
+                       href="pages/progress.html"
+                       class="et-dash-btn et-dash-btn-outline">
+                        Xem lộ trình →
+                    </a>
                 </div>
             </div>
         </section>

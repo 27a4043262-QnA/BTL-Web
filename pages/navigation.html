@@ -95,24 +95,25 @@
         aria-expanded="false"
         title="Tài khoản cá nhân">
 
-        <i class="fas fa-user-circle"
-           aria-hidden="true"></i>
+        <!-- Icon mặc định khi chưa đăng nhập -->
+        <i class="fas fa-user-circle et-account-guest-icon"
+        aria-hidden="true"></i>
 
-        <!-- Badge chữ cái đầu dùng cho mobile -->
-        <span
-            class="et-account-avatar-badge"
-            data-et-user-initials
+        <!-- Avatar giống trang Profile -->
+        <span class="et-account-avatar"
             aria-hidden="true">
+            <i class="fas fa-user"></i>
         </span>
-        
-        <!-- Họ tên đầy đủ (desktop) -->
+
+        <!-- Họ tên đầy đủ -->
         <span
             class="et-account-user-name"
             data-et-user-name>
         </span>
 
+        <!-- Mũi tên mở menu -->
         <i class="fas fa-chevron-down et-account-arrow"
-           aria-hidden="true"></i>
+        aria-hidden="true"></i>
 
     </button>
 

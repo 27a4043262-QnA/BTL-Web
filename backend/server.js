@@ -1852,6 +1852,458 @@ app.get(
     }
 );
 
+
+/* =====================================
+   PUT /api/profile
+   CẬP NHẬT THÔNG TIN CÁ NHÂN
+===================================== */
+
+app.put(
+    "/api/profile",
+    sameOrigin,
+    requireProfileAuth,
+    function (req, res) {
+        try {
+            // 1. KIỂM TRA CSRF TOKEN
+            const sessionToken = req.session?.profileCsrfToken;
+            const requestToken = req.get("X-CSRF-Token");
+
+            if (
+                !sessionToken ||
+                !requestToken ||
+                requestToken !== sessionToken
+            ) {
+                return res.status(403).json({
+                    message: "Phiên cập nhật không hợp lệ. Vui lòng tải lại trang."
+                });
+            }
+
+            // 2. LẤY DỮ LIỆU
+            const {
+                fullName,
+                birthDate,
+                gender,
+                phone,
+                address
+            } = req.body || {};
+
+            // 3. KIỂM TRA HỌ TÊN
+            if (!validName(fullName)) {
+                return res.status(400).json({
+                    message: "Họ và tên phải có từ 2 đến 50 ký tự."
+                });
+            }
+
+            const normalizedName = fullName.trim();
+
+            // 4. KIỂM TRA SỐ ĐIỆN THOẠI
+            const phoneInput = phone == null ? "" : phone;
+
+            if (typeof phoneInput !== "string") {
+                return res.status(400).json({
+                    message: "Số điện thoại không hợp lệ."
+                });
+            }
+
+            const normalizedPhone = phoneInput
+                .trim()
+                .replace(/[\s.-]/g, "");
+
+            if (
+                normalizedPhone &&
+                !phonePattern.test(normalizedPhone)
+            ) {
+                return res.status(400).json({
+                    message: "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0."
+                });
+            }
+
+            const phoneValue = normalizedPhone || null;
+
+            // 5. KIỂM TRA SỐ ĐIỆN THOẠI ĐÃ ĐƯỢC SỬ DỤNG CHƯA
+            if (phoneValue) {
+                const existingPhone = db.prepare(`
+                    SELECT id
+                    FROM users
+                    WHERE phone = ?
+                      AND id <> ?
+                `).get(phoneValue, req.user.id);
+
+                if (existingPhone) {
+                    return res.status(409).json({
+                        message: "Số điện thoại này đã được tài khoản khác sử dụng."
+                    });
+                }
+            }
+
+            // 6. KIỂM TRA NGÀY SINH
+            const birthDateInput =
+                birthDate == null ? "" : birthDate;
+
+            if (typeof birthDateInput !== "string") {
+                return res.status(400).json({
+                    message: "Ngày sinh không hợp lệ."
+                });
+            }
+
+            const normalizedBirthDate = birthDateInput.trim();
+            let birthDateValue = null;
+
+            if (normalizedBirthDate) {
+                const parts = /^(\d{4})-(\d{2})-(\d{2})$/
+                    .exec(normalizedBirthDate);
+
+                if (!parts) {
+                    return res.status(400).json({
+                        message: "Ngày sinh không hợp lệ."
+                    });
+                }
+
+                const year = Number(parts[1]);
+                const month = Number(parts[2]);
+                const day = Number(parts[3]);
+
+                const date = new Date(year, month - 1, day);
+
+                if (
+                    date.getFullYear() !== year ||
+                    date.getMonth() !== month - 1 ||
+                    date.getDate() !== day
+                ) {
+                    return res.status(400).json({
+                        message: "Ngày sinh không hợp lệ."
+                    });
+                }
+
+                const now = new Date();
+                const today =
+                    `${now.getFullYear()}-` +
+                    `${String(now.getMonth() + 1).padStart(2, "0")}-` +
+                    `${String(now.getDate()).padStart(2, "0")}`;
+
+                if (normalizedBirthDate > today) {
+                    return res.status(400).json({
+                        message: "Ngày sinh không được lớn hơn ngày hiện tại."
+                    });
+                }
+
+                birthDateValue = normalizedBirthDate;
+            }
+
+            // 7. KIỂM TRA GIỚI TÍNH
+            const genderInput = gender == null ? "" : gender;
+
+            if (typeof genderInput !== "string") {
+                return res.status(400).json({
+                    message: "Giới tính không hợp lệ."
+                });
+            }
+
+            const genderValue = genderInput.trim();
+
+            if (!["", "Nam", "Nữ"].includes(genderValue)) {
+                return res.status(400).json({
+                    message: "Giới tính không hợp lệ."
+                });
+            }
+
+            // 8. KIỂM TRA ĐỊA CHỈ
+            const addressInput = address == null ? "" : address;
+
+            if (typeof addressInput !== "string") {
+                return res.status(400).json({
+                    message: "Địa chỉ không hợp lệ."
+                });
+            }
+
+            const addressValue = addressInput.trim();
+
+            if (addressValue.length > 255) {
+                return res.status(400).json({
+                    message: "Địa chỉ không được vượt quá 255 ký tự."
+                });
+            }
+
+            // 9. LƯU ĐỒNG THỜI VÀO DATABASE
+            // Họ tên, điện thoại: bảng users
+            // Ngày sinh, giới tính, địa chỉ: bảng user_profiles
+
+            const saveProfile = db.transaction(() => {
+
+                // Đảm bảo người dùng có hồ sơ
+                db.prepare(`
+                    INSERT INTO user_profiles (user_id)
+                    VALUES (?)
+                    ON CONFLICT(user_id) DO NOTHING
+                `).run(req.user.id);
+
+                // Cập nhật tài khoản
+                db.prepare(`
+                    UPDATE users
+                    SET fullname = ?,
+                        phone = ?
+                    WHERE id = ?
+                `).run(
+                    normalizedName,
+                    phoneValue,
+                    req.user.id
+                );
+
+                // Cập nhật thông tin hồ sơ
+                db.prepare(`
+                    UPDATE user_profiles
+                    SET birth_date = ?,
+                        gender = ?,
+                        address = ?,
+                        updated_at = datetime('now')
+                    WHERE user_id = ?
+                `).run(
+                    birthDateValue,
+                    genderValue || null,
+                    addressValue || null,
+                    req.user.id
+                );
+
+                // Lấy lại dữ liệu vừa lưu
+                return db.prepare(`
+                    SELECT
+                        u.fullname,
+                        u.email,
+                        u.phone,
+                        u.google_id,
+                        u.password_hash,
+                        p.birth_date,
+                        p.gender,
+                        p.address,
+                        p.major
+                    FROM users u
+                    LEFT JOIN user_profiles p
+                        ON p.user_id = u.id
+                    WHERE u.id = ?
+                `).get(req.user.id);
+            });
+
+            const saved = saveProfile();
+
+            if (!saved) {
+                return res.status(404).json({
+                    message: "Không tìm thấy tài khoản."
+                });
+            }
+
+            // 10. TRẢ DỮ LIỆU MỚI CHO FRONTEND
+            res.set("Cache-Control", "no-store");
+
+            return res.json({
+                success: true,
+                message: "Cập nhật thông tin thành công.",
+
+                profile: {
+                    fullName: saved.fullname,
+                    birthDate: saved.birth_date || "",
+                    gender: saved.gender || "",
+                    phone: saved.phone || "",
+                    email: saved.email || "",
+                    address: saved.address || "",
+                    major: saved.major ||
+                        "Hệ thống thông tin quản lý",
+
+                    authMethod:
+                        saved.google_id && !saved.password_hash
+                            ? "google"
+                            : "password"
+                },
+
+                csrfToken: sessionToken
+            });
+
+        } catch (error) {
+
+            console.error("Update profile error:", error);
+
+            if (error.code === "SQLITE_CONSTRAINT_UNIQUE") {
+                return res.status(409).json({
+                    message: "Số điện thoại này đã được sử dụng."
+                });
+            }
+
+            return res.status(500).json({
+                message: "Không thể cập nhật thông tin hồ sơ."
+            });
+        }
+    }
+);
+
+
+/* =====================================
+   PUT /api/profile/password
+   THAY ĐỔI MẬT KHẨU
+===================================== */
+
+app.put(
+    "/api/profile/password",
+    sameOrigin,
+    requireProfileAuth,
+    async function (req, res) {
+        try {
+            // 1. KIỂM TRA CSRF TOKEN
+            const sessionToken = req.session?.profileCsrfToken;
+            const requestToken = req.get("X-CSRF-Token");
+
+            const csrfValid =
+                typeof sessionToken === "string" &&
+                typeof requestToken === "string" &&
+                sessionToken.length === requestToken.length &&
+                crypto.timingSafeEqual(
+                    Buffer.from(sessionToken),
+                    Buffer.from(requestToken)
+                );
+
+            if (!csrfValid) {
+                return res.status(403).json({
+                    message: "Phiên cập nhật không hợp lệ. Vui lòng tải lại trang."
+                });
+            }
+
+            // 2. NHẬN DỮ LIỆU
+            const {
+                currentPassword,
+                newPassword,
+                confirmPassword
+            } = req.body || {};
+
+            // 3. KIỂM TRA DỮ LIỆU
+            if (
+                typeof currentPassword !== "string" ||
+                typeof newPassword !== "string" ||
+                typeof confirmPassword !== "string"
+            ) {
+                return res.status(400).json({
+                    message: "Vui lòng nhập đầy đủ thông tin mật khẩu."
+                });
+            }
+
+            // 4. KIỂM TRA ĐỘ DÀI MẬT KHẨU MỚI
+            if (
+                newPassword.length < 8 ||
+                newPassword.length > 64
+            ) {
+                return res.status(400).json({
+                    message: "Mật khẩu mới phải từ 8 đến 64 ký tự."
+                });
+            }
+
+            // 5. KIỂM TRA XÁC NHẬN MẬT KHẨU
+            if (newPassword !== confirmPassword) {
+                return res.status(400).json({
+                    message: "Mật khẩu xác nhận không trùng khớp."
+                });
+            }
+
+            // 6. KHÔNG CHO PHÉP DÙNG LẠI MẬT KHẨU CŨ
+            if (newPassword === currentPassword) {
+                return res.status(400).json({
+                    message: "Mật khẩu mới phải khác mật khẩu hiện tại."
+                });
+            }
+
+            // 7. LẤY MẬT KHẨU ĐÃ MÃ HÓA TỪ DATABASE
+            const user = db.prepare(`
+                SELECT id, password_hash
+                FROM users
+                WHERE id = ?
+            `).get(req.user.id);
+
+            if (!user) {
+                return res.status(404).json({
+                    message: "Không tìm thấy tài khoản."
+                });
+            }
+
+            // Tài khoản Google không có mật khẩu EduTrack
+            if (!user.password_hash) {
+                return res.status(400).json({
+                    message: "Tài khoản này sử dụng Google để đăng nhập. Hãy thay đổi mật khẩu trong tài khoản Google."
+                });
+            }
+
+            // 8. KIỂM TRA MẬT KHẨU HIỆN TẠI
+            const isCurrentPasswordValid = await bcrypt.compare(
+                currentPassword,
+                user.password_hash
+            );
+
+            if (!isCurrentPasswordValid) {
+                return res.status(400).json({
+                    message: "Mật khẩu hiện tại không chính xác."
+                });
+            }
+
+            // 9. MÃ HÓA MẬT KHẨU MỚI
+            const newPasswordHash = await bcrypt.hash(
+                newPassword,
+                12
+            );
+
+            // 10. CẬP NHẬT DATABASE
+            // Tăng auth_version để vô hiệu hóa các phiên cũ.
+            // Xóa các token đặt lại mật khẩu còn tồn tại.
+
+            const updatePassword = db.transaction(() => {
+
+                const result = db.prepare(`
+                    UPDATE users
+                    SET password_hash = ?
+                    WHERE id = ?
+                      AND password_hash = ?
+                `).run(
+                    newPasswordHash,
+                    req.user.id,
+                    user.password_hash
+                );
+
+                if (result.changes !== 1) {
+                    return false;
+                }
+
+                db.prepare(`
+                    DELETE FROM password_reset_tokens
+                    WHERE user_id = ?
+                `).run(req.user.id);
+
+                return true;
+            });
+
+            const updated = updatePassword();
+
+            if (!updated) {
+                return res.status(409).json({
+                    message: "Thông tin tài khoản đã thay đổi. Vui lòng tải lại trang và thử lại."
+                });
+            }
+
+            // 11. THÔNG BÁO THÀNH CÔNG
+            res.set("Cache-Control", "no-store");
+
+            return res.json({
+                success: true,
+                message: "Đổi mật khẩu thành công!"
+            });
+
+        } catch (error) {
+
+            console.error(
+                "Change profile password error:",
+                error
+            );
+
+            return res.status(500).json({
+                message: "Không thể thay đổi mật khẩu. Vui lòng thử lại."
+            });
+        }
+    }
+);
+
 function requireAdvisingUser(req, res, next) {
     if (!req.isAuthenticated || !req.isAuthenticated()) {
         return res.status(401).json({ message: "Vui lòng đăng nhập để lưu dữ liệu tư vấn." });
@@ -3892,8 +4344,7 @@ app.post(
 
                 const updated = db.prepare(`
                     UPDATE users
-                    SET password_hash = ?,
-                        auth_version = auth_version + 1
+                    SET password_hash = ?
                     WHERE id = ?
                     AND password_hash IS NOT NULL
                 `).run(

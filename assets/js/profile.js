@@ -122,9 +122,9 @@
 
         if (
             field.key === "fullName" &&
-            text.length > 100
+            text.length > 50
         ) {
-            return "Tên quá dài.";
+            return "Họ và tên không được vượt quá 50 ký tự.";
         }
 
         if (
@@ -625,23 +625,6 @@
                             })
                         }
                     );
-                    if (result.mustLoginAgain) {
-
-                        showPasswordMessage(
-                            result.message ||
-                            "Bạn cần đăng nhập lại.",
-                            false
-                        );
-
-                        setTimeout(function () {
-
-                            window.location.href =
-                                apiUrl("pages/login.html");
-
-                        }, 1500);
-
-                        return;
-                    }
                     // API có thể cấp CSRF token mới sau khi
                     // tạo lại phiên đăng nhập
                     if (result.csrfToken) {
@@ -932,7 +915,7 @@
                 }
 
                 if (field.key === "fullName") {
-                    input.maxLength = 100;
+                    input.maxLength = 50;
                 }
 
                 if (field.key === "email") {
@@ -1058,7 +1041,7 @@
                         render();
 
                         setMessage(
-                            "Đã lưu thay đổi thành công."
+                            "Đã lưu thay đổi thành công!"
                         );
 
                     } catch (err) {

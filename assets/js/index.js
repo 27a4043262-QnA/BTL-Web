@@ -8,6 +8,8 @@
     let homeNewsRequest = 0;
     // Đánh dấu lần tải GPA hiện tại
     let homeGpaRequest = 0;
+    // Đánh dấu lần tải lộ trình hiện tại
+    let homeRoadmapRequest = 0;
     // Quản lý mục cảm nhận
     let experienceEventRegistered = false;
     let homeExperienceRequest = 0;
@@ -83,13 +85,15 @@
 
         if (isLoggedIn) {
 
-            // Tải dữ liệu GPA riêng của tài khoản
+            // Tải dữ liệu GPA & lộ trình riêng của tài khoản
             etLoadHomeGpa();
+            etLoadHomeRoadmap();
 
         } else {
 
             // Xóa dữ liệu tài khoản trước đó khỏi giao diện
             etRenderHomeGpa(null);
+            etRenderHomeRoadmap(null);
         }
     }
 
@@ -122,6 +126,10 @@ function etRenderHomeGpa(result, emptyMessage) {
         "#et-home-gpa-courses"
     );
 
+    const courseHint = dashboard.querySelector(
+        "#et-home-course-hint"
+    );
+
     if (
         !gpaValue ||
         !gpaChart ||
@@ -130,6 +138,8 @@ function etRenderHomeGpa(result, emptyMessage) {
     ) {
         return;
     }
+
+    const failedCell = summaryValues[3].closest(".et-sum-cell");
 
     // Trạng thái chưa có dữ liệu
     if (
@@ -153,6 +163,12 @@ function etRenderHomeGpa(result, emptyMessage) {
         summaryValues.forEach(item => {
             item.textContent = "0";
         });
+
+        failedCell?.classList.remove("is-warn");
+
+        if (courseHint) {
+            courseHint.textContent = "";
+        }
 
         const row = document.createElement("tr");
         const cell = document.createElement("td");
@@ -214,6 +230,13 @@ function etRenderHomeGpa(result, emptyMessage) {
 
     summaryValues[3].textContent = failed;
 
+    failedCell?.classList.toggle("is-warn", failed > 0);
+
+    if (courseHint) {
+        courseHint.textContent =
+            `${result.results.length} môn · ${totalCredits} tín chỉ`;
+    }
+
     // =====================================
     // DANH SÁCH MÔN HỌC
     // =====================================
@@ -223,11 +246,23 @@ function etRenderHomeGpa(result, emptyMessage) {
     result.results.forEach((course, index) => {
 
         const row = document.createElement("tr");
+        if (!course.passed) {
+            row.classList.add("is-fail");
+        }
+
+        const code = String(course.code || "--").trim();
+        let displayName = String(course.name || "--").trim();
+        if (code && code !== "--") {
+            const suffix = ` (${code})`;
+            if (displayName.endsWith(suffix)) {
+                displayName = displayName.slice(0, -suffix.length).trim();
+            }
+        }
 
         const values = [
             index + 1,
-            course.code || "--",
-            course.name || "--",
+            code,
+            displayName || "--",
             course.credits ?? 0,
             Number.isFinite(Number(course.score))
                 ? Number(course.score).toFixed(2)
@@ -252,7 +287,9 @@ function etRenderHomeGpa(result, emptyMessage) {
 
         const letter = String(course.letter || "--");
 
-        if (letter.includes("+")) {
+        if (!course.passed) {
+            gradeTag.classList.add("fail");
+        } else if (letter.includes("+")) {
             gradeTag.classList.add("plus");
         }
 
@@ -265,6 +302,104 @@ function etRenderHomeGpa(result, emptyMessage) {
     });
 
     tableBody.replaceChildren(fragment);
+}
+
+function etRenderHomeRoadmap(roadmap) {
+
+    const strip = document.querySelector(
+        "#main-content #et-home-roadmap-strip"
+    );
+
+    if (!strip) return;
+
+    const labelEl = strip.querySelector("#et-home-roadmap-label");
+    const pctEl = strip.querySelector("#et-home-roadmap-pct");
+    const fillEl = strip.querySelector("#et-home-roadmap-fill");
+    const trackEl = strip.querySelector("#et-home-roadmap-track");
+    const linkEl = strip.querySelector("#et-home-roadmap-link");
+
+    if (!labelEl || !pctEl || !fillEl || !trackEl || !linkEl) return;
+
+    const weeks = Array.isArray(roadmap?.weeks) ? roadmap.weeks : [];
+    const allTasks = weeks.flatMap(week => Array.isArray(week.tasks) ? week.tasks : []);
+
+    if (allTasks.length === 0) {
+        labelEl.textContent =
+            "Chưa có lộ trình học tập · Tạo lộ trình cá nhân hóa từ Tư vấn";
+        pctEl.textContent = "0%";
+        fillEl.style.width = "0%";
+        trackEl.setAttribute("aria-valuenow", "0");
+        linkEl.href = "pages/advising-contact.html";
+        linkEl.textContent = "Tạo lộ trình ngay →";
+        return;
+    }
+
+    const doneCount = allTasks.filter(task => Boolean(task.done)).length;
+    const pct = Math.round((doneCount / allTasks.length) * 100);
+
+    let activeIndex = weeks.findIndex(week =>
+        (week.tasks || []).some(task => !task.done)
+    );
+    if (activeIndex < 0) {
+        activeIndex = weeks.length - 1;
+    }
+
+    const activeWeek = weeks[activeIndex];
+    const activeTasks = Array.isArray(activeWeek?.tasks) ? activeWeek.tasks : [];
+    const activeDone = activeTasks.filter(task => Boolean(task.done)).length;
+    const nextTask = activeTasks.find(task => !task.done) || null;
+
+    labelEl.textContent =
+        `Tiến độ lộ trình hiện tại · Giai đoạn ${activeIndex + 1} ` +
+        `(${activeDone}/${activeTasks.length} nhiệm vụ)`;
+    pctEl.textContent = `${pct}%`;
+    fillEl.style.width = `${pct}%`;
+    trackEl.setAttribute("aria-valuenow", String(pct));
+
+    if (nextTask && activeWeek?.id != null && nextTask.id != null) {
+        linkEl.href =
+            `pages/progress-detail.html?phase=${encodeURIComponent(activeWeek.id)}&task=${encodeURIComponent(nextTask.id)}`;
+        linkEl.textContent = "Học nhiệm vụ tiếp →";
+    } else {
+        linkEl.href = "pages/progress.html";
+        linkEl.textContent = "Xem lộ trình →";
+    }
+}
+
+async function etLoadHomeRoadmap() {
+
+    const strip = document.querySelector(
+        "#main-content #et-home-roadmap-strip"
+    );
+
+    if (!strip) return;
+
+    const requestNumber = ++homeRoadmapRequest;
+
+    try {
+        const response = await fetch("/api/progress/roadmap", {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: { Accept: "application/json" }
+        });
+
+        const data = await response.json().catch(() => null);
+        if (requestNumber !== homeRoadmapRequest || !strip.isConnected) {
+            return;
+        }
+
+        if (!response.ok) {
+            etRenderHomeRoadmap(null);
+            return;
+        }
+
+        etRenderHomeRoadmap(data?.roadmap || null);
+    } catch (_) {
+        if (requestNumber === homeRoadmapRequest && strip.isConnected) {
+            etRenderHomeRoadmap(null);
+        }
+    }
 }
 
 

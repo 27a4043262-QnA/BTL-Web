@@ -191,16 +191,86 @@
 
     function updateRoleNavigation() {
         if (!navRoot) return;
+
         const user = window.EduTrackAuth?.getUser?.();
         const isMentor = user?.role === "mentor";
+
+        // Ẩn/hiện các nhóm chức năng theo vai trò
         navRoot.querySelectorAll("[data-et-role]").forEach(element => {
             const role = element.dataset.etRole;
-            const visible = isMentor ? role !== "student" : role !== "mentor";
+
+            const visible = isMentor
+                ? role !== "student"
+                : role !== "mentor";
+
             element.hidden = !visible;
             element.style.display = visible ? "" : "none";
         });
+
+        // Thay mục Trang chủ bằng Quản lý sinh viên đối với Mentor
+        const homeEntries = navRoot.querySelectorAll(
+            '.et-sidebar [data-et-page="home"], ' +
+            '.et-sidebar [data-et-mentor-home="true"]'
+        );
+
+        homeEntries.forEach(entry => {
+            const link = entry.matches("a[href]")
+                ? entry
+                : entry.querySelector("a[href]");
+
+            const labelRoot = link || entry;
+            const label = isMentor
+                ? "Không gian Mentor"
+                : "Trang chủ";
+
+            // Thay nội dung chữ nhưng giữ nguyên biểu tượng
+            const walker = document.createTreeWalker(
+                labelRoot,
+                NodeFilter.SHOW_TEXT
+            );
+
+            while (walker.nextNode()) {
+                const node = walker.currentNode;
+
+                if (
+                    node.nodeValue.includes("Trang chủ") ||
+                    node.nodeValue.includes("Quản lý sinh viên")
+                ) {
+                    node.nodeValue = node.nodeValue.replace(
+                        /Trang chủ|Quản lý sinh viên/g,
+                        label
+                    );
+                }
+            }
+
+            // Cập nhật đường dẫn và trạng thái menu
+            entry.dataset.etPage = isMentor ? "mentor" : "home";
+            entry.dataset.etMentorHome = "true";
+
+            entry.hidden = false;
+            entry.style.display = "";
+
+            if (link) {
+                const target = isMentor
+                    ? "pages/mentor-dashboard.html"
+                    : "index.html";
+
+                link.href = getURL(target);
+                link.dataset.etHref = target;
+                link.setAttribute("aria-label", label);
+                link.title = label;
+            }
+        });
+
+        // Tiêu đề nhóm chức năng
         const heading = navRoot.querySelector("[data-et-role-heading]");
-        if (heading) heading.textContent = isMentor ? "KHÔNG GIAN MENTOR" : "QUẢN LÝ CÁ NHÂN";
+
+        if (heading) {
+            heading.textContent = isMentor
+                ? "KHÔNG GIAN MENTOR"
+                : "QUẢN LÝ CÁ NHÂN";
+        }
+
         navRoot.classList.toggle("et-mentor-navigation", isMentor);
     }
 
@@ -684,7 +754,10 @@ function updateBreadcrumb() {
         location.search
     );
 
-    const items = [
+    // Tài khoản Mentor không hiển thị Trang chủ trong breadcrumb
+    const isMentor = window.EduTrackAuth?.getUser?.()?.role === "mentor";
+
+    const items = isMentor ? [] : [
         {
             title: "Trang chủ",
             href: getURL("index.html")
@@ -842,7 +915,27 @@ function updateBreadcrumb() {
 }
 
     /* ======================================
-       3. CÁC TRANG CÒN LẠI
+    3. TRANG CHI TIẾT TIN TỨC
+    ====================================== */
+
+    else if (page.file === "news-detail.html") {
+
+        // Cấp cha: Tin tức & Sự kiện
+        items.push({
+            title: "Tin tức & Sự kiện",
+            href: getURL("pages/news.html")
+        });
+
+        // Cấp hiện tại: Chi tiết tin tức
+        items.push({
+            title: "Chi tiết tin tức",
+            href: location.href
+        });
+
+    }
+
+    /* ======================================
+    4. CÁC TRANG CÒN LẠI
     ====================================== */
 
     else if (page.file !== "index.html") {
@@ -1330,11 +1423,6 @@ function updateBreadcrumb() {
 
         if (!loggedIn || !currentUser) {
             navRoot.querySelectorAll(
-                "[data-et-user-initials]"
-            ).forEach(element => {
-                element.textContent = "";
-            });
-            navRoot.querySelectorAll(
                 "[data-et-user-email]"
             ).forEach(element => {
                 element.textContent = "";
@@ -1345,46 +1433,6 @@ function updateBreadcrumb() {
 
         const fullName =
             (currentUser.fullname || "").trim();
-
-        // =====================================
-        // TẠO CHỮ CÁI ĐẦU (tối đa 2 ký tự cho badge gọn)
-        // Nguyễn Hoài Thương => NT
-        // =====================================
-
-        let initials = "";
-
-        if (fullName) {
-
-            const words = fullName.split(/\s+/).filter(Boolean);
-            const firstChar = Array.from(words[0])[0];
-            const lastChar = words.length > 1
-                ? Array.from(words[words.length - 1])[0]
-                : "";
-
-            initials = (firstChar + lastChar)
-                .toLocaleUpperCase("vi-VN");
-
-        } else if (currentUser.email) {
-
-            initials = Array.from(
-                currentUser.email
-            )[0].toLocaleUpperCase("vi-VN");
-
-        } else {
-
-            initials = "U";
-        }
-
-        // =====================================
-        // CẬP NHẬT CHỮ CÁI TRÊN HEADER
-        // =====================================
-
-        navRoot.querySelectorAll(
-            "[data-et-user-initials]"
-        ).forEach(element => {
-
-            element.textContent = initials;
-        });
 
         // Nếu có nơi hiển thị họ tên đầy đủ
         navRoot.querySelectorAll(

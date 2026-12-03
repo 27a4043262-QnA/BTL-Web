@@ -258,7 +258,16 @@
                     // Đăng nhập thành công
                     succeeded = true;
 
-                    const isMentor = result.user?.role === "mentor";
+                    const userRole = String(result.user?.role || "")
+                        .trim()
+                        .toLowerCase();
+
+                    const isMentor = userRole === "mentor";
+
+                    console.log("Thông tin tài khoản đăng nhập:", result.user);
+                    console.log("Vai trò:", userRole);
+                    console.log("Có phải Mentor:", isMentor);
+
                     setMessage(
                         isMentor
                             ? "Đăng nhập thành công! Đang chuyển đến không gian Mentor..."
@@ -269,9 +278,13 @@
                     // Xóa mật khẩu khỏi form
                     passwordInput.value = "";
 
-                    // Chuyển theo vai trò do backend trả về từ users.role.
+                    // Chuyển trang theo vai trò tài khoản
+                    const destination = isMentor
+                        ? "../pages/mentor-dashboard.html"
+                        : "../index.html";
+
                     window.location.assign(
-                        isMentor ? "/pages/mentor-dashboard.html" : "/index.html"
+                        new URL(destination, window.location.href).href
                     );
 
                 } catch (error) {

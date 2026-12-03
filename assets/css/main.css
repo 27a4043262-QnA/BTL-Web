@@ -498,8 +498,8 @@ footer :focus-visible {
 /* Logo EduTrack trên Header */
 .et-topbar-logo {
     display: block;
-    width: 36px;
-    height: 36px;
+    width: 50px;
+    height: 50px;
     object-fit: contain;
     flex-shrink: 0;
 }
@@ -516,7 +516,7 @@ footer :focus-visible {
 
     color: white;
 
-    font-size: 17px;
+    font-size: 18px;
 
     font-weight: 700;
 
@@ -543,7 +543,7 @@ footer :focus-visible {
 
     align-items: center;
 
-    gap: 8px;
+    gap: 10px;
 
     flex: 1;
 
@@ -555,7 +555,7 @@ footer :focus-visible {
 
     white-space: nowrap;
 
-    font-size: 14px;
+    font-size: 18px;
 
 }
 
@@ -1337,8 +1337,8 @@ body.et-has-navigation.et-nav-expanded {
     justify-content: center;
     gap: 8px;
 
-    min-width: 38px;
-    height: 38px;
+    min-width: 42px;
+    height: 42px;
     padding: 4px 12px 4px 5px;
 
     border: none;
@@ -1356,16 +1356,51 @@ body.et-has-navigation.et-nav-expanded {
     background: rgba(255, 255, 255, 0.20);
 }
 
-.et-topbar-account-toggle .fa-user-circle {
-    font-size: 22px;
+/* ==========================================
+   AVATAR TÀI KHOẢN TRÊN HEADER
+   Đồng bộ với avatar trang Profile
+========================================== */
+
+/* Icon mặc định khi chưa đăng nhập */
+.et-topbar-account-toggle .et-account-guest-icon {
+    display: inline-block;
+    font-size: 25px;
     flex-shrink: 0;
 }
 
-.et-topbar-account.et-is-logged-in .et-topbar-account-toggle .fa-user-circle {
+/* Khung avatar hình tròn */
+.et-account-avatar {
+    display: none;
+
+    width: 32px;
+    height: 32px;
+
+    border-radius: 50%;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    background: var(--background-alt, #EAF1FB);
+    color: var(--primary-color, #2F527F);
+}
+
+/* Icon người bên trong avatar */
+.et-account-avatar i {
+    font-size: 19px;
+    line-height: 1;
+}
+
+/* Khi đã đăng nhập: ẩn icon mặc định */
+.et-topbar-account.et-is-logged-in
+.et-account-guest-icon {
     display: none;
 }
 
-.et-topbar-account.et-is-logged-in .et-account-avatar-badge {
+/* Khi đã đăng nhập: hiện avatar */
+.et-topbar-account.et-is-logged-in
+.et-account-avatar {
     display: inline-flex;
 }
 
@@ -1379,27 +1414,10 @@ body.et-has-navigation.et-nav-expanded {
     transform: rotate(180deg);
 }
 
-/* Badge chữ cái đầu (hiển thị khi đã đăng nhập ở cả desktop & mobile) */
-.et-account-avatar-badge {
-    display: none;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: #ffffff;
-    color: #194f90;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: 0.2px;
-}
-
 /* Họ tên đầy đủ */
 .et-account-user-name {
     color: #FFFFFF;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 500;
     white-space: nowrap;
     max-width: 180px;
@@ -1407,7 +1425,7 @@ body.et-has-navigation.et-nav-expanded {
     text-overflow: ellipsis;
 }
 .et-topbar-account-toggle .fa-chevron-down {
-    font-size: 11px;
+    font-size: 12px;
     margin-left: 0;
     flex-shrink: 0;
     transition: transform 0.2s ease;
@@ -1569,18 +1587,24 @@ body.et-has-navigation.et-nav-expanded {
 
     .et-topbar-account-toggle {
         min-width: 36px;
-        height: 36px;
+        height: 38px;
         padding: 4px 8px 4px 5px;
         gap: 5px;
     }
 
-    .et-topbar-account-toggle .fa-user-circle {
-        font-size: 20px;
+    /* Avatar trên mobile */
+    .et-account-avatar {
+        width: 30px;
+        height: 30px;
     }
 
-    .et-account-avatar-badge {
-        width: 26px;
-        height: 26px;
+    .et-account-avatar i {
+        font-size: 16px;
+    }
+
+    /* Icon mặc định khi chưa đăng nhập */
+    .et-topbar-account-toggle .et-account-guest-icon {
+        font-size: 22px;
     }
 
     .et-account-user-name {
@@ -1716,7 +1740,7 @@ body.et-has-navigation.et-nav-expanded {
 
     .et-topbar-brand i {
 
-        font-size: 20px;
+        font-size: 21px;
 
     }
 
