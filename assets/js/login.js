@@ -50,9 +50,6 @@
         const emailPattern =
             /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-        const phonePattern =
-            /^0\d{9}$/;
-
         // =====================================
         // 4. HIỂN THỊ THÔNG BÁO
         // =====================================
@@ -129,37 +126,31 @@
             clearError(emailInput, emailError);
             clearError(passwordInput, passwordError);
 
-            const emailOrPhone =
-                emailInput.value.trim().toLowerCase();
-
-            const password =
-                passwordInput.value;
+            const email = emailInput.value.trim().toLowerCase();
+            const password = passwordInput.value;
 
             let valid = true;
 
-            // Kiểm tra email hoặc SĐT
-            if (!emailOrPhone) {
+            // Kiểm tra email
+            if (!email) {
 
                 showError(
                     emailInput,
                     emailError,
-                    "Vui lòng nhập email hoặc số điện thoại."
+                    "Vui lòng nhập địa chỉ email."
                 );
 
                 valid = false;
 
             } else if (
-                emailOrPhone.length > 254 ||
-                (
-                    !emailPattern.test(emailOrPhone) &&
-                    !phonePattern.test(emailOrPhone)
-                )
+                email.length > 254 ||
+                !emailPattern.test(email)
             ) {
 
                 showError(
                     emailInput,
                     emailError,
-                    "Email hoặc số điện thoại không hợp lệ."
+                    "Địa chỉ email không hợp lệ."
                 );
 
                 valid = false;
@@ -190,7 +181,7 @@
             }
 
             return {
-                emailOrPhone,
+                emailOrPhone: email,
                 password
             };
         }

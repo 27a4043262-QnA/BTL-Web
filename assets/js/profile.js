@@ -21,11 +21,6 @@
             type: "radio"
         },
         {
-            key: "phone",
-            label: "Số điện thoại",
-            type: "tel"
-        },
-        {
             key: "email",
             label: "Email",
             type: "email",
@@ -1079,19 +1074,18 @@
             loading.hidden = true;
             layout.hidden = true;
             authBox.hidden = false;
-
+            
             loginContainer.replaceChildren();
-
-            authMessage.textContent =
-                "Bạn cần đăng nhập vào EduTrack để xem và quản lý hồ sơ cá nhân.";
 
             const loginLink = el(
                 "a",
-                "et-profile-password-btn",
-                "Đăng nhập EduTrack"
+                "et-btn et-btn-primary et-profile-login-btn",
+                "Đăng nhập"
             );
 
             loginLink.href = apiUrl("/pages/login.html");
+
+            loginLink.setAttribute("data-et-no-spa", "");
 
             loginContainer.append(loginLink);
         }

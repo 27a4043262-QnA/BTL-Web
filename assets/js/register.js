@@ -24,7 +24,6 @@
         const fields = {
             fullname: form.elements.namedItem("fullname"),
             email: form.elements.namedItem("email"),
-            phone: form.elements.namedItem("phone"),
             password: form.elements.namedItem("password"),
             confirmPassword:
                 form.elements.namedItem("confirmPassword")
@@ -45,9 +44,6 @@
 
         const emailPattern =
             /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-        const phonePattern =
-            /^0\d{9}$/;
 
         // =====================================
         // 4. HIỂN THỊ THÔNG BÁO CHUNG
@@ -145,9 +141,6 @@
             const email =
                 fields.email.value.trim().toLowerCase();
 
-            const phone =
-                fields.phone.value.trim();
-
             const password =
                 fields.password.value;
 
@@ -156,10 +149,7 @@
 
             let valid = true;
 
-            // =====================================
-            // 8.1. HỌ VÀ TÊN - BẮT BUỘC
-            // =====================================
-
+            // 8.1. HỌ VÀ TÊN
             if (!fullname) {
 
                 showError(
@@ -182,10 +172,7 @@
                 valid = false;
             }
 
-            // =====================================
-            // 8.2. EMAIL - BẮT BUỘC
-            // =====================================
-
+            // 8.2. EMAIL
             if (!email) {
 
                 showError(
@@ -208,27 +195,7 @@
                 valid = false;
             }
 
-            // =====================================
-            // 8.3. SỐ ĐIỆN THOẠI - KHÔNG BẮT BUỘC
-            // =====================================
-
-            // Để trống thì hợp lệ.
-            // Nếu nhập phải đúng 10 chữ số, bắt đầu bằng 0.
-
-            if (phone && !phonePattern.test(phone)) {
-
-                showError(
-                    fields.phone,
-                    "Số điện thoại phải có 10 chữ số và bắt đầu bằng 0."
-                );
-
-                valid = false;
-            }
-
-            // =====================================
-            // 8.4. MẬT KHẨU - BẮT BUỘC
-            // =====================================
-
+            // 8.3. MẬT KHẨU
             if (!password) {
 
                 showError(
@@ -251,10 +218,7 @@
                 valid = false;
             }
 
-            // =====================================
-            // 8.5. XÁC NHẬN MẬT KHẨU
-            // =====================================
-
+            // 8.4. XÁC NHẬN MẬT KHẨU
             if (!confirmPassword) {
 
                 showError(
@@ -274,10 +238,7 @@
                 valid = false;
             }
 
-            // =====================================
-            // 8.6. KIỂM TRA KẾT QUẢ
-            // =====================================
-
+            // 8.5. KIỂM TRA KẾT QUẢ
             if (!valid) {
 
                 const firstInvalid =
@@ -290,20 +251,11 @@
                 return null;
             }
 
-            // =====================================
-            // 8.7. TRẢ VỀ DỮ LIỆU
-            // =====================================
-
+            // 8.6. TRẢ VỀ DỮ LIỆU
             return {
-
                 fullname,
-
                 email,
-
-                phone: phone || null,
-
                 password,
-
                 confirmPassword
             };
         }

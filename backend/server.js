@@ -921,18 +921,12 @@ function validName(value) {
     );
 }
 
-// Không trả mật khẩu cho trình duyệt
+// Không trả mật khẩu và số điện thoại cho trình duyệt
 function publicUser(user) {
-
     return {
-
         id: user.id,
-
         fullname: user.fullname,
-
         email: user.email,
-
-        phone: user.phone,
         role: user.role
     };
 }
@@ -957,7 +951,6 @@ app.post(
             const {
                 fullname,
                 email,
-                phone,
                 password,
                 confirmPassword
             } = req.body || {};
@@ -1165,10 +1158,9 @@ app.post(
                 INSERT INTO users (
                     fullname,
                     email,
-                    phone,
                     password_hash
                 )
-                VALUES (?, ?, ?, ?)
+                VALUES (?, ?, ?)
             `);
 
             let insertResult;
@@ -1178,41 +1170,18 @@ app.post(
                 insertResult = insertUser.run(
                     normalizedName,
                     normalizedEmail,
-                    phoneValue,
                     passwordHash
                 );
 
             } catch (insertError) {
 
                 if (
-                    insertError.code ===
-                    "SQLITE_CONSTRAINT_UNIQUE"
+                    insertError.code === "SQLITE_CONSTRAINT_UNIQUE"
                 ) {
 
-                    // Xác định trường bị trùng
-                    const emailCollision = db.prepare(`
-                        SELECT id
-                        FROM users
-                        WHERE email = ?
-                    `).get(normalizedEmail);
-
-                    if (emailCollision) {
-
-                        return res.status(409).json({
-
-                            field: "email",
-
-                            message:
-                                "Email này đã được đăng ký."
-                        });
-                    }
-
                     return res.status(409).json({
-
-                        field: "phone",
-
-                        message:
-                            "Số điện thoại này đã được đăng ký."
+                        field: "email",
+                        message: "Email này đã được đăng ký."
                     });
                 }
 
@@ -1293,7 +1262,6 @@ app.post(
                                     id,
                                     fullname,
                                     email,
-                                    phone
                                 FROM users
                                 WHERE id = ?
                             `).get(userId);
@@ -1350,19 +1318,27 @@ app.post(
             ) {
 
                 return res.status(400).json({
-                    message:
-                        "Thiếu tài khoản hoặc mật khẩu."
+                    message: "Vui lòng nhập email và mật khẩu."
                 });
             }
 
-            const contact =
-                emailOrPhone.trim().toLowerCase();
+            const email = emailOrPhone.trim().toLowerCase();
+
+            if (
+                email.length > 254 ||
+                !emailPattern.test(email)
+            ) {
+
+                return res.status(400).json({
+                    message: "Địa chỉ email không hợp lệ."
+                });
+            }
 
             const user = db.prepare(`
                 SELECT *
                 FROM users
-                WHERE email = ? OR phone = ?
-            `).get(contact, contact);
+                WHERE email = ?
+            `).get(email);
 
             const valid = Boolean(
                 user &&
@@ -1376,8 +1352,7 @@ app.post(
             if (!valid) {
 
                 return res.status(401).json({
-                    message:
-                        "Tài khoản hoặc mật khẩu không đúng."
+                    message: "Email hoặc mật khẩu không đúng."
                 });
             }
 
@@ -1774,7 +1749,6 @@ app.get(
                     u.id,
                     u.fullname,
                     u.email,
-                    u.phone,
                     u.google_id,
                     u.password_hash,
 
@@ -1816,8 +1790,6 @@ app.get(
                     birthDate: user.birth_date || "",
 
                     gender: user.gender || "",
-
-                    phone: user.phone || "",
 
                     email: user.email || "",
 
@@ -1883,7 +1855,6 @@ app.put(
                 fullName,
                 birthDate,
                 gender,
-                phone,
                 address
             } = req.body || {};
 
@@ -1895,46 +1866,6 @@ app.put(
             }
 
             const normalizedName = fullName.trim();
-
-            // 4. KIỂM TRA SỐ ĐIỆN THOẠI
-            const phoneInput = phone == null ? "" : phone;
-
-            if (typeof phoneInput !== "string") {
-                return res.status(400).json({
-                    message: "Số điện thoại không hợp lệ."
-                });
-            }
-
-            const normalizedPhone = phoneInput
-                .trim()
-                .replace(/[\s.-]/g, "");
-
-            if (
-                normalizedPhone &&
-                !phonePattern.test(normalizedPhone)
-            ) {
-                return res.status(400).json({
-                    message: "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0."
-                });
-            }
-
-            const phoneValue = normalizedPhone || null;
-
-            // 5. KIỂM TRA SỐ ĐIỆN THOẠI ĐÃ ĐƯỢC SỬ DỤNG CHƯA
-            if (phoneValue) {
-                const existingPhone = db.prepare(`
-                    SELECT id
-                    FROM users
-                    WHERE phone = ?
-                      AND id <> ?
-                `).get(phoneValue, req.user.id);
-
-                if (existingPhone) {
-                    return res.status(409).json({
-                        message: "Số điện thoại này đã được tài khoản khác sử dụng."
-                    });
-                }
-            }
 
             // 6. KIỂM TRA NGÀY SINH
             const birthDateInput =
@@ -2040,12 +1971,10 @@ app.put(
                 // Cập nhật tài khoản
                 db.prepare(`
                     UPDATE users
-                    SET fullname = ?,
-                        phone = ?
+                    SET fullname = ?
                     WHERE id = ?
                 `).run(
                     normalizedName,
-                    phoneValue,
                     req.user.id
                 );
 
@@ -2069,7 +1998,6 @@ app.put(
                     SELECT
                         u.fullname,
                         u.email,
-                        u.phone,
                         u.google_id,
                         u.password_hash,
                         p.birth_date,
@@ -2102,7 +2030,6 @@ app.put(
                     fullName: saved.fullname,
                     birthDate: saved.birth_date || "",
                     gender: saved.gender || "",
-                    phone: saved.phone || "",
                     email: saved.email || "",
                     address: saved.address || "",
                     major: saved.major ||
@@ -2120,12 +2047,6 @@ app.put(
         } catch (error) {
 
             console.error("Update profile error:", error);
-
-            if (error.code === "SQLITE_CONSTRAINT_UNIQUE") {
-                return res.status(409).json({
-                    message: "Số điện thoại này đã được sử dụng."
-                });
-            }
 
             return res.status(500).json({
                 message: "Không thể cập nhật thông tin hồ sơ."

@@ -1191,11 +1191,19 @@ main {
     font-size: var(--font-size-small);
 }
 
-.et-experience-guest a {
-    color: var(--success-color);
-    font-weight: 700;
-    text-decoration: none;
+/* Nút đăng nhập trong Cộng đồng EduTrack */
+.et-experience-guest a.et-btn-primary {
+    background-color: #2ECC71;
+    border-color: #2ECC71;
+    color: var(--white-color);
     white-space: nowrap;
+    text-decoration: none;
+}
+
+.et-experience-guest a.et-btn-primary:hover {
+    background-color: #27AE60;
+    border-color: #27AE60;
+    color: var(--white-color);
 }
 
 /* Thông báo */

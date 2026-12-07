@@ -731,3 +731,18 @@
         animation: none;
     }
 }
+/* NÚT ĐĂNG NHẬP KHI CHƯA CÓ PHIÊN */
+.et-profile-login-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-top: 12px;
+
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.et-profile-login-btn:hover {
+    text-decoration: none;
+}
