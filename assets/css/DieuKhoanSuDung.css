@@ -1,6 +1,7 @@
+
 /* =====================================================
-   EDUTRACK - PRIVACY POLICY
-   Trang Chính sách bảo mật
+   EDUTRACK - TERMS OF USE
+   Trang Điều khoản sử dụng
    Kế thừa Design System từ main.css
 ===================================================== */
 
@@ -9,8 +10,10 @@
 
 .privacy-page {
     width: 100%;
+    min-width: 0;
     background-color: var(--background-color);
     color: var(--text-color);
+    overflow-wrap: break-word;
 }
 
 .privacy-container {
@@ -21,30 +24,30 @@
 }
 
 
-/* ===== 2. BANNER ===== */
-
-
-/* ===== 2. PHẦN GIỚI THIỆU CHÍNH SÁCH ===== */
+/* ===== 2. PHẦN GIỚI THIỆU - HERO CARD ===== */
 
 .privacy-hero {
     width: 100%;
-    padding: var(--spacing-7) 0;
+    padding: var(--spacing-6) 0 var(--spacing-4);
     background-color: var(--background-color);
-    color: var(--text-color);
-    border-bottom: none;
 }
 
 .privacy-hero-content {
-    max-width: 850px;
+    max-width: 100%;
     margin: 0 auto;
+    padding: var(--spacing-6);
+    background-color: var(--white-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-large);
+    box-shadow: var(--shadow-small);
     text-align: center;
 }
 
-/* Dòng EDUTRACK • QUYỀN RIÊNG TƯ */
 .privacy-hero-heading {
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-wrap: wrap;
     gap: var(--spacing-2);
     margin-bottom: var(--spacing-4);
 }
@@ -64,7 +67,6 @@
     letter-spacing: 1.5px;
 }
 
-/* Tiêu đề Chính sách bảo mật */
 .privacy-hero h1 {
     margin-bottom: var(--spacing-4);
     color: var(--primary-color);
@@ -73,16 +75,14 @@
     line-height: 1.3;
 }
 
-/* Nội dung giới thiệu */
-.privacy-hero-content>p {
-    max-width: 720px;
+.privacy-hero-content > p {
+    max-width: 760px;
     margin: 0 auto var(--spacing-4);
     color: var(--text-color);
     font-size: 16px;
     line-height: 1.9;
 }
 
-/* Ngày cập nhật */
 .privacy-update {
     display: inline-block;
     color: var(--text-light);
@@ -90,48 +90,25 @@
 }
 
 
-
-
-/* ===== 3. NỘI DUNG CHÍNH SÁCH - CARD BO GÓC ===== */
+/* ===== 3. NỘI DUNG ĐIỀU KHOẢN - CARD BO GÓC ===== */
 
 .privacy-content {
-    padding: var(--spacing-6) 0 var(--spacing-7);
+    padding: var(--spacing-4) 0 var(--spacing-7);
     background-color: var(--background-color);
 }
 
-/* Mỗi mục chính sách là một card riêng */
 .privacy-item {
     margin-bottom: var(--spacing-4);
     padding: var(--spacing-5);
-
     background-color: var(--white-color);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-large);
-
     box-shadow: var(--shadow-small);
 }
 
-/* Card cuối cùng */
 .privacy-item:last-child {
     margin-bottom: 0;
-    border: 1px solid var(--border-color);
 }
-
-
-
-
-/* Responsive mobile */
-@media (max-width: 767px) {
-    .privacy-item {
-        padding: var(--spacing-4);
-        margin-bottom: var(--spacing-3);
-    }
-
-    .privacy-item-content {
-        padding-left: 0;
-    }
-}
-
 
 
 /* ===== 4. SỐ THỨ TỰ VÀ TIÊU ĐỀ ===== */
@@ -147,20 +124,20 @@
     display: flex;
     align-items: center;
     justify-content: center;
-
     width: 58px;
     height: 58px;
     flex-shrink: 0;
 
+    color: var(--primary-color);
     background-color: var(--background-alt);
     border-radius: var(--radius-medium);
 
-    color: var(--primary-color);
     font-size: 20px;
     font-weight: 700;
 }
 
 .privacy-item-heading h2 {
+    min-width: 0;
     margin: 0;
     color: var(--primary-color);
     font-size: 23px;
@@ -182,6 +159,8 @@
     line-height: 1.9;
     text-align: justify;
 }
+
+/* Tiêu đề phụ: 3.1, 3.2, 3.3... */
 
 .privacy-item-content h3 {
     margin: var(--spacing-4) 0 var(--spacing-2);
@@ -209,96 +188,21 @@
     color: var(--primary-color);
 }
 
-.privacy-item-content> :last-child {
+.privacy-item-content > :last-child {
     margin-bottom: 0;
 }
 
 
-/* ===== 6. LIÊN HỆ HỖ TRỢ ===== */
+/* ===== 6. RESPONSIVE TABLET ===== */
 
-.privacy-support {
-    padding: 0 0 var(--spacing-7);
-    background-color: var(--background-color);
-}
-
-.privacy-support-content {
-    padding: var(--spacing-6);
-    background-color: var(--background-alt);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-large);
-    text-align: center;
-}
-
-.privacy-support-heading {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--spacing-3);
-    margin-bottom: var(--spacing-3);
-}
-
-.privacy-support-heading svg {
-    width: 30px;
-    height: 30px;
-    color: var(--primary-color);
-    flex-shrink: 0;
-}
-
-.privacy-support-heading h2 {
-    margin: 0;
-    color: var(--primary-color);
-    font-size: 25px;
-    font-weight: 700;
-}
-
-.privacy-support-content>p {
-    max-width: 680px;
-    margin: 0 auto var(--spacing-4);
-    color: var(--text-color);
-    font-size: 15px;
-    line-height: 1.8;
-}
-
-/* Nút Liên hệ hỗ trợ */
-.privacy-support-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--spacing-2);
-
-    padding: 12px var(--spacing-4);
-
-    background-color: var(--green-btn);
-    color: var(--white-color);
-
-    border-radius: var(--radius-medium);
-    font-size: var(--font-size-small);
-    font-weight: 700;
-    text-decoration: none;
-
-    transition: background-color 0.2s ease;
-}
-
-/* Icon mũi tên */
-.privacy-support-btn svg {
-    width: 18px;
-    height: 18px;
-    color: currentColor;
-}
-
-/* Khi di chuột vào nút */
-.privacy-support-btn:hover {
-    background-color: var(--green-btn-hover);
-    color: var(--white-color);
-}
-
-
-/* ===== 7. RESPONSIVE TABLET ===== */
-
-@media (max-width: 991px) {
+@media (max-width: 991.98px) {
 
     .privacy-hero {
-        padding: var(--spacing-6) 0;
+        padding: var(--spacing-5) 0 var(--spacing-4);
+    }
+
+    .privacy-hero-content {
+        padding: var(--spacing-5);
     }
 
     .privacy-item-heading h2 {
@@ -308,23 +212,27 @@
     .privacy-item-content {
         padding-left: 70px;
     }
-
-    .privacy-support-content {
-        padding: var(--spacing-5);
-    }
 }
 
 
-/* ===== 8. RESPONSIVE MOBILE ===== */
+/* ===== 7. RESPONSIVE MOBILE ===== */
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
 
     .privacy-container {
         padding: 0 var(--spacing-3);
     }
 
     .privacy-hero {
-        padding: var(--spacing-6) 0;
+        padding: var(--spacing-4) 0;
+    }
+
+    .privacy-hero-content {
+        padding: var(--spacing-4);
+    }
+
+    .privacy-hero-heading {
+        gap: var(--spacing-2);
     }
 
     .privacy-hero-heading svg {
@@ -341,7 +249,7 @@
         font-size: 28px;
     }
 
-    .privacy-hero-content>p {
+    .privacy-hero-content > p {
         font-size: 14px;
         line-height: 1.8;
     }
@@ -351,16 +259,17 @@
     }
 
     .privacy-content {
-        padding: var(--spacing-4) 0;
+        padding: var(--spacing-4) 0 var(--spacing-6);
     }
 
     .privacy-item {
         padding: var(--spacing-4);
+        margin-bottom: var(--spacing-3);
     }
 
     .privacy-item-heading {
-        gap: var(--spacing-2);
         align-items: flex-start;
+        gap: var(--spacing-2);
     }
 
     .privacy-number {
@@ -370,8 +279,9 @@
     }
 
     .privacy-item-heading h2 {
-        font-size: 19px;
         padding-top: 7px;
+        font-size: 19px;
+        line-height: 1.4;
     }
 
     .privacy-item-content {
@@ -390,25 +300,29 @@
     .privacy-item-content li {
         font-size: 14px;
     }
+}
 
-    .privacy-support {
-        padding-bottom: var(--spacing-6);
+
+/* ===== 8. MOBILE NHỎ ===== */
+
+@media (max-width: 400px) {
+
+    .privacy-hero-heading span {
+        font-size: 10px;
+        letter-spacing: 0.5px;
     }
 
-    .privacy-support-content {
-        padding: var(--spacing-4);
+    .privacy-hero h1 {
+        font-size: 25px;
     }
 
-    .privacy-support-heading {
-        flex-direction: column;
-        gap: var(--spacing-2);
+    .privacy-item-heading h2 {
+        font-size: 17px;
     }
 
-    .privacy-support-heading h2 {
-        font-size: 21px;
-    }
-
-    .privacy-support-content>p {
-        font-size: 14px;
+    .privacy-number {
+        width: 40px;
+        height: 40px;
+        font-size: 15px;
     }
 }
