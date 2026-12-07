@@ -87,13 +87,13 @@ function initializeCoursesPage() {
   // ==========================================================
 
   function normalizeText(value) {
-    return String(value ?? "")
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/đ/g, "d")
-      .replace(/\s+/g, " ")
-      .trim();
+    return String(value ?? "") // chuyển thành chuỗi
+      .toLowerCase() //chuyển thành chữ thường
+      .normalize("NFD") // tách chữ và dấu
+      .replace(/[\u0300-\u036f]/g, "") // xóa dấu
+      .replace(/đ/g, "d") // thay đ thành d
+      .replace(/\s+/g, " ") // thay nhiều khoảng trắng thành 1
+      .trim(); // xóa khoảng trắng đầu cuối
   }
 
   // Khóa điều khiển khi đang tải JSON
@@ -292,7 +292,7 @@ function initializeCoursesPage() {
         currentCredits === "all" ||
         course.credits === Number(currentCredits);
 
-      // Giữ cách tìm kiếm theo tên như trước
+      // Tìm kiếm theo tên môn học (không phân biệt hoa thường, dấu, khoảng trắng)
       const matchesName =
         normalizeText(course.name).includes(currentKeyword);
 
