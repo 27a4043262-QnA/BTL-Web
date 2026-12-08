@@ -16,194 +16,135 @@
 </head>
 
 <body>
-  <!-- MAIN CONTENT: chỉ 1 main duy nhất -->
+
   <main id="main-content">
-    <p id="detail-status" class="detail-status" role="status" aria-live="polite">Đang tải thông tin môn học...</p>
-    <article id="course-detail" aria-labelledby="course-title" hidden>
+    <p id="detail-status" class="detail-status" role="status" aria-live="polite">Đang tải thông tin môn học... </p> <!-- Thông báo trạng thái tải dữ liệu. -->
+    <article id="course-detail" aria-labelledby="course-title" hidden>  <!-- Khu vực hiển thị thông tin chi tiết  môn học. -->
 
-      <div class="course-hero" id="course-hero">
-
-        <div class="course-hero-main">
-          <div class="et-hero-top">
-            <div class="et-course-title-group">
-          <p class="breadcrumb">
-            <span class="chip">Đại cương</span>
-            <span class="course-code">Mã môn: MAT15A</span>
-          </p>
-          <h1 id="course-title">Toán dành cho kinh tế</h1>
-          <p id="detail-description"></p>
-            </div>
+    <!--1. khung Hero: danh mục, mã môn, tên môn và mô tả-->
+    <div class="course-hero" id="course-hero">
+      <div class="course-hero-main">
+        <div class="et-hero-top">
+          <div class="et-course-title-group">
+            <!--thông tin phân loại và mã môn-->
+            <p class="breadcrumb"> <!--breadcrumb: Tên class của đoạn thông tin điều hướng/phân loại.-->
+              <span class="chip">Đại cương</span>
+              <span class="course-code">Mã môn: MAT15A</span>
+            </p>
+            <h1 id="course-title">Toán dành cho kinh tế</h1>
+            <p id="detail-description"></p>
           </div>
         </div>
-
-        <!-- ASIDE: Tổng quan học phần nằm gọn trong Hero Card -->
-        <aside class="quickfacts" aria-labelledby="quickfacts-heading">
-          <div class="et-quickfacts-top">
-            <h2 id="quickfacts-heading">Tổng quan học phần</h2>
-            <table>
-              <tbody>
-                <tr>
-                  <th scope="row">Số tín chỉ</th>
-                  <td id="detail-credits">Đang cập nhật</td>
-                </tr>
-                <tr>
-                  <th scope="row">Năm học đề xuất</th>
-                  <td id="detail-year">Đang cập nhật</td>
-                </tr>
-                <tr>
-                  <th scope="row">Học phần tiên quyết</th>
-                  <td id="detail-prerequisite">Đang cập nhật</td>
-                </tr>
-                <tr>
-                  <th scope="row">Nội dung hiện có</th>
-                  <td id="detail-content-summary">Đang cập nhật</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="et-quickfacts-actions">
-            <button type="button" id="detail-start-btn" class="et-detail-start-btn">Bắt đầu học Chương 1 →</button>
-          </div>
-        </aside>
       </div>
-      <!-- SECTION: Nội dung môn học: chương > bài > PDF / video -->
-      <section id="course-content" aria-labelledby="course-content-heading">
-        <div class="et-content-toolbar">
-          <h2 id="course-content-heading">Nội dung môn học</h2>
-          <span id="detail-chapters-count" class="et-section-meta"></span>
+    <!-- ASIDE: Tổng quan học phần nằm gọn trong Hero Card -->
+    <aside class="quickfacts" aria-labelledby="quickfacts-heading">
+      <!--Chứa tiêu đề và bảng thông tin.-->
+      <div class="et-quickfacts-top">
+        <h2 id="quickfacts-heading">Tổng quan học phần</h2> <!--Tên của khu vực aside được lấy từ tiêu đề "Tổng quan học phần".-->
+        <table>
+          <tbody>
+            <tr>
+              <th scope="row">Số tín chỉ</th> <!--ô th là tiêu đề của hàng đó-->
+              <td id="detail-credits">Đang cập nhật</td>
+            </tr>
+            <tr>
+              <th scope="row">Năm học đề xuất</th>
+              <td id="detail-year">Đang cập nhật</td>
+            </tr>
+            <tr>
+              <th scope="row">Học phần tiên quyết</th>
+              <td id="detail-prerequisite">Đang cập nhật</td>
+            </tr>
+            <tr>
+              <th scope="row">Nội dung hiện có</th>
+              <td id="detail-content-summary">Đang cập nhật</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!--Chứa nút bắt đầu học.-->
+      <div class="et-quickfacts-actions">
+        <button type="button" id="detail-start-btn" class="et-detail-start-btn">Bắt đầu học →</button>
+      </div>
+    </aside>
+    </div>
+
+
+    <!-- 2.Nội dung môn học: chương > bài > PDF / video -->
+    <section id="course-content" aria-labelledby="course-content-heading">
+      <div class="et-content-toolbar">
+        <h2 id="course-content-heading">Nội dung môn học</h2>
+        <span id="detail-chapters-count" class="et-section-meta"></span>
+      </div>
+      <!-- Danh sách chương học -->
+      <div id="detail-chapters-list" class="et-chapter-list" aria-live="polite">
+        <p>Đang tải danh sách bài học...</p>
+      </div>
+    </section>
+
+    <!--3.Tài liệu tham khảo -->
+    <section id="course-materials" aria-labelledby="materials-heading">
+      <div class="et-section-heading">
+        <h2 id="materials-heading">Tài liệu tham khảo</h2>
+        <span id="detail-materials-count" class="et-section-meta"></span>
+      </div>
+      <div id="detail-materials-list" class="et-reference-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- 4.đánh giá -->
+     <!--Đánh giá-->
+    <section id="course-reviews-faq">
+      <section id="reviews" aria-labelledby="reviews-heading">
+        <!--Hàng tiêu đề và nút viết nhận xét-->
+        <div class="reviews-heading-row">
+          <h2 id="reviews-heading">Nhận xét từ sinh viên</h2>
+          <button type="button" class="btn btn-cta" data-toggle="modal" data-target="#reviewModal">
+            Viết nhận xét
+          </button>
         </div>
-        <div id="detail-chapters-list" class="et-chapter-list" aria-live="polite">
-          <p>Đang tải danh sách bài học...</p>
+        <!-- Danh sách nhận xét -->
+        <div class="et-review-carousel" aria-label="Danh sách nhận xét">
+          <button type="button" id="review-prev" class="et-review-arrow" aria-label="Nhận xét trước" disabled>‹</button> <!--Nút chuyển về nhận xét trước.-->
+          <div class="review-list" id="review-list" aria-live="polite"></div> <!--Khung để JavaScript đưa danh sách nhận xét vào.-->
+          <button type="button" id="review-next" class="et-review-arrow" aria-label="Nhận xét tiếp theo"disabled>›</button> <!--Nút chuyển sang nhận xét tiếp theo-->
         </div>
-      </section>
-
-      <!-- SECTION: Tài liệu tham khảo -->
-      <section id="course-materials" aria-labelledby="materials-heading">
-        <div class="et-section-heading">
-          <h2 id="materials-heading">Tài liệu tham khảo</h2>
-          <span id="detail-materials-count" class="et-section-meta"></span>
-        </div>
-        <div id="detail-materials-list" class="et-reference-grid" aria-live="polite"></div>
-      </section>
-
-      <!-- SECTION: đánh giá & FAQ -->
-      <section id="course-reviews-faq">
-
-        <section id="reviews" aria-labelledby="reviews-heading">
-
-          <div class="reviews-heading-row">
-            <h2 id="reviews-heading">Nhận xét từ sinh viên</h2>
-
-            <button type="button" class="btn btn-cta" data-toggle="modal" data-target="#reviewModal">
-              Viết nhận xét
-            </button>
-          </div>
-
-          <div class="et-review-carousel" aria-label="Danh sách nhận xét">
-            <button type="button" id="review-prev" class="et-review-arrow" aria-label="Nhận xét trước" disabled>‹</button>
-            <div class="review-list" id="review-list" aria-live="polite"></div>
-            <button type="button" id="review-next" class="et-review-arrow" aria-label="Nhận xét tiếp theo" disabled>›</button>
-          </div>
-          <p class="detail-empty" id="detail-review-empty">Chưa có nhận xét nào cho môn học này.</p>
-
-          <!-- MODAL ĐÁNH GIÁ MÔN HỌC -->
-          <div class="modal fade" id="reviewModal" tabindex="-1" role="dialog" aria-labelledby="reviewModalLabel"
-            aria-hidden="true">
-
-            <div class="modal-dialog modal-dialog-centered" role="document">
-              <div class="modal-content">
-
-                <div class="modal-header">
-                  <h2 class="modal-title" id="reviewModalLabel">
-                    Nhận xét môn học
-                  </h2>
-
-                  <button type="button" class="close" data-dismiss="modal" aria-label="Đóng">
-                    <span aria-hidden="true">&times;</span>
-                  </button>
-                </div>
-
-                <div class="modal-body">
-                  <form id="course-review-form" novalidate>
-
-                    <div class="form-group">
-                      <label for="review-content">Nội dung nhận xét</label>
-                      <textarea class="form-control" id="review-content" name="review-content" rows="5" maxlength="500"
-                        placeholder="Chia sẻ trải nghiệm học tập của bạn..." aria-label="Nội dung nhận xét"
-                        aria-describedby="review-count review-error"></textarea>
-                    </div>
-
-                    <div class="review-modal-counter">
-                      <span id="review-count">0/500 ký tự</span>
-                    </div>
-
-                    <p id="review-error" class="review-message" role="status" aria-live="polite"></p>
-
-                    <div class="modal-footer">
-                      <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                        Hủy
-                      </button>
-
-                      <button type="submit" class="btn btn-cta">
-                        Viết nhận xét
-                      </button>
-                    </div>
-
-                  </form>
-                </div>
-
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="faq" aria-labelledby="faq-heading">
-          <div class="faq-heading-row">
-            <h2 id="faq-heading">Câu hỏi thường gặp</h2>
-          </div>
-          <p id="detail-faq-empty" class="detail-empty" hidden>Chưa có câu hỏi thường gặp cho môn này.</p>
-          <div class="faq-more-row">
-            <button type="button" id="toggle-faq" class="faq-more" aria-expanded="false">
-              Xem thêm
-            </button>
-          </div>
-        </section>
-
-        <!-- BOOTSTRAP MODAL - HỎI ĐÁP -->
-        <div class="modal fade" id="questionModal" tabindex="-1" role="dialog" aria-labelledby="questionModalLabel"
-          aria-hidden="true">
+        <!-- Thông báo khi không có nhận xét nào -->
+        <p class="detail-empty" id="detail-review-empty">Chưa có nhận xét nào cho môn học này.</p>
+        <!-- MODAL ĐÁNH GIÁ MÔN HỌC -->
+        <div class="modal fade" id="reviewModal" tabindex="-1" role="dialog" aria-labelledby="reviewModalLabel" aria-hidden="true">
           <div class="modal-dialog modal-dialog-centered" role="document">
             <div class="modal-content">
               <div class="modal-header">
-                <h2 class="modal-title" id="questionModalLabel">
-                  Đặt câu hỏi về môn học
+                <h2 class="modal-title" id="reviewModalLabel">
+                  Nhận xét môn học
                 </h2>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Đóng">
                   <span aria-hidden="true">&times;</span>
                 </button>
               </div>
+              <!--Phần thân Modal – Body-->
               <div class="modal-body">
-
-                <form id="question-form" novalidate>
+                <form id="course-review-form" novalidate> <!--novalidate: Tắt cơ chế kiểm tra dữ liệu mặc định của trình duyệt. Nếu cần kiểm tra nội dung, JavaScript có thể tự xử lý.-->
+                  <!--ô nhập nhận xét-->
                   <div class="form-group">
-                    <label for="question-content">Nội dung câu hỏi</label>
-
-                    <textarea class="form-control" id="question-content" name="question-content" rows="4"
-                      maxlength="500" placeholder="Nhập câu hỏi của bạn..." required></textarea>
-
-                    <small id="question-count" class="form-text text-muted text-right">
-                      0/500 ký tự
-                    </small>
-
-                    <p id="question-error" class="text-danger mt-2" role="status" aria-live="polite"></p>
+                    <label for="review-content">Nội dung nhận xét</label>
+                    <textarea class="form-control" id="review-content" name="review-content" rows="5" maxlength="500"
+                      placeholder="Chia sẻ trải nghiệm học tập của bạn..." aria-label="Nội dung nhận xét"
+                      aria-describedby="review-count review-error"></textarea>
                   </div>
-
+                  <!--Phần đếm số ký tự-->
+                  <div class="review-modal-counter">
+                    <span id="review-count">0/500 ký tự</span>
+                  </div>
+                  <!--Khu vực thông báo lỗi-->
+                  <p id="review-error" class="review-message" role="status" aria-live="polite"></p>
+                  <!--Phần cuối Modal – Footer-->
                   <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">
                       Hủy
                     </button>
                     <button type="submit" class="btn btn-cta">
-                      Gửi câu hỏi
+                      Gửi nhận xét
                     </button>
                   </div>
                 </form>
@@ -213,42 +154,72 @@
         </div>
       </section>
 
-      <!-- ASIDE: môn học liên quan - nội dung tangential, gợi ý thêm -->
+      <!--5. Câu hỏi thường gặp -->
+      <section id="faq" aria-labelledby="faq-heading">
+        <!--Tiêu đề FAQ-->
+        <div class="faq-heading-row">
+          <h2 id="faq-heading">Câu hỏi thường gặp</h2>
+        </div>
+        <!--Thông báo khi chưa có câu hỏi-->
+        <p id="detail-faq-empty" class="detail-empty" hidden>Chưa có câu hỏi thường gặp cho môn này.</p>
+        <!--Nút Xem thêm-->
+        <div class="faq-more-row">
+          <button type="button" id="toggle-faq" class="faq-more" aria-expanded="false">
+            Xem thêm
+          </button>
+        </div>
+      </section>
+
+
+      <!-- 6. Môn học liên quan -->
       <aside class="related-courses" aria-labelledby="related-heading">
         <h2 id="related-heading">Môn học liên quan</h2>
         <ul class="row" id="detail-related"></ul>
       </aside>
-    </article>
+      </article>
 
-  <!-- Trình xem tài liệu / video: phủ vùng nội dung, giữ nguyên Header và Sidebar. -->
-  <div id="et-study-viewer" class="et-study-viewer" role="dialog" aria-modal="true" aria-labelledby="et-study-title" hidden>
-    <div class="et-study-panel">
-      <div class="et-study-header">
-        <div class="et-study-title-wrap"><span aria-hidden="true">▤</span><h2 id="et-study-title">Tài liệu môn học</h2></div>
-        <div class="et-study-utilities">
-          <a id="et-study-download" class="et-study-download" href="#" download aria-label="Tải tài liệu">⤓ Tải xuống</a>
-          <button id="et-study-close" class="et-study-close" type="button" aria-label="Đóng trình xem">×</button>
+
+      <!-- Trình xem tài liệu / video: phủ vùng nội dung, giữ nguyên Header và Sidebar. -->
+      <div id="et-study-viewer" class="et-study-viewer" role="dialog" aria-modal="true" aria-labelledby="et-study-title" hidden>
+        <div class="et-study-panel">
+          <div class="et-study-header">
+            <div class="et-study-title-wrap"><span aria-hidden="true">▤</span>
+              <h2 id="et-study-title">Tài liệu môn học</h2>
+            </div>
+            <!--Các nút chức năng-->
+            <div class="et-study-utilities">
+              <a id="et-study-download" class="et-study-download" href="#" download aria-label="Tải tài liệu">⤓ Tải xuống</a>
+              <button id="et-study-close" class="et-study-close" type="button" aria-label="Đóng">×</button>
+            </div>
+          </div>
+          <!--Khu vực hiển thị tài liệu/video-->
+          <div id="et-study-content" class="et-study-content"></div>
         </div>
       </div>
-      <div id="et-study-content" class="et-study-content"></div>
-    </div>
-  </div>
 
-  <!-- Thông báo dùng chung: đóng bằng X, Escape, click ra ngoài, tự đóng sau 5 giây. -->
-  <div id="et-notice" class="et-notice" role="dialog" aria-modal="true" aria-labelledby="et-notice-title" hidden>
-    <div class="et-notice-panel" role="document">
-      <button type="button" class="et-notice-close" aria-label="Đóng thông báo">×</button>
-      <div class="et-notice-symbol" aria-hidden="true">✓</div>
-      <h2 id="et-notice-title">Thông báo</h2><p id="et-notice-message"></p>
-      <div class="et-notice-actions" id="et-notice-actions" hidden>
-        <button type="button" class="et-notice-cancel">Thoát</button>
-        <a class="et-notice-login" href="login.html" data-et-no-spa>Đăng nhập</a>
+
+      <!-- Thông báo dùng chung: đóng bằng X, Escape, click ra ngoài, tự đóng sau 5 giây. -->
+      <div id="et-notice" class="et-notice" role="dialog" aria-modal="true" aria-labelledby="et-notice-title" hidden>
+        <!--Khung nội dung thông báo-->
+        <div class="et-notice-panel" role="document">
+          <!--Nút đóng thông báo-->
+          <button type="button" class="et-notice-close" aria-label="Đóng">×</button>
+          <!--Biểu tượng thông báo-->
+          <div class="et-notice-symbol" aria-hidden="true">✓</div>
+          <!--Tiêu đề và nội dung thông báo-->
+          <h2 id="et-notice-title">Thông báo</h2>
+          <p id="et-notice-message"></p>
+          <!--Các nút hành động: Thoát, Đăng nhập-->
+          <div class="et-notice-actions" id="et-notice-actions" hidden>
+            <button type="button" class="et-notice-cancel">Thoát</button>
+            <a class="et-notice-login" href="login.html" data-et-no-spa>Đăng nhập</a>
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
   </main>
 
-  <!-- JavaScript cho Bootstrap 4 Collapse -->
+
+  <!-- Kết nối các file JavaScript -->
   <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../assets/js/course-data-service.js" defer></script>
@@ -257,13 +228,13 @@
   <script src="../assets/js/review-enhancements.js" defer></script>
   <script src="../assets/js/faq-enhancements.js" defer></script>
   <script src="../assets/js/validation.js" defer></script>
-  <script src="../assets/js/question-enhancements.js" defer></script>
   <script src="../assets/js/chat-formatter.js" defer></script>
   <script src="../assets/js/chatbot.js" defer></script>
   <script src="../assets/js/main.js" defer></script>
 
+
+<!-- Dự phòng nếu JS bị thiếu / đường dẫn sai: không để màn hình tải vô hạn.-->
   <script>
-    // Dự phòng nếu JS bị thiếu / đường dẫn sai: không để màn hình tải vô hạn.
     window.addEventListener("load", () => {
       window.setTimeout(() => {
         const status = document.getElementById("detail-status");
@@ -272,11 +243,10 @@
           status.textContent = "Chưa tải được môn học. Kiểm tra file assets/js/course-detail.js và assets/data/course-details.json (F12 → Console).";
           status.classList.add("detail-error");
         }
-      }, 8000);
+      }, 8000); <!--8 giây-->
     });
   </script>
 
-
+  
 </body>
-
 </html>

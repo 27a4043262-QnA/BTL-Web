@@ -1,3 +1,4 @@
+/*toàn bộ chức năng nhận xét/đánh giá học phần: tải nhận xét, hiển thị theo trang, đăng nhận xét, xóa nhận xét và kiểm tra đăng nhập. */
 "use strict";
 function initializeCourseReviews(){
   const form=document.getElementById("course-review-form"),input=document.getElementById("review-content");
@@ -6,7 +7,8 @@ function initializeCourseReviews(){
   const api=window.EduTrackData, ui=window.EduTrackUI;
   if(!form||!input||!list||!prev||!next||!api||!ui)return;
   if(form.dataset.etInitialized === 'true')return;
-  // Trang danh mục cũ truyền ?code=, các liên kết mới có thể dùng ?id=.
+  
+  // Lấy mã học phần và chuẩn bị dữ liệu
   const params = new URLSearchParams(location.search);
   const courseId = params.get("code") || params.get("id");
   if(!courseId || !/^[A-Za-z0-9_-]{1,40}$/.test(courseId)) {
@@ -18,6 +20,8 @@ function initializeCourseReviews(){
   const PAGE=3;
   const authorName=value=>String(value||"Người học").trim();
   function initials(value){return authorName(value).split(/\s+/).slice(-2).map(s=>s.charAt(0).toUpperCase()).join("");}
+ 
+ /*Hiển thị nhận xét lên giao diện */
   function render(){
     if(!list.isConnected)return;
     list.replaceChildren();
@@ -35,6 +39,8 @@ function initializeCourseReviews(){
       const date=document.createElement("time");date.dateTime=r.createdAt;
       const parsed=new Date(r.createdAt);date.textContent=Number.isNaN(parsed.getTime())?"":parsed.toLocaleDateString("vi-VN");
       footer.append(date);
+
+      /*Chức năng xóa nhận xét */
       if(userId&&r.userId===userId){
         const del=document.createElement("button");del.type="button";del.className="et-review-delete";
         del.textContent="Xóa";del.setAttribute("aria-label","Xóa nhận xét của bạn");
@@ -53,6 +59,9 @@ function initializeCourseReviews(){
     prev.setAttribute("aria-label",`Nhận xét trước, trang ${page+1}/${pages}`);
     next.setAttribute("aria-label",`Nhận xét tiếp theo, trang ${page+1}/${pages}`);
   }
+
+  /*Tải, đăng và cập nhật nhận xét */
+  /*Tải danh sách nhận xét */
   async function refresh(){
     if(!api.isCloudConfigured()){
       reviews=[];render();
@@ -64,6 +73,7 @@ function initializeCourseReviews(){
   }
   prev.addEventListener("click",()=>{if(page>0){page--;render();}});
   next.addEventListener("click",()=>{if((page+1)*PAGE<reviews.length){page++;render();}});
+/*Đếm số ký tự */
   input.addEventListener("input",()=>{if(count)count.textContent=`${input.value.length}/500 ký tự`;});
   const writeButton=document.querySelector('[data-target="#reviewModal"]');
   writeButton?.removeAttribute("data-toggle");writeButton?.removeAttribute("data-target");
@@ -71,6 +81,7 @@ function initializeCourseReviews(){
     try {if(await ui.ensureSignedIn())window.jQuery?.("#reviewModal").modal("show");}
     catch(e){ui.showNotice(e.message,"error");}
   });
+  /*Đăng nhận xét */
   form.addEventListener("submit",async event=>{
     event.preventDefault();if(busy)return;
     const text=input.value.trim();

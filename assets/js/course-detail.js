@@ -1,5 +1,11 @@
+/* 
+- Lấy dữ liệu chi tiết môn học từ backend.
+- Hiển thị thông tin môn học, mục tiêu, chương và bài học.
+- Hiển thị tài liệu PDF, video bài giảng.
+- Hiển thị FAQ và các môn học liên quan.
+- Mở trình xem tài liệu, đóng và tải tài liệu. 
+*/
 "use strict";
-/* Chỉ trang course-detail; tải đúng học liệu của 13 môn do nhóm biên soạn. */
 (() => {
   let activeRoot = null;
   let activeController = null;
@@ -16,10 +22,14 @@
   activeRoot = root;
   activeController = new AbortController();
   const $ = id => document.getElementById(id);
+
+  /*Lấy mã môn học từ URL */
   const params = new URLSearchParams(location.search);
   const courseId = params.get("code") || params.get("id");
   const validId = typeof courseId === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(courseId);
   const categories = {'dai-cuong':'Đại cương','co-so-nganh':'Cơ sở ngành','chuyen-nganh':'Chuyên ngành'};
+
+  /*Các hàm xử lý tài liệu */
   const pdfUrl = value => typeof value === 'string' && /^\.\.\/assets\/materials\/[a-zA-Z0-9_-]+\.pdf$/.test(value) ? value : null;
   const videoUrl = value => typeof value === 'string' && /^\.\.\/assets\/videos\/[a-zA-Z0-9_-]+\.mp4$/.test(value) ? value : null;
   const iconSvg = (name) => {
@@ -63,6 +73,8 @@
     document.body.classList.remove('et-study-open');
     if(state.opener?.isConnected) state.opener.focus();
   }
+
+  /*Hàm mở tài liệu */
   function openViewer(resource,title,kind,button){
     const url=kind==='video'?videoUrl(resource):pdfUrl(resource);
     if (!url){window.EduTrackUI?.showNotice('Tài liệu này chưa có trong hệ thống.','error','Không tìm thấy tài liệu');return;}
@@ -225,6 +237,8 @@
     $('course-detail').hidden=false;$('detail-status').hidden=true;
   }
   function status(message){const el=$('detail-status');el.textContent=message;el.hidden=false;el.classList.add('detail-error');}
+ 
+ /*nơi kết nối backend */
   async function init(){
     if(!validId)return status('Mã môn không hợp lệ.');
     try {
