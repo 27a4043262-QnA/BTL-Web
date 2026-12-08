@@ -446,6 +446,37 @@ db.exec(`
 `);
 
 // =====================================
+// BẢNG LƯU NHẬN XÉT MÔN HỌC
+// =====================================
+
+db.exec(`
+    CREATE TABLE IF NOT EXISTS course_reviews (
+
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+        course_id TEXT NOT NULL,
+
+        user_id INTEGER NOT NULL,
+
+        content TEXT NOT NULL
+            CHECK(length(trim(content)) BETWEEN 10 AND 500),
+
+        created_at TEXT NOT NULL
+            DEFAULT (datetime('now')),
+
+        FOREIGN KEY (user_id)
+            REFERENCES users(id)
+            ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_course_reviews_course_created
+    ON course_reviews(course_id, created_at DESC, id DESC);
+
+    CREATE INDEX IF NOT EXISTS idx_course_reviews_user
+    ON course_reviews(user_id);
+`);
+
+// =====================================
 // 3. CẤU HÌNH SERVER
 // =====================================
 
@@ -1483,6 +1514,196 @@ app.get("/api/courses/:courseId/detail", function (req, res) {
         });
     });
 });
+
+
+// =====================================
+// API NHẬN XÉT MÔN HỌC
+// GET / POST / DELETE /api/courses/:courseId/reviews
+// =====================================
+
+function requireCourseReviewAuth(req, res, next) {
+    if (
+        typeof req.isAuthenticated === "function" &&
+        req.isAuthenticated() &&
+        req.user?.id
+    ) {
+        return next();
+    }
+
+    return res.status(401).json({
+        message: "Vui lòng đăng nhập để nhận xét!"
+    });
+}
+
+app.get("/api/courses/:courseId/reviews", function (req, res) {
+    const courseId = req.params.courseId;
+
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(courseId)) {
+        return res.status(400).json({
+            message: "Mã môn học không hợp lệ."
+        });
+    }
+
+    try {
+        const reviews = db.prepare(`
+            SELECT
+                r.id,
+                r.course_id AS courseId,
+                r.user_id AS userId,
+                u.fullname AS authorName,
+                r.content,
+                strftime('%Y-%m-%dT%H:%M:%SZ', r.created_at) AS createdAt
+            FROM course_reviews r
+            JOIN users u
+                ON u.id = r.user_id
+            WHERE r.course_id = ?
+            ORDER BY
+                r.created_at DESC,
+                r.id DESC
+            LIMIT 100
+        `).all(courseId);
+
+        res.set("Cache-Control", "no-store");
+
+        return res.json({
+            reviews
+        });
+    } catch (error) {
+        console.error("Get course reviews error:", error);
+
+        return res.status(500).json({
+            message: "Không thể tải danh sách nhận xét."
+        });
+    }
+});
+
+app.post(
+    "/api/courses/:courseId/reviews",
+    sameOrigin,
+    requireCourseReviewAuth,
+    function (req, res) {
+        const courseId = req.params.courseId;
+
+        if (!/^[A-Za-z0-9_-]{1,40}$/.test(courseId)) {
+            return res.status(400).json({
+                message: "Mã môn học không hợp lệ."
+            });
+        }
+
+        const content = req.body?.content;
+
+        if (typeof content !== "string") {
+            return res.status(400).json({
+                message: "Nội dung nhận xét không hợp lệ."
+            });
+        }
+
+        const normalizedContent = content.trim();
+
+        if (normalizedContent.length < 10 || normalizedContent.length > 500) {
+            return res.status(400).json({
+                message: "Nhận xét phải có từ 10 đến 500 ký tự."
+            });
+        }
+
+        try {
+            const result = db.prepare(`
+                INSERT INTO course_reviews (
+                    course_id,
+                    user_id,
+                    content
+                )
+                VALUES (?, ?, ?)
+            `).run(
+                courseId,
+                req.user.id,
+                normalizedContent
+            );
+
+            const review = db.prepare(`
+                SELECT
+                    r.id,
+                    r.course_id AS courseId,
+                    r.user_id AS userId,
+                    u.fullname AS authorName,
+                    r.content,
+                    strftime('%Y-%m-%dT%H:%M:%SZ', r.created_at) AS createdAt
+                FROM course_reviews r
+                JOIN users u
+                    ON u.id = r.user_id
+                WHERE r.id = ?
+            `).get(result.lastInsertRowid);
+
+            res.set("Cache-Control", "no-store");
+
+            return res.status(201).json({
+                success: true,
+                review
+            });
+        } catch (error) {
+            console.error("Create course review error:", error);
+
+            return res.status(500).json({
+                message: "Không thể đăng nhận xét."
+            });
+        }
+    }
+);
+
+app.delete(
+    "/api/courses/:courseId/reviews/:reviewId",
+    sameOrigin,
+    requireCourseReviewAuth,
+    function (req, res) {
+        const courseId = req.params.courseId;
+        const reviewId = Number(req.params.reviewId);
+
+        if (!/^[A-Za-z0-9_-]{1,40}$/.test(courseId)) {
+            return res.status(400).json({
+                message: "Mã môn học không hợp lệ."
+            });
+        }
+
+        if (!Number.isSafeInteger(reviewId) || reviewId <= 0) {
+            return res.status(400).json({
+                message: "Mã nhận xét không hợp lệ."
+            });
+        }
+
+        try {
+            const result = db.prepare(`
+                DELETE FROM course_reviews
+                WHERE
+                    id = ?
+                    AND course_id = ?
+                    AND user_id = ?
+            `).run(
+                reviewId,
+                courseId,
+                req.user.id
+            );
+
+            if (result.changes === 0) {
+                return res.status(404).json({
+                    message: "Không tìm thấy nhận xét hoặc bạn không có quyền xóa."
+                });
+            }
+
+            res.set("Cache-Control", "no-store");
+
+            return res.json({
+                success: true,
+                message: "Đã xóa nhận xét của bạn."
+            });
+        } catch (error) {
+            console.error("Delete course review error:", error);
+
+            return res.status(500).json({
+                message: "Không thể xóa nhận xét."
+            });
+        }
+    }
+);
 
 
 // =====================================

@@ -41,7 +41,7 @@ function initializeCourseReviews(){
         del.addEventListener("click",async()=>{
           if(!window.confirm("Bạn có chắc muốn xóa nhận xét này?"))return;
           del.disabled=true;
-          try{await api.deleteReview(r.id);await refresh();ui.showNotice("Đã xóa nhận xét của bạn.");}
+          try{await api.deleteReview(courseId,r.id);await refresh();ui.showNotice("Đã xóa nhận xét của bạn.");}
           catch(e){ui.showNotice(e.message,"error");del.disabled=false;}
         });footer.append(del);
       }
@@ -86,6 +86,7 @@ function initializeCourseReviews(){
     finally{busy=false;button.disabled=false;}
   });
   refresh();
+  window.addEventListener("et:auth-changed",()=>{if(form.isConnected)refresh();});
  }
 if(document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initializeCourseReviews, {once: true});

@@ -31,7 +31,7 @@
     if(!window.EduTrackData){requestLogin();return false;}
     try {
       const user=await window.EduTrackData.getCurrentUser();
-      if(!user||!String(user.user_metadata?.full_name||'').trim()){requestLogin();return false;}
+      if(!user||!user.id||!String(user.fullname||user.user_metadata?.full_name||'').trim()){requestLogin();return false;}
       return true;
     }catch(e){showNotice('Không kiểm tra được phiên đăng nhập. Vui lòng thử lại.','error');return false;}
   }
