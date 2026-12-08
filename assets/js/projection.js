@@ -1,4 +1,5 @@
 "use strict";
+//Hai nguồn dữ liệu JSON cho trang Dự phóng GPA
 const PROJECTION_COURSES_URL = new URL(
     "../data/courses.json",
     document.currentScript.src
@@ -7,6 +8,7 @@ const PROJECTION_DETAILS_URL = new URL(
     "../data/course-details.json",
     document.currentScript.src
 ).href;
+//Khởi tạo trang Dự phóng GPA
 function initializeProjection() {
     const projection = document.querySelector("#projection-wrapper");
     const V = window.EDUValidation;
@@ -356,7 +358,7 @@ if (course.isPlanned) {
         importGpaButton.classList.toggle("is-applied", applied);
         importGpaButton.hidden = false;
     }
-
+// Tải dữ liệu GPA đã lưu từ trang Tính GPA
     async function loadSavedGpaSnapshot() {
         try {
             const response = await fetch("/api/learning/gpa", {

@@ -1,5 +1,6 @@
 
 "use strict";
+//Tải dữ liệu môn học từ JSON để gợi ý khi nhập tên môn học
 const GPA_COURSES_URL = "/assets/data/courses.json";
 
 function initializeCalculator() {
@@ -24,11 +25,12 @@ function initializeCalculator() {
 
     calculator.dataset.gpaInitialized = "true";
     V.bindNumericRangeGuard(calculator);
-
+    //Liên kết JS với HTML
+        //Bảng nhập môn học 
     const courseBody = calculator.querySelector(
         ".calc-step--courses .calc-table tbody"
     );
-
+        // Nút thêm môn học, tính GPA và làm mới
     const addButton = calculator.querySelector(".btn-add-row");
     const calculateButton = calculator.querySelector(
         ".calc-actions .et-btn-primary"
@@ -36,14 +38,13 @@ function initializeCalculator() {
     const resetButton = calculator.querySelector(
         ".calc-actions .et-btn-outline"
     );
-
+        // Kết quả GPA tổng quan và chi tiết
     const summary = calculator.querySelector(".result-summary");
     const detailBody = calculator.querySelector(
         ".result-table tbody"
     );
-
     
-    // Gợi ý môn học từ JSON
+    // Tạo hộp danh sách gợi ý môn học và liên kết với các ô nhập tên môn học
     async function setupCourseSuggestions() {
         const dropdown = document.createElement("div");
         dropdown.className = "gpa-course-dropdown";
@@ -74,12 +75,11 @@ function initializeCalculator() {
                 .replace(/\s+/g, " ")
                 .toLowerCase();
         }
-
+        // Hiển thị tên môn học đầy đủ: Tên (Mã)
         function displayName(course) {
             return `${course.name} (${course.code})`;
         }
-
-        // Liên kết các ô tên môn với autocomplete
+        //Thiết lập thuộc tính cho ô nhập tên môn học để hỗ trợ gợi ý
         function prepareInput(input) {
             if (!input) return;
 
@@ -99,7 +99,7 @@ function initializeCalculator() {
                 row.querySelector('input[type="text"]')
             );
         });
-
+        // Đóng danh sách gợi ý
         function closeDropdown() {
             if (activeInput) {
                 activeInput.setAttribute(
@@ -159,7 +159,7 @@ function initializeCalculator() {
                     rect.bottom + 6
                 )}px`;
         }
-
+        //Đánh dấu môn học đang được chọn trong danh sách gợi ý
         function updateActiveOption() {
             const options = dropdown.querySelectorAll(
                 ".gpa-course-option"
@@ -179,7 +179,7 @@ function initializeCalculator() {
         }
 
         let fullCourseLookup = null;
-
+        // Tạo bảng tra cứu môn học đầy đủ để tìm kiếm nhanh
         function getCourseLookup() {
             if (!fullCourseLookup || fullCourseLookup.size < courseMap.size) {
                 fullCourseLookup = V.buildCourseLookup(
@@ -206,10 +206,10 @@ function initializeCalculator() {
 
             if (!creditsInput) return;
 
-            nameInput.value = displayName(course);
-            nameInput.dataset.courseCode = course.code;
+            nameInput.value = displayName(course); // Điền tên môn học đầy đủ
+            nameInput.dataset.courseCode = course.code; // Điền mã môn học vào data attribute
 
-            creditsInput.value = String(course.credits);
+            creditsInput.value = String(course.credits); // Điền số tín chỉ
 
             V.clearFieldError(nameInput);
             V.clearFieldError(creditsInput);
@@ -232,7 +232,7 @@ function initializeCalculator() {
             if (!keyword || courses.length === 0) {
                 return;
             }
-
+            //Lọc danh sách môn học theo từ khóa
             visibleCourses = courses
                 .filter(course => {
                     const searchText = normalize(
@@ -241,14 +241,14 @@ function initializeCalculator() {
 
                     return searchText.includes(keyword);
                 })
-                .slice(0, 8);
+                .slice(0, 5);
 
             if (visibleCourses.length === 0) {
                 return;
             }
 
             activeInput = input;
-
+            //Hiển thi danh sách môn học gợi ý, foreach để tạo từng button
             visibleCourses.forEach((course, index) => {
                 const button = document.createElement(
                     "button"
@@ -629,7 +629,7 @@ if (nameInput.dataset.etDuplicate === "true") {
     );
     valid = false;
 }
-
+// Kiểm tra 4 đầu điểm
 scoreInputs.slice(0, 4).forEach(input => {
     if (!V.isRequired(input.value)) {
         V.showFieldError(
@@ -663,11 +663,11 @@ scoreInputs.slice(0, 4).forEach(input => {
         let totalScore10 = 0;
         let totalScore4 = 0;
         let passed = 0;
-
+    // Tính điểm và quy đổi sang chữ và GPA
         const results = courses.map(course => {
             const score = calculateCourseScore(course.scores);
             const grade = convertGrade(score);
-
+    // Cộng dồn tín chỉ và điểm
             totalCredits += course.credits;
             totalScore10 += score * course.credits;
             totalScore4 += grade.gpa * course.credits;
@@ -793,22 +793,22 @@ function clearGPAResults() {
 
     // Tạo một dòng môn học mới
     function addCourse() {
-        const template = courseBody.querySelector("tr");
+        const template = courseBody.querySelector("tr"); // Lấy dòng mẫu đầu tiên
 
-        if (!template) return;
+        if (!template) return; // Không có dòng mẫu, không thêm được
 
-        const newRow = template.cloneNode(true);
-        const inputs = [...newRow.querySelectorAll("input")];
+        const newRow = template.cloneNode(true); // Clone dòng mẫu
+        const inputs = [...newRow.querySelectorAll("input")]; // Lấy tất cả ô input trong dòng mới
 
         inputs.forEach(input => {
             input.value = "";
             delete input.dataset.courseCode;
             delete input.dataset.etDuplicate;
             V.clearFieldError(input);
-        });
+        }); // Xóa dữ liệu cũ và thông báo lỗi
 
-        courseBody.appendChild(newRow);
-        updateRowNumbers();
+        courseBody.appendChild(newRow); //Thêm dòng mới vào bảng
+        updateRowNumbers(); // Cập nhật số thứ tự và nhãn nút xóa
         clearGPAResults();
     }
 
@@ -834,7 +834,7 @@ function clearGPAResults() {
 
     // Tính điểm khi nhấn nút
 
-    // Animation cuộn mượt đến một phần tử
+    // Chức nang cuộn mượt xuống bảng điểm chi tiết sau khi tính GPA
     let scrollAnimationId = null;
 
     function animateScrollTo(element) {
@@ -998,17 +998,17 @@ try {
 
     console.error("Lỗi khởi tạo lưu GPA:", error);
 }
-
+// Tính GPA khi nhấn nút tính điểm
 calculateButton.addEventListener("click", function () {
-    const courses = readCourses();
+    const courses = readCourses(); // Đọc dữ liệu môn học từ bảng HTML
 
     // Dữ liệu không hợp lệ thì không cuộn
-    if (courses === null) return;
+    if (courses === null) return; // Dữ liệu không hợp lệ, không tính GPA
 
-    const result = calculateGPA(courses);
+    const result = calculateGPA(courses);// Tính GPA từ danh sách môn học
 
-    renderSummary(result);
-    renderDetails(result.results);
+    renderSummary(result); // Cập nhật kết quả tổng quan
+    renderDetails(result.results); // Cập nhật bảng điểm chi tiết
 // Lưu kết quả GPA vào SQLite
 gpaStorage?.save(
     {
@@ -1020,14 +1020,13 @@ gpaStorage?.save(
     const detailSection = calculator.querySelector(
         ".calc-step--detail"
     );
-
+// Cuộn mượt đến bảng điểm chi tiết (nếu có)
 if (detailSection) {
     animateScrollTo(detailSection);
 }
 });
     // Thêm môn học
     addButton.addEventListener("click", addCourse);
-
 
 /* Xóa môn học: luôn giữ ít nhất một dòng */
 courseBody.addEventListener("click", function (event) {
@@ -1092,7 +1091,9 @@ calculator.addEventListener("change", function (event) {
 resetButton.addEventListener("click", async function () {
 
     if (calculateButton.disabled) return;
-
+if (!confirm("Bạn có chắc muốn xóa toàn bộ dữ liệu GPA?")) {
+    return;
+}
     if (gpaStorage) {
 
         const success = await gpaStorage.clear();
@@ -1124,7 +1125,6 @@ resetButton.addEventListener("click", async function () {
 
 // Tự động tải kết quả GPA khi mở trang
 gpaStorage?.load();
-
 }
 
 // Khởi tạo khi tải trực tiếp trang Tính GPA
