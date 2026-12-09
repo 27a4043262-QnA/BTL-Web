@@ -1,38 +1,41 @@
 # Website quản lý tiến độ học tập EduTrack
-## MÔ TẢ DỰ ÁN
-Website quản lý tiến độ học tập EduTrack là một hệ thống được xây dựng nhằm hỗ trợ sinh viên ngành Hệ thống thông tin quản lý - Học viện Ngân hàng trong việc quản lý môn học, theo dõi điểm số, tính GPA và đánh giá tiến độ học tập một cách nhanh chóng, chính xác và thuận tiện, qua đó tiết kiệm thời gian và hạn chế sai sót. Ngoài ra, EduTrack cũng cung cấp dịch vụ tư vấn lộ trình kèm các tài liệu học tập và đề kiểm tra tham khảo theo từng môn, giúp sinh viên định hướng kế hoạch học tập phù hợp, thuận tiện hơn trong quá trình học tập và ôn luyện. 
 
-EduTrack được thiết kế với các khu vực chức năng riêng biệt, phục vụ từng nhu cầu sử dụng. Sinh viên có thể chủ động cập nhật thông tin, khai thác dữ liệu học tập và sử dụng các tiện ích trên website. Trong khi đó, mentor tham gia hỗ trợ tư vấn, đưa ra định hướng phù hợp với tình trạng và mục tiêu học tập của sinh viên. 
+## MÔ TẢ DỰ ÁN
+
+Website quản lý tiến độ học tập EduTrack là một hệ thống được xây dựng nhằm hỗ trợ sinh viên ngành Hệ thống thông tin quản lý - Học viện Ngân hàng trong việc quản lý môn học, theo dõi điểm số, tính GPA và đánh giá tiến độ học tập một cách nhanh chóng, chính xác và thuận tiện, qua đó tiết kiệm thời gian và hạn chế sai sót. Ngoài ra, EduTrack cũng cung cấp dịch vụ tư vấn lộ trình kèm các tài liệu học tập và đề kiểm tra tham khảo theo từng môn, giúp sinh viên định hướng kế hoạch học tập phù hợp, thuận tiện hơn trong quá trình học tập và ôn luyện.
+
+EduTrack được thiết kế với các khu vực chức năng riêng biệt, phục vụ từng nhu cầu sử dụng. Sinh viên có thể chủ động cập nhật thông tin, khai thác dữ liệu học tập và sử dụng các tiện ích trên website. Trong khi đó, mentor tham gia hỗ trợ tư vấn, đưa ra định hướng phù hợp với tình trạng và mục tiêu học tập của sinh viên.
 
 Với kỳ vọng trở thành nền tảng hỗ trợ sinh viên quản lý và chủ động theo dõi toàn bộ quá trình học tập trên môi trường trực tuyến. Dự án hướng đến việc hình thành một hệ thống có tính liên kết giữa hoạt động đánh giá kết quả, xác định mục tiêu, xây dựng kế hoạch và theo dõi quá trình thực hiện. Qua đó sinh viên có thể chủ động hơn trong việc học tập, theo dõi tiến độ thực hiện kế hoạch, đánh giá kết quả đạt được và điều chỉnh phương pháp học tập khi cần thiết. Đồng thời, dự án kỳ vọng góp phần nâng cao hiệu quả tự học, khả năng quản lý thời gian và tính chủ động của sinh viên trong quá trình học tập tại trường đại học.
 
 ## CHỨC NĂNG
 
-📚 Quản lý danh sách môn học và số tín chỉ. <br>
-📝 Quản lý và cập nhật điểm số của từng môn học. <br>
-🧮 Tự động tính toán GPA theo học kỳ và GPA tích lũy. <br>
-📊 Hỗ trợ sinh viên theo dõi tiến độ học tập. <br>
-🎯 Đưa ra lộ trình học tập phù hợp với mục tiêu cá nhân. <br>
-📖 Tổng hợp tài liệu học tập, đề ôn tập theo từng môn học. <br>
-💻 Cung cấp giao diện trực quan, dễ sử dụng. <br>
+📚 Quản lý danh sách môn học và số tín chỉ. 
+📝 Quản lý và cập nhật điểm số của từng môn học. 
+🧮 Tự động tính toán GPA theo học kỳ và GPA tích lũy. 
+📊 Hỗ trợ sinh viên theo dõi tiến độ học tập. 
+🎯 Đưa ra lộ trình học tập phù hợp với mục tiêu cá nhân. 
+📖 Tổng hợp tài liệu học tập, đề ôn tập theo từng môn học. 
+💻 Cung cấp giao diện trực quan, dễ sử dụng. 
 
 ## CẤU TRÚC THƯ MỤC
+
 ```
 Edutrack/
-├── index.html                  
+├── index.html                
 ├── pages/  
 │   ├── about.html
 │   ├── advising-contact.html
 │   ├── advising.html
 │   ├── bqtl.html
-│   ├── courses.html             
+│   ├── courses.html           
 │   ├── course-detail.html 
 │   ├── csbm.html
 │   ├── DieuKhoanSuDung.html
-│   ├── forgot-password.html      
+│   ├── forgot-password.html    
 │   ├── gpa-calculator.html 
 │   ├── gpa-projection.html
-│   ├── login.html     
+│   ├── login.html   
 │   ├── mentor-dashboard.html   
 │   ├── navigation.html
 │   ├── news-detail.html
@@ -45,7 +48,7 @@ Edutrack/
 ├── assets/
 │   ├── images/   
 │   ├── materials/
-│   ├── videos/              
+│   ├── videos/            
 │   ├── css/
 │   │   ├── about.css
 │   │   ├── advising-contact.css
@@ -94,7 +97,7 @@ Edutrack/
 │   │   ├── register.js
 │   │   ├── reser-password.js
 │   │   ├── review-enhancements.js  
-│   │   └── validation.js      
+│   │   └── validation.js    
 │   ├── data/
 │   │   ├── courses.json
 │   │   ├── courses-details.json
@@ -108,25 +111,23 @@ Edutrack/
 │   ├── advising-resource-map.json
 │   ├── assign-mentor.js
 │   └── server.js
-├── docs/
-│   ├── wireframes/            
-│   ├── report.pdf          
+├── docs/        
 │   └── AI_USAGE.md 
 ├── .env.example
 ├── .gitignore   
 ├── package-lock.json
-├── package.json     
-└── README.md                    
+├── package.json   
+└── README.md
 ```
 
 ## CÔNG NGHỆ SỬ DỤNG
 
-- **Frontend:** HTML5, CSS3, JavaScript 
-- **CSS Framework:** Bootstrap 4.6.2 
-- **Backend:** Node.js, Express.js 
-- **Cơ sở dữ liệu:** SQLite 
-- **Xác thực người dùng:** Google OAuth 2.0 
-- **Chatbot AI:** Gemini API 
+- **Frontend:** HTML5, CSS3, JavaScript
+- **CSS Framework:** Bootstrap 4.6.2
+- **Backend:** Node.js, Express.js
+- **Cơ sở dữ liệu:** SQLite
+- **Xác thực người dùng:** Google OAuth 2.0
+- **Chatbot AI:** Gemini API
 
 ## HƯỚNG DẪN CÀI ĐẶT VÀ CHẠY WEBSITE
 
@@ -136,7 +137,7 @@ Trước khi chạy dự án cần cài đặt:
 
 - Node.js (khuyến nghị phiên bản 16 trở lên)
 - npm (được cài kèm theo Node.js)
-- Git 
+- Git
 
 Sau khi cài đặt, mở Terminal và kiểm tra:
 
@@ -144,6 +145,7 @@ Sau khi cài đặt, mở Terminal và kiểm tra:
 node -v
 npm -v
 ```
+
 Nếu Terminal hiển thị phiên bản Node.js và npm thì đã cài đặt thành công.
 
 ### Tải mã nguồn
@@ -253,6 +255,7 @@ Tiếp theo để cấp quyền tài khoản mentor và phân sinh viên phụ t
 ```bash
 node backend/assign-mentor.js email-tài-khoản-của-mentor email-tài-khoản-của-sinh-viên
 ```
+
 Thực hiện khởi chạy lại website và truy cập link cho mentor.
 
 ## 4. Link demo
@@ -261,8 +264,9 @@ Thực hiện khởi chạy lại website và truy cập link cho mentor.
 - **Mentor:** http://localhost:3000/pages/mentor-dashboard.html
 
 ## THÀNH VIÊN & PHÂN CÔNG NHIỆM VỤ
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;🍒 Lê Quỳnh Anh: Thiết kế trang trang chủ, đăng kí đăng nhập, bản quyền tài liệu, tin tức, thanh điều hướng<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;🌻 Ngô Huyền Anh: Thiết kế trang danh mục môn học, tiến độ học tập, chính sách bảo mật<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;🌷 Lê Ngọc Ánh: Thiết kế trang tính GPA, dự phóng GPA, giới thiệu<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;🧀 Phan Kim Chi: Thiết kế trang tư vấn chung, tư vấn lộ trình, chatbot, mentor<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;💗 Nguyễn Hoài Thương: Thiết kế trang chi tiết môn học, điều khoản sử dụng<br>
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;🍒 Lê Quỳnh Anh: Thiết kế trang trang chủ, đăng kí đăng nhập, bản quyền tài liệu, tin tức, thanh điều hướng
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;🌻 Ngô Huyền Anh: Thiết kế trang danh mục môn học, tiến độ học tập, chính sách bảo mật
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;🌷 Lê Ngọc Ánh: Thiết kế trang tính GPA, dự phóng GPA, giới thiệu
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;🧀 Phan Kim Chi: Thiết kế trang tư vấn chung, tư vấn lộ trình, chatbot, mentor
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;💗 Nguyễn Hoài Thương: Thiết kế trang chi tiết môn học, điều khoản sử dụng
